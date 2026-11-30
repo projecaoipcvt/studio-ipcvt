@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IPCVT Studio — Projeção & Telas do Culto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0D0D0D;
+      --bg-panel: #171717;
+      --bg-card: #1F1F1F;
+      --border-subtle: #2E2E2E;
+      --accent: #FF6B00;
+      --accent-hover: #E55A00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbar discreta estilo estúdio */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121212;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E2E2E;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF6B00;
+    }
+
+    /* Fontes do Palco */
+    .font-stage-serif {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+    .font-stage-sans {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-stage-condensed {
+      font-family: 'Oswald', sans-serif;
+    }
+    .font-stage-cinzel {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Animações suaves de cena e vinheta */
+    @keyframes lyricFadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    .animate-lyric {
+      animation: lyricFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.92;
+      }
+      50% {
+        transform: scale(1.035);
+        opacity: 1;
+      }
+    }
+
+    .animate-pulse-slow {
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+
+    @keyframes urgencyPulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.09);
+      }
+    }
+
+    .animate-urgency {
+      animation: urgencyPulse 1s ease-in-out infinite;
+    }
+
+    /* Switch estilizado */
+    .studio-switch {
+      appearance: none;
+      width: 38px;
+      height: 20px;
+      background: #2E2E2E;
+      border-radius: 9999px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+    .studio-switch:checked {
+      background: #FF6B00;
+    }
+    .studio-switch::after {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.25s;
+    }
+    .studio-switch:checked::after {
+      transform: translateX(18px);
+    }
+
+    /* Container QR Code */
+    #qrcode-stage img, #qrcode-stage canvas,
+    #qrcode-live img, #qrcode-live canvas {
+      margin: 0 auto;
+      border-radius: 8px;
+    }
+
+    /* Transição suave de proporção do palco */
+    #stage-viewport {
+      transition: aspect-ratio 0.3s ease, max-width 0.3s ease;
+    }
+  </style>
+  <!-- Injeção dinâmica de fontes personalizadas importadas -->
+  <style id="custom-fonts-stylesheet"></style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- =========================================================
+       MODO PROJETOR / 2ª TELA OU APRESENTAR AO VIVO (OVERLAY)
+       ========================================================= -->
+  <div id="live-presentation-overlay" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center overflow-hidden">
+    <!-- Quadro de Projeção (16:9 completo ou 4:3 centralizado com barras pretas pillarbox) -->
+    <div id="live-projection-frame" class="relative w-full h-full flex flex-col items-center justify-center overflow-hidden bg-black">
+      <!-- Canvas de fundo animado ao vivo -->
+      <canvas id="live-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+      <!-- Conteúdo Projetado Ao Vivo -->
+      <div id="live-stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 md:p-16 text-center"></div>
+
+      <!-- Logo IPCVT Fixa no Canto Superior Esquerdo (OBRIGATÓRIA EM TODAS AS TELAS) -->
+      <div id="live-watermark" class="absolute top-6 left-7 z-20 pointer-events-none transition-all duration-300"></div>
+    </div>
+
+    <!-- Camada Blackout (Tecla B) -->
+    <div id="live-blackout-layer" class="fixed inset-0 z-30 bg-black hidden items-center justify-center"></div>
+
+    <!-- Barra de Controle Flutuante Discreta (aparece ao mover o mouse) -->
+    <div id="live-floating-controls" class="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-[#171717]/90 backdrop-blur-md border border-[#2E2E2E] px-4 py-2.5 rounded-2xl shadow-2xl opacity-0 transition-opacity duration-300">
+      <span id="live-aspect-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#242424] text-[#FF6B00] border border-[#2E2E2E]">16:9</span>
+      <span id="live-scene-badge" class="text-xs font-medium text-[#A3A3A3] mr-2">Cena 1/5</span>
+      <button onclick="prevScene()" title="Anterior (Seta Esquerda)" class="p-2 rounded-xl bg-[#242424] hover:bg-[#FF6B00] text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      </button>
+      <button onclick="nextScene()" title="Próxima (Seta Direita / Espaço)" class="p-2 rounded-xl bg-[#242424] hover:bg-[#FF6B00] text-white transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <div class="w-px h-5 bg-[#2E2E2E] mx-1"></div>
+      <button id="live-btn-vinheta" onclick="toggleQuickVinheta()" title="Vinheta IPCVT (Tecla L)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#242424] hover:bg-[#2E2E2E] text-white transition">
+        Vinheta (L)
+      </button>
+      <button id="live-btn-blackout" onclick="toggleBlackout()" title="Tela Preta (Tecla B)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#242424] hover:bg-[#2E2E2E] text-white transition">
+        Blackout (B)
+      </button>
+      <button id="exit-live-btn" onclick="exitLiveMode()" title="Sair da Tela Cheia (ESC)" class="ml-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FF6B00] hover:bg-[#E55A00] text-white transition">
+        Sair (ESC)
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       CABEÇALHO SUPERIOR (TOP BAR DO ESTÚDIO)
+       ========================================================= -->
+  <header id="studio-header" class="h-16 bg-[#121212] border-b border-[#2E2E2E] px-4 lg:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+    <!-- Esquerda: Logo IPCVT + Título -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2.5 bg-[#1B1B1B] border border-[#2E2E2E] px-3 py-1.5 rounded-xl">
+        <div id="header-logo-container"></div>
+        <span class="h-4 w-px bg-[#2E2E2E]"></span>
+        <span class="text-sm font-bold tracking-tight text-white">Studio</span>
+      </div>
+      <span class="hidden xl:inline-flex items-center gap-1.5 text-xs text-[#A3A3A3] bg-[#171717] px-2.5 py-1 rounded-full border border-[#262626]">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Pronto para projeção
+      </span>
+    </div>
+
+    <!-- Centro: Seletor Principal de Modo -->
+    <nav class="flex items-center bg-[#171717] p-1 rounded-xl border border-[#2E2E2E]">
+      <button id="tab-mode-lyrics" onclick="switchMainMode('lyrics')" class="flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-[#FF6B00] text-white shadow">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+        <span>Lyrics Animados</span>
+      </button>
+      <button id="tab-mode-screens" onclick="switchMainMode('screens')" class="flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-[#A3A3A3] hover:text-white">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        <span>Telas do Culto</span>
+      </button>
+    </nav>
+
+    <!-- Direita: Abrir 2ª Tela + Apresentar Ao Vivo -->
+    <div class="flex items-center gap-2">
+      <button onclick="openSecondScreenWindow()" title="Abre uma nova janela limpa sincronizada em tempo real para arrastar ao projetor" class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#2E2E2E] transition">
+        <svg class="w-4 h-4 text-[#FF6B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+        <span>Abrir 2ª Tela (Telão)</span>
+      </button>
+      <button onclick="enterLiveMode()" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#FF6B00] hover:bg-[#E55A00] text-white shadow-lg shadow-[#FF6B00]/25 transition">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        <span>Apresentar Ao Vivo</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       ÁREA PRINCIPAL DE 3 COLUNAS (ESTILO ESTÚDIO)
+       ========================================================= -->
+  <main id="studio-workspace" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden">
+
+    <!-- =======================================================
+         PARTE 1 — ESQUERDA: LETRA / CONTEÚDO DAS TELAS DO CULTO
+         ======================================================= -->
+    <section class="lg:col-span-3 bg-[#141414] border-b lg:border-b-0 lg:border-r border-[#2E2E2E] flex flex-col h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto p-4">
+
+      <!-- CONTEÚDO MODO 1: LYRICS ANIMADOS -->
+      <div id="left-panel-lyrics" class="flex flex-col h-full gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Sua letra</h2>
+            <p class="text-[11px] text-[#A3A3A3]">Cada linha ou estrofe vira uma cena.</p>
+          </div>
+          <span id="lines-badge" class="text-[11px] font-semibold bg-[#222222] text-[#FF6B00] border border-[#2E2E2E] px-2.5 py-0.5 rounded-full">5 cenas</span>
+        </div>
+
+        <!-- NOVA BOX: IMPORTAÇÃO DE LETRAS EM .TXT -->
+        <div id="txt-dropzone"
+             ondragover="handleTxtDragOver(event)"
+             ondragleave="handleTxtDragLeave(event)"
+             ondrop="handleTxtDrop(event)"
+             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-2.5 transition-colors">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#FF6B00] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span class="text-[11px] font-bold text-white">Importar Letra (.txt)</span>
+            </div>
+            <label for="txt-file-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition">
+              Selecionar .txt
+            </label>
+            <input id="txt-file-input" type="file" accept=".txt,text/plain" multiple onchange="handleTxtInputChange(event)" class="hidden" />
+          </div>
+
+          <p class="text-[10px] text-[#888888] mb-2">Arraste um ou mais arquivos <strong class="text-[#CCCCCC]">.txt</strong> aqui para automatizar o repertório.</p>
+
+          <!-- Opções de importação: Substituir vs Adicionar + Gerar automaticamente -->
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#2A2A2A]">
+            <div class="flex items-center bg-[#111111] p-0.5 rounded-lg border border-[#2A2A2A]">
+              <button type="button" id="txt-mode-replace" onclick="setTxtImportMode('replace')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition">
+                Substituir
+              </button>
+              <button type="button" id="txt-mode-append" onclick="setTxtImportMode('append')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition">
+                Adicionar ao final
+              </button>
+            </div>
+            <label class="flex items-center gap-1.5 cursor-pointer text-[10px] text-[#A3A3A3]">
+              <input id="txt-auto-generate" type="checkbox" checked class="accent-[#FF6B00] rounded" />
+              <span>Gerar cenas auto</span>
+            </label>
+          </div>
+
+          <!-- Lista de Músicas Importadas (aparece quando há arquivos .txt no repertório) -->
+          <div id="imported-songs-wrapper" class="hidden mt-2 pt-2 border-t border-[#2A2A2A]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-semibold text-[#A3A3A3]">Músicas Importadas:</span>
+              <button type="button" onclick="clearImportedSongs()" class="text-[10px] text-[#777] hover:text-red-400">Limpar lista</button>
+            </div>
+            <div id="imported-songs-pills" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Busca de letra integrada -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[11px] font-semibold text-[#D4D4D4]">Buscar letra pelo nome</label>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-[#FF6B00]/20 text-[#FF6B00] px-1.5 py-0.5 rounded">Louvores</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="song-search-input" type="text" placeholder="Ex: Bondade de Deus, Lugar Secreto..." onkeydown="if(event.key==='Enter') searchSongLyrics()" class="flex-1 min-w-0 bg-[#111111] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#666666]" />
+            <button onclick="searchSongLyrics()" id="btn-search-song" class="px-3 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-semibold transition shrink-0">
+              Buscar
+            </button>
+          </div>
+
+          <!-- Sugestões rápidas de louvores -->
+          <div class="mt-2 flex flex-wrap gap-1" id="quick-songs-chips"></div>
+
+          <!-- Resultados da busca -->
+          <div id="search-results-box" class="hidden mt-2 max-h-36 overflow-y-auto divide-y divide-[#2A2A2A] bg-[#121212] rounded-lg border border-[#2E2E2E]"></div>
+        </div>
+
+        <!-- Opção de divisão de cenas -->
+        <div class="flex items-center justify-between bg-[#1B1B1B] px-3 py-2 rounded-xl border border-[#2E2E2E]">
+          <span class="text-xs text-[#A3A3A3]">Dividir slides por:</span>
+          <select id="split-mode-select" onchange="generateScenesFromText()" class="bg-[#111111] text-xs text-white border border-[#2E2E2E] rounded-lg px-2 py-1 focus:outline-none focus:border-[#FF6B00]">
+            <option value="line">1 linha por cena</option>
+            <option value="two-lines">2 linhas por cena</option>
+            <option value="stanza">Estrofes (bloco)</option>
+          </select>
+        </div>
+
+        <!-- Textarea da Letra -->
+        <div class="flex-1 flex flex-col min-h-[140px]">
+          <textarea id="lyrics-textarea" oninput="generateScenesFromText()" placeholder="Cole aqui a letra do louvor..." class="flex-1 w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-xl p-3 text-sm leading-relaxed text-white resize-none font-normal">Tu és fiel, Senhor
+Em tuas mãos eu descanso
+Tua graça me sustenta
+Eu confio em ti
+Minha vida é tua, Senhor</textarea>
+        </div>
+
+        <!-- NOVA SEÇÃO: PALAVRA EM DESTAQUE DA CENA ATUAL -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
+              <h3 id="highlight-section-title" class="text-xs font-bold text-white">Palavra em Destaque (Cena 1)</h3>
+            </div>
+            <select id="highlight-style-select" onchange="setHighlightStyle(this.value)" title="Estilo visual da palavra destacada" class="bg-[#111111] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2 py-1 text-[11px] font-semibold text-white">
+              <option value="stage">Palco (Gigante)</option>
+              <option value="glow">Cor + Brilho</option>
+              <option value="box">Faixa / Caixa</option>
+            </select>
+          </div>
+
+          <p class="text-[11px] text-[#A3A3A3] leading-snug">Clique em uma palavra desta cena para destacá-la no telão:</p>
+
+          <!-- Chips interativos das palavras da cena atual -->
+          <div id="scene-word-chips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-[#111111] rounded-lg border border-[#262626]"></div>
+
+          <!-- Ações rápidas: Auto-destacar todas / Limpar -->
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+            <button onclick="autoHighlightAllScenes()" class="py-1.5 px-2 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-[#D4D4D4] hover:text-white text-[11px] font-semibold transition">
+              Auto-destacar cenas
+            </button>
+            <button onclick="clearAllHighlights()" class="py-1.5 px-2 rounded-lg bg-[#242424] hover:bg-[#333333] text-[#A3A3A3] hover:text-white text-[11px] font-semibold transition">
+              Limpar destaques
+            </button>
+          </div>
+        </div>
+
+        <!-- Botão Gerar Cenas -->
+        <button onclick="generateScenesFromText(true)" class="w-full py-2.5 rounded-xl bg-[#222222] hover:bg-[#FF6B00] text-white font-semibold text-xs flex items-center justify-center gap-2 border border-[#2E2E2E] hover:border-[#FF6B00] transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          <span>Atualizar & Gerar Cenas</span>
+        </button>
+      </div>
+
+      <!-- CONTEÚDO MODO 2: TELAS DO CULTO -->
+      <div id="left-panel-screens" class="hidden flex-col h-full gap-3.5">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-[#FF6B00] text-white px-2 py-0.5 rounded-full">Telas do Culto</span>
+          <h2 class="text-sm font-bold text-white mt-1.5">Escolha a tela para o telão</h2>
+        </div>
+
+        <!-- Sub-abas das 4 Telas do Culto -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#1B1B1B] p-1.5 rounded-xl border border-[#2E2E2E]">
+          <button id="subtab-countdown" onclick="switchWorshipScreen('countdown')" class="py-2 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition">
+            ⏱ Contagem
+          </button>
+          <button id="subtab-announcements" onclick="switchWorshipScreen('announcements')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition">
+            📢 Avisos
+          </button>
+          <button id="subtab-pix" onclick="switchWorshipScreen('pix')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition">
+            💠 PIX / Dízimo
+          </button>
+          <button id="subtab-vinheta" onclick="switchWorshipScreen('vinheta')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition">
+            ✨ Vinheta IPCVT
+          </button>
+        </div>
+
+        <!-- FORMULÁRIO 1: CONTAGEM REGRESSIVA -->
+        <div id="form-screen-countdown" class="flex flex-col gap-3">
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Estilo visual</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button onclick="setCountdownStyle('ring')" id="cd-style-ring" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white">Anel</button>
+              <button onclick="setCountdownStyle('minimal')" id="cd-style-minimal" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#1F1F1F] text-[#A3A3A3]">Gigante</button>
+              <button onclick="setCountdownStyle('editorial')" id="cd-style-editorial" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#1F1F1F] text-[#A3A3A3]">Faixa</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Duração rápida</label>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button onclick="setCountdownMinutes(3)" class="py-1.5 rounded-lg text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#2E2E2E]">3 min</button>
+              <button onclick="setCountdownMinutes(5)" class="py-1.5 rounded-lg text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#2E2E2E]">5 min</button>
+              <button onclick="setCountdownMinutes(10)" class="py-1.5 rounded-lg text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#2E2E2E]">10 min</button>
+              <button onclick="setCountdownMinutes(15)" class="py-1.5 rounded-lg text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#2E2E2E]">15 min</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 items-end">
+            <div class="flex-1">
+              <label class="text-xs text-[#A3A3A3] block mb-1">Minutos personalizados</label>
+              <input id="cd-custom-min" type="number" min="1" max="120" value="5" onchange="setCountdownMinutes(this.value)" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
+            </div>
+            <button id="cd-toggle-btn" onclick="toggleCountdownTimer()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px]">
+              Iniciar
+            </button>
+            <button onclick="resetCountdownTimer()" class="px-3 py-1.5 rounded-lg bg-[#242424] hover:bg-[#333] text-white text-xs font-semibold h-[30px]">
+              Zerar
+            </button>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Texto superior</label>
+            <input id="cd-title-input" type="text" value="O culto começa em" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Subtítulo / Boas-vindas</label>
+            <input id="cd-subtitle-input" type="text" value="Seja bem-vindo à IPCVT • Prepare o seu coração" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- FORMULÁRIO 2: AVISOS E EVENTOS -->
+        <div id="form-screen-announcements" class="hidden flex-col gap-2.5">
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Modelos prontos</label>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="applyAnnouncementPreset('CULTO DE JOVENS', 'Sexta-feira, 22 de Novembro', '19h30', 'Templo Principal IPCVT', 'Traga um amigo!')" class="px-2.5 py-1 rounded-lg text-[11px] bg-[#1F1F1F] hover:bg-[#FF6B00] transition">Culto de Jovens</button>
+              <button onclick="applyAnnouncementPreset('BATISMO NAS ÁGUAS', 'Domingo • Celebração Especial', '18h30', 'Sede IPCVT', 'Inscrições na secretaria da igreja')" class="px-2.5 py-1 rounded-lg text-[11px] bg-[#1F1F1F] hover:bg-[#FF6B00] transition">Batismo</button>
+              <button onclick="applyAnnouncementPreset('CULTO DA FAMÍLIA', 'Todos os Domingos', '09h00 e 18h30', 'Igreja Presbiteriana / IPCVT', 'Venha adorar com toda sua casa')" class="px-2.5 py-1 rounded-lg text-[11px] bg-[#1F1F1F] hover:bg-[#FF6B00] transition">Culto da Família</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Título do Evento / Aviso</label>
+            <input id="av-title-input" type="text" value="CULTO DE JOVENS" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white font-semibold" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Data</label>
+              <input id="av-date-input" type="text" value="Sexta-feira, 22 de Novembro" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Horário</label>
+              <input id="av-time-input" type="text" value="19h30" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Local</label>
+            <input id="av-location-input" type="text" value="Templo Principal • IPCVT" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Frase de destaque</label>
+            <input id="av-note-input" type="text" value="Traga um amigo e venha viver algo novo!" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- FORMULÁRIO 3: PIX COM QR CODE REAL (PADRÃO BANCO CENTRAL EMV) -->
+        <div id="form-screen-pix" class="hidden flex-col gap-2.5">
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 text-[11px] text-emerald-300">
+            <strong>QR Code PIX Real (EMV):</strong> Ao apontar a câmera do app do banco para o telão, os dados da igreja aparecem prontos para transferir.
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Título na tela</label>
+            <input id="pix-title-input" type="text" value="Dízimos e Ofertas" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Tipo de Chave PIX</label>
+            <select id="pix-type-select" onchange="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="cnpj">CNPJ</option>
+              <option value="email" selected>E-mail</option>
+              <option value="phone">Celular (+55)</option>
+              <option value="random">Chave Aleatória</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Chave PIX da Igreja</label>
+            <input id="pix-key-input" type="text" value="financeiro@ipcvt.com.br" oninput="updateWorshipData()" placeholder="Digite a chave PIX real" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-3 py-2 text-xs text-white font-mono" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Nome do Recebedor</label>
+              <input id="pix-merchant-input" type="text" maxlength="25" value="IPCVT" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Cidade</label>
+              <input id="pix-city-input" type="text" maxlength="15" value="RIO DE JANEIRO" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Texto de apoio</label>
+            <input id="pix-subtitle-input" type="text" value="Aponte a câmera do app do seu banco" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- FORMULÁRIO 4: VINHETA DA IGREJA -->
+        <div id="form-screen-vinheta" class="hidden flex-col gap-3">
+          <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 text-xs text-[#A3A3A3]">
+            Ideal para abertura do culto, intervalos ou transição entre momentos. A logo da <strong class="text-white">IPCVT</strong> aparece animada no centro e fixa no canto superior esquerdo.
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Frase / Versículo abaixo da logo</label>
+            <input id="vinheta-phrase-input" type="text" value="Uma igreja família para pertencer e crescer" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Referência ou subtítulo</label>
+            <input id="vinheta-sub-input" type="text" value="Cultos • Domingos 09h e 18h30" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =======================================================
+         PARTE 2 — MEIO: O PALCO (PREVIEW AO VIVO + SLIDES)
+         ======================================================= -->
+    <section class="lg:col-span-6 bg-[#0D0D0D] flex flex-col justify-between p-4 lg:p-6 h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto">
+
+      <!-- Barra superior do Palco -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span id="stage-header-label" class="text-xs font-semibold text-[#A3A3A3]">Palco / Saída Telão (16:9)</span>
+          <span id="stage-mode-indicator" class="text-[11px] font-semibold bg-[#FF6B00]/15 text-[#FF6B00] px-2.5 py-0.5 rounded-full">
+            Lyrics Animados
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <!-- Seletor de Proporção do Telão (16:9 vs 4:3) -->
+          <div class="flex items-center bg-[#171717] p-0.5 rounded-lg border border-[#2E2E2E] mr-1" title="Proporção de apresentação do telão">
+            <button id="stage-aspect-16-9" onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition">
+              16:9
+            </button>
+            <button id="stage-aspect-4-3" onclick="setAspectRatio('4:3')" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition">
+              4:3
+            </button>
+          </div>
+          <button id="btn-stage-vinheta" onclick="toggleQuickVinheta()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition">
+            Vinheta (L)
+          </button>
+          <button id="btn-stage-blackout" onclick="toggleBlackout()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition">
+            Blackout (B)
+          </button>
+        </div>
+      </div>
+
+      <!-- PLAYER CENTRAL (O PALCO) -->
+      <div class="w-full my-auto flex flex-col items-center">
+        <div id="stage-viewport" class="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl bg-black flex items-center justify-center group">
+          <!-- Canvas animado do palco -->
+          <canvas id="stage-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+          <!-- Logo IPCVT Fixa no Canto Superior Esquerdo -->
+          <div id="stage-watermark" class="absolute top-4 left-5 z-20 pointer-events-none transition-all duration-300"></div>
+
+          <!-- Conteúdo Central da Cena -->
+          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center"></div>
+
+          <!-- Blackout Overlay no Preview -->
+          <div id="stage-blackout-overlay" class="absolute inset-0 z-30 bg-black/95 hidden flex-col items-center justify-center text-center p-4">
+            <span class="text-xs uppercase tracking-widest text-[#FF6B00] font-bold mb-1">Modo Blackout Ativo</span>
+            <p class="text-xs text-[#A3A3A3]">Tela escura no telão (pressione B para voltar)</p>
+          </div>
+        </div>
+
+        <!-- BARRA DE CONTROLES DO PLAYER -->
+        <div id="lyrics-player-controls" class="mt-3 bg-[#161616] border border-[#2E2E2E] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button onclick="prevScene()" title="Cena Anterior" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+
+            <button id="btn-play-pause" onclick="toggleAutoPlay()" title="Reproduzir / Pausar passagem automática" class="w-9 h-9 rounded-full bg-[#FF6B00] hover:bg-[#E55A00] text-white flex items-center justify-center shadow transition">
+              <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+
+            <button onclick="nextScene()" title="Próxima Cena" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+
+            <span id="scene-counter-text" class="text-xs font-semibold text-[#D4D4D4] ml-2">Cena 1 de 5</span>
+          </div>
+
+          <!-- Passar sozinho -->
+          <div class="flex items-center gap-2.5">
+            <select id="autoplay-interval-select" onchange="updateAutoPlayInterval()" class="bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2 py-1 text-xs text-[#D4D4D4] focus:outline-none">
+              <option value="3000">3s</option>
+              <option value="5000" selected>5s</option>
+              <option value="8000">8s</option>
+              <option value="12000">12s</option>
+            </select>
+            <label class="flex items-center gap-2 cursor-pointer text-xs text-[#A3A3A3]">
+              <span>Passar sozinho</span>
+              <input id="autoplay-switch" type="checkbox" onchange="toggleAutoPlay(this.checked)" class="studio-switch" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIRA DE MINIATURAS DAS CENAS (TIMELINE INFERIOR) -->
+      <div id="scenes-timeline-wrapper" class="mt-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[11px] font-semibold text-[#A3A3A3]">Cenas da música (clique para projetar)</span>
+          <span class="text-[11px] text-[#666666]">Atalhos: ← → Espaço</span>
+        </div>
+        <div id="scenes-thumbnails-strip" class="flex gap-2.5 overflow-x-auto pb-2"></div>
+      </div>
+
+    </section>
+
+    <!-- =======================================================
+         PARTE 3 — DIREITA: O VISUAL / TEMAS / MARCA IPCVT
+         ======================================================= -->
+    <section class="lg:col-span-3 bg-[#141414] border-t lg:border-t-0 lg:border-l border-[#2E2E2E] flex flex-col h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto p-4 gap-3.5">
+
+      <!-- Escopo de aplicação -->
+      <div class="grid grid-cols-2 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
+        <button id="scope-all-btn" onclick="setStyleScope('all')" class="py-1.5 rounded-lg text-xs font-semibold bg-[#FFFFFF] text-[#0D0D0D] transition">
+          Todas as cenas
+        </button>
+        <button id="scope-current-btn" onclick="setStyleScope('current')" class="py-1.5 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition">
+          Só a cena atual
+        </button>
+      </div>
+
+      <!-- Abas de Edição Visual -->
+      <div class="grid grid-cols-4 gap-1 border-b border-[#2E2E2E] pb-2">
+        <button id="vtab-theme" onclick="switchVisualTab('theme')" class="py-1.5 px-1 rounded-lg text-xs font-semibold bg-[#222222] text-white border border-[#FF6B00]">
+          Tema
+        </button>
+        <button id="vtab-bg" onclick="switchVisualTab('bg')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white">
+          Fundo
+        </button>
+        <button id="vtab-text" onclick="switchVisualTab('text')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white">
+          Texto
+        </button>
+        <button id="vtab-brand" onclick="switchVisualTab('brand')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white">
+          Marca
+        </button>
+      </div>
+
+      <!-- SUB-PAINEL 1: GRADE DE TEMAS PRONTOS -->
+      <div id="visual-panel-theme" class="flex flex-col gap-2.5">
+        <p class="text-[11px] text-[#A3A3A3]">Clicou num tema, o visual muda na hora.</p>
+        <div id="themes-grid" class="grid grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- SUB-PAINEL 2: FUNDO ANIMADO -->
+      <div id="visual-panel-bg" class="hidden flex-col gap-3">
+        <div>
+          <label class="text-xs text-[#A3A3A3] block mb-1.5">Tipo de animação do fundo</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setCustomAnimation('aura')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[#1F1F1F] hover:bg-[#FF6B00] border border-[#2E2E2E] text-left transition">Aura & Luz</button>
+            <button onclick="setCustomAnimation('waves')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-[#1F1F1F] hover:bg-[#FF6B00] border border-[#2E2E2E] text-left transition">Ondas Suaves</button>
+      <!-- SUB-PAINEL 3: TEXTO & TIPOGRAFIA + IMPORTAÇÃO DE FONTES -->
+      <div id="visual-panel-text" class="hidden flex-col gap-3">
+        <!-- NOVA BOX: IMPORTAÇÃO DE FONTES (.ttf, .otf, .woff, .woff2) -->
+        <div id="font-dropzone"
+             ondragover="handleFontDragOver(event)"
+             ondragleave="handleFontDragLeave(event)"
+             ondrop="handleFontDrop(event)"
+             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3 transition-colors">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold text-white">Importar Fonte</span>
+            <label for="font-file-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition">
+              + Arquivo
+            </label>
+            <input id="font-file-input" type="file" accept=".ttf,.otf,.woff,.woff2" multiple onchange="handleFontInputChange(event)" class="hidden" />
+          </div>
+          <p class="text-[10px] text-[#888888] leading-snug">
+            Arraste ou envie arquivos <strong class="text-[#CCCCCC]">.ttf, .otf, .woff, .woff2</strong> para aplicar no telão e na 2ª tela.
+          </p>
+          <div id="font-import-feedback" class="hidden mt-1.5 text-[10px] font-semibold text-emerald-400"></div>
+        </div>
+
+        <div>
+          <label class="text-xs text-[#A3A3A3] block mb-1.5">Fonte da projeção</label>
+          <div id="font-options-list" class="flex flex-col gap-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
+            <span>Tamanho da letra</span>
+            <span id="font-size-label" class="text-white font-semibold">100%</span>
+          </div>
+          <input id="font-size-slider" type="range" min="70" max="140" value="100" oninput="setFontScale(this.value)" class="w-full accent-[#FF6B00]" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
+            <span>Espaçamento entre letras</span>
+            <span id="letter-spacing-label" class="text-white font-semibold">Normal</span>
+          </div>
+          <input id="letter-spacing-slider" type="range" min="-2" max="10" value="0" oninput="setLetterSpacing(this.value)" class="w-full accent-[#FF6B00]" />
+        </div>
+
+        <label class="flex items-center justify-between bg-[#1B1B1B] px-3 py-2.5 rounded-xl border border-[#2E2E2E] cursor-pointer">
+          <span class="text-xs font-medium text-white">Tudo em MAIÚSCULAS</span>
+          <input id="uppercase-switch" type="checkbox" onchange="toggleUppercase(this.checked)" class="studio-switch" />
+        </label>
+
+        <label class="flex items-center justify-between bg-[#1B1B1B] px-3 py-2.5 rounded-xl border border-[#2E2E2E] cursor-pointer">
+          <span class="text-xs font-medium text-white">Sombra de contraste</span>
+          <input id="text-shadow-switch" type="checkbox" checked onchange="toggleTextShadow(this.checked)" class="studio-switch" />
+        </label>
+      </div>
+
+      <!-- SUB-PAINEL 4: MARCA IPCVT (FIXA NO CANTO SUPERIOR ESQUERDO) -->
+      <div id="visual-panel-brand" class="hidden flex-col gap-3">
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-white">Logo Oficial IPCVT</span>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">Ativa no Topo Esq.</span>
+          </div>
+          <p class="text-[11px] text-[#A3A3A3] leading-relaxed">
+            A identidade da <strong class="text-white">ipcvt.</strong> permanece fixa no canto superior esquerdo em todas as letras, avisos, contagem, PIX e vinhetas.
+          </p>
+        </div>
+
+        <!-- Proporção de Saída do Telão -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-white">Proporção do Telão</span>
+            <span id="brand-aspect-badge" class="text-[10px] font-bold text-[#FF6B00]">16:9 Widescreen</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="brand-aspect-16-9" onclick="setAspectRatio('16:9')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition">
+              16:9 (Widescreen)
+            </button>
+            <button id="brand-aspect-4-3" onclick="setAspectRatio('4:3')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition">
+              4:3 (Projetor Clássico)
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
+            <span>Tamanho da logo no telão</span>
+            <span id="logo-size-label" class="text-white font-semibold">100%</span>
+          </div>
+          <input id="logo-size-slider" type="range" min="70" max="150" value="100" oninput="updateBrandSettings()" class="w-full accent-[#FF6B00]" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
+            <span>Opacidade da marca d'água</span>
+            <span id="logo-opacity-label" class="text-white font-semibold">95%</span>
+          </div>
+          <input id="logo-opacity-slider" type="range" min="40" max="100" value="95" oninput="updateBrandSettings()" class="w-full accent-[#FF6B00]" />
+        </div>
+
+        <div class="pt-1 border-t border-[#2E2E2E]">
+          <label class="text-[11px] text-[#A3A3A3] block mb-1.5">Substituir imagem da logo (opcional)</label>
+          <input type="file" accept="image/*" onchange="handleCustomLogoUpload(event)" class="block w-full text-xs text-[#A3A3A3] file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#242424] file:text-white hover:file:bg-[#FF6B00]" />
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. LOGO VETORIAL OFICIAL IPCVT (FIEL AO ARQUIVO novologoipcvt_black.png)
+    // =========================================================================
+    let customLogoDataUrl = null;
+
+    /**
+     * Retorna o SVG vetorial limpo da logo IPCVT (canto geométrico + cruz + ipcvt.)
+     * @param {string} color - '#FFFFFF' para fundos escuros ou '#0D0D0D' para fundos claros
+     * @param {number} heightPx - Altura desejada em pixels
+     */
+    function getIpcvtLogoMarkup(color = '#FFFFFF', heightPx = 28) {
+      if (customLogoDataUrl) {
+        return `<img src="${customLogoDataUrl}" alt="IPCVT" style="height:${heightPx}px; width:auto; object-fit:contain;" />`;
+      }
+      return `
+        <svg viewBox="0 0 360 155" style="height:${heightPx}px; width:auto; display:block;" fill="${color}" xmlns="http://www.w3.org/2000/svg" aria-label="IPCVT Logo">
+          <!-- Canto superior esquerdo geométrico arredondado -->
+          <rect x="8" y="54" width="44" height="15" rx="4.5" />
+          <rect x="37" y="54" width="15" height="44" rx="4.5" />
+          <!-- Cruz latina arredondada -->
+          <rect x="74" y="6" width="16" height="72" rx="5" />
+          <rect x="52" y="26" width="60" height="16" rx="5" />
+          <!-- Letra i -->
+          <circle cx="112" cy="54" r="9.5" />
+          <rect x="103.5" y="69" width="17" height="58" rx="4" />
+          <!-- Letra p -->
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M135 69H151V75C155.5 70.5 161.5 68 168.5 68C184.5 68 196 80.5 196 98C196 115.5 184.5 128 168.5 128C161.5 128 155.5 125.5 151.5 121V150H135V69ZM165.5 82.5C156.5 82.5 151 89 151 98C151 107 156.5 113.5 165.5 113.5C174.5 113.5 179.5 107 179.5 98C179.5 89 174.5 82.5 165.5 82.5Z" />
+          <!-- Letra c -->
+          <path d="M249 87.5C245.5 84 241 82.5 236 82.5C226.5 82.5 220.5 89 220.5 98C220.5 107 226.5 113.5 236 113.5C241 113.5 245.5 112 249 108.5L258.5 119C252.5 125 244.5 128 235.5 128C217 128 204 115.5 204 98C204 80.5 217 68 235.5 68C244.5 68 252.5 71 258.5 77L249 87.5Z" />
+          <!-- Letra v -->
+          <path d="M261 69H279L293 107L307 69H324.5L301.5 127H284L261 69Z" />
+          <!-- Letra t -->
+          <path d="M333 52H349.5V69H361V82H349.5V106.5C349.5 111.5 352 113.5 356.5 113.5H361V127H353.5C339.5 127 333 120.5 333 107V82H324.5V69H333V52Z" />
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 2. TEMAS VISUAIS & BIBLIOTECA DE LOUVORES
+    // =========================================================================
+    const PRESET_THEMES = [
+      {
+        id: 'fogo-laranja',
+        name: 'Fogo Laranja',
+        subtitle: 'aura & luz',
+        bg1: '#1c0a03',
+        bg2: '#5c2208',
+        accent: '#FF6B00',
+        text: '#FFFFFF',
+        isLight: false,
+        font: 'font-stage-serif',
+        anim: 'aura'
+      },
+      {
+        id: 'louvor-azul',
+        name: 'Louvor Azul',
+        subtitle: 'luz e grade',
+        bg1: '#040f24',
+        bg2: '#133b82',
+        accent: '#3B82F6',
+        text: '#FFFFFF',
+        isLight: false,
+        font: 'font-stage-sans',
+        anim: 'waves'
+      },
+      {
+        id: 'terracota',
+        name: 'Reis / Terracota',
+        subtitle: 'halo dourado',
+        bg1: '#241109',
+        bg2: '#693118',
+        accent: '#F59E0B',
+        text: '#FFFBEB',
+        isLight: false,
+        font: 'font-stage-serif',
+        anim: 'orbit'
+      },
+      {
+        id: 'esmeralda',
+        name: 'Presença Verde',
+        subtitle: 'ondas suaves',
+        bg1: '#041a11',
+        bg2: '#0d4f34',
+        accent: '#10B981',
+        text: '#FFFFFF',
+        isLight: false,
+        font: 'font-stage-sans',
+        anim: 'aura'
+      },
+      {
+        id: 'minimal-dark',
+        name: 'Minimalista Dark',
+        subtitle: 'partículas',
+        bg1: '#09090B',
+        bg2: '#18181B',
+        accent: '#FF6B00',
+        text: '#FFFFFF',
+        isLight: false,
+        font: 'font-stage-sans',
+        anim: 'particles'
+      },
+      {
+        id: 'papel-claro',
+        name: 'Papel Claro',
+        subtitle: 'editorial',
+        bg1: '#F4F1EA',
+        bg2: '#E3DDD0',
+        accent: '#D97706',
+        text: '#141414',
+        isLight: true,
+        font: 'font-stage-serif',
+        anim: 'waves'
+      },
+      {
+        id: 'noite-estrelada',
+        name: 'Noite Estrelada',
+        subtitle: 'profundo',
+        bg1: '#090617',
+        bg2: '#23164d',
+        accent: '#A855F7',
+        text: '#FFFFFF',
+        isLight: false,
+        font: 'font-stage-cinzel',
+        anim: 'particles'
+      },
+      {
+        id: 'luz-dourada',
+        name: 'Glória Dourada',
+        subtitle: 'solene',
+        bg1: '#1a1304',
+        bg2: '#523b0a',
+        accent: '#FBBF24',
+        text: '#FFFDF5',
+        isLight: false,
+        font: 'font-stage-cinzel',
+        anim: 'orbit'
+      }
+    ];
+
+    const BUILTIN_SONGS = [
+      {
+        title: 'Tu És Fiel, Senhor',
+        artist: 'Harpa Cristã',
+        lyrics: `Tu és fiel, Senhor\nEm tuas mãos eu descanso\nTua graça me sustenta\nEu confio em ti\nMinha vida é tua, Senhor\nTu és fiel, Senhor, meu Pai celeste\nPleno poder aos teus filhos darás\nNunca mudaste, tu nunca faltaste\nTal como eras, tu sempre serás`
+      },
+      {
+        title: 'Bondade de Deus',
+        artist: 'Isaías Saad',
+        lyrics: `Te amo, Deus\nTua graça nunca falha\nTodos os dias\nEu estou em Tuas mãos\nDesde quando me levanto\nAté eu me deitar\nEu cantarei da bondade de Deus\nÉs fiel em todo tempo\nEm todo tempo Tu és tão, tão bom\nCom todo fôlego que tenho\nEu cantarei da bondade de Deus`
+      },
+      {
+        title: 'Lugar Secreto',
+        artist: 'Gabriela Rocha',
+        lyrics: `Tu és tudo o que eu mais quero\nO meu fôlego, Tu és\nEm Teus braços é o meu lugar\nEstou aqui, estou aqui\nPai, eu amo Tua presença\nTeu sorriso é vida em mim\nEu seguro em Tuas mãos\nConfio em Ti, confio em Ti`
+      },
+      {
+        title: 'A Casa É Sua',
+        artist: 'Casa Worship',
+        lyrics: `Você é bem-vindo aqui\nA casa é Sua, pode entrar\nMe esvazio de mim\nMe esvazio de mim\nSopra o Teu vento aqui\nToma o Teu trono, vem reinar\nNós queremos Te ouvir\nNós queremos Te ouvir`
+      },
+      {
+        title: 'Santo Pra Sempre',
+        artist: 'Gabriel Guedes',
+        lyrics: `As muitas gerações\nRendidas em louvor\nCantando ao Cordeiro uma canção\nOs que em Ti se vão\nE os que hão de crer\nCantando ao Cordeiro uma canção\nTeu nome é o mais alto\nTeu nome é o maior\nTeu nome é sobre todos\nSanto, santo, santo é o Senhor`
+      }
+    ];
+
+    // =========================================================================
+    // 3. ESTADO GLOBAL DA APLICAÇÃO
+    // =========================================================================
+    const BUILTIN_FONTS = [
+      { id: 'font-stage-serif', label: 'Serifada Clássica (Senhor)', previewClass: 'font-stage-serif text-sm', customFamily: null },
+      { id: 'font-stage-sans', label: 'Sans-serif Moderna (Clean)', previewClass: 'font-stage-sans font-bold text-sm', customFamily: null },
+      { id: 'font-stage-condensed', label: 'Condensada Impacto (Telão LED)', previewClass: 'font-stage-condensed uppercase text-sm tracking-wide', customFamily: null },
+      { id: 'font-stage-cinzel', label: 'Solene / Majestosa', previewClass: 'font-stage-cinzel text-sm', customFamily: null }
+    ];
+
+    const state = {
+      mainMode: 'lyrics', // 'lyrics' | 'screens'
+      worshipScreen: 'countdown', // 'countdown' | 'announcements' | 'pix' | 'vinheta'
+      aspectRatio: '16:9', // '16:9' | '4:3'
+      scenes: [],
+      currentIndex: 0,
+      highlightedWords: {}, // { [sceneIndex]: wordIndex }
+      highlightStyle: 'stage', // 'stage' | 'glow' | 'box'
+      styleScope: 'all', // 'all' | 'current'
+      globalTheme: { ...PRESET_THEMES[0], fontScale: 100, letterSpacing: 0, uppercase: false, textShadow: true, customFontFamily: null },
+      sceneOverrides: {}, // { [index]: themeObj }
+      customFonts: [], // [{ id, name, family, dataUrl }]
+      importedTxtSongs: [], // [{ id, title, lyrics }]
+      activeImportedTxtId: null,
+      txtImportMode: 'replace', // 'replace' | 'append'
+      autoPlay: false,
+      autoPlayInterval: 5000,
+      blackout: false,
+      quickVinheta: false,
+      brand: {
+        size: 100,
+        opacity: 95
+      },
+      worshipData: {
+        countdown: {
+          style: 'ring',
+          totalSeconds: 300,
+          remainingSeconds: 300,
+          running: false,
+          title: 'O culto começa em',
+          subtitle: 'Seja bem-vindo à IPCVT • Prepare o seu coração'
+        },
+        announcements: {
+          title: 'CULTO DE JOVENS',
+          date: 'Sexta-feira, 22 de Novembro',
+          time: '19h30',
+          location: 'Templo Principal • IPCVT',
+          note: 'Traga um amigo e venha viver algo novo!'
+        },
+        pix: {
+          title: 'Dízimos e Ofertas',
+          type: 'email',
+          key: 'financeiro@ipcvt.com.br',
+          merchant: 'IPCVT',
+          city: 'RIO DE JANEIRO',
+          subtitle: 'Aponte a câmera do app do seu banco'
+        },
+        vinheta: {
+          phrase: 'Uma igreja família para pertencer e crescer',
+          sub: 'Cultos • Domingos 09h e 18h30'
+        }
+      }
+    };
+
+    let autoPlayTimer = null;
+    let countdownInterval = null;
+    const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ipcvt_studio_sync') : null;
+    const isProjectorWindow = new URLSearchParams(window.location.search).get('projector') === '1';
+
+    // =========================================================================
+    // 4. GERADOR OFICIAL DE PAYLOAD PIX ESTÁTICO (PADRÃO BANCO CENTRAL EMV)
+    // =========================================================================
+    function formatEMVField(id, value) {
+      const len = String(value.length).padStart(2, '0');
+      return `${id}${len}${value}`;
+    }
+
+    function computeCRC16(payload) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < payload.length; i++) {
+        crc ^= payload.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function normalizePixText(str, maxLen) {
+      return (str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9 ]/g, '')
+        .trim()
+        .substring(0, maxLen) || 'IPCVT';
+    }
+
+    function buildPixPayload(key, merchantName, city) {
+      let cleanKey = (key || '').trim();
+      if (!cleanKey) cleanKey = 'financeiro@ipcvt.com.br';
+
+      // Formata telefone caso o usuário digite sem +55
+      const type = state.worshipData.pix.type;
+      if (type === 'phone') {
+        const digits = cleanKey.replace(/\D/g, '');
+        cleanKey = digits.startsWith('55') ? `+${digits}` : `+55${digits}`;
+      } else if (type === 'cnpj') {
+        cleanKey = cleanKey.replace(/\D/g, '');
+      }
+
+      const merchantAccountInfo =
+        formatEMVField('00', 'br.gov.bcb.pix') +
+        formatEMVField('01', cleanKey);
+
+      const safeName = normalizePixText(merchantName, 25);
+      const safeCity = normalizePixText(city, 15).toUpperCase();
+
+      const additionalData = formatEMVField('05', '***');
+
+      const rawPayload =
+        formatEMVField('00', '01') +
+        formatEMVField('26', merchantAccountInfo) +
+        formatEMVField('52', '0000') +
+        formatEMVField('53', '986') +
+        formatEMVField('58', 'BR') +
+        formatEMVField('59', safeName) +
+        formatEMVField('60', safeCity) +
+        formatEMVField('62', additionalData) +
+        '6304';
+
+      const crc = computeCRC16(rawPayload);
+      return rawPayload + crc;
+    }
+
+    // =========================================================================
+    // 5. MOTOR DE ANIMAÇÃO DE FUNDO EM TEMPO REAL (CANVAS)
+    // =========================================================================
+    function startBackgroundRenderer(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let t = 0;
+
+      // Partículas pré-geradas
+      const particles = Array.from({ length: 34 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1.2 + Math.random() * 2.6,
+        vx: (Math.random() - 0.5) * 0.0007,
+        vy: -0.0004 - Math.random() * 0.0008,
+        alpha: 0.2 + Math.random() * 0.6
+      }));
+
+      function renderFrame() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+            canvas.width = Math.floor(rect.width);
+            canvas.height = Math.floor(rect.height);
+          }
+        }
+
+        const w = canvas.width || 1280;
+        const h = canvas.height || 720;
+        const theme = getActiveTheme();
+
+        // Fundo base gradiente
+        const baseGrad = ctx.createLinearGradient(0, 0, w, h);
+        baseGrad.addColorStop(0, theme.bg1);
+        baseGrad.addColorStop(1, theme.bg2);
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        t += 0.015;
+
+        if (theme.anim === 'aura') {
+          // Orbes de luz fluidas
+          const x1 = w * (0.35 + Math.sin(t * 0.8) * 0.18);
+          const y1 = h * (0.45 + Math.cos(t * 0.6) * 0.16);
+          const g1 = ctx.createRadialGradient(x1, y1, 10, x1, y1, w * 0.45);
+          g1.addColorStop(0, hexToRgba(theme.accent, 0.34));
+          g1.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, w, h);
+
+          const x2 = w * (0.7 + Math.cos(t * 0.7) * 0.15);
+          const y2 = h * (0.6 + Math.sin(t * 0.9) * 0.15);
+          const g2 = ctx.createRadialGradient(x2, y2, 10, x2, y2, w * 0.38);
+          g2.addColorStop(0, hexToRgba(theme.accent, 0.22));
+          g2.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g2;
+          ctx.fillRect(0, 0, w, h);
+        } else if (theme.anim === 'waves') {
+          // Ondas luminosas suaves
+          for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.strokeStyle = hexToRgba(theme.accent, 0.24 - i * 0.05);
+            ctx.lineWidth = 2.2;
+            for (let x = 0; x <= w; x += 16) {
+              const y = h * 0.52 + Math.sin(x * 0.005 + t * (1.1 + i * 0.25) + i) * (28 + i * 14);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        } else if (theme.anim === 'particles') {
+          // Partículas flutuantes
+          particles.forEach((p) => {
+            p.x = (p.x + p.vx + 1) % 1;
+            p.y = (p.y + p.vy + 1) % 1;
+            ctx.beginPath();
+            ctx.fillStyle = hexToRgba(theme.accent, p.alpha);
+            ctx.arc(p.x * w, p.y * h, p.r * (w / 900), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (theme.anim === 'orbit') {
+          // Halo orbital elegante no centro
+          ctx.save();
+          ctx.translate(w / 2, h / 2);
+          ctx.rotate(Math.sin(t * 0.4) * 0.08);
+          ctx.strokeStyle = hexToRgba(theme.accent, 0.32);
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, w * 0.31, h * 0.22, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.rotate(0.18);
+          ctx.strokeStyle = hexToRgba(theme.text, 0.14);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, w * 0.34, h * 0.19, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(renderFrame);
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const num = parseInt(clean, 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // =========================================================================
+    // 6. LÓGICA DE LETRAS, BUSCA E CENAS
+    // =========================================================================
+    function generateScenesFromText(forceJump = false) {
+      const raw = document.getElementById('lyrics-textarea').value.trim();
+      const splitMode = document.getElementById('split-mode-select').value;
+
+      let parts = [];
+      if (!raw) {
+        parts = ['IPCVT • Adoração'];
+      } else if (splitMode === 'stanza') {
+        parts = raw.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+      } else if (splitMode === 'two-lines') {
+        const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+        for (let i = 0; i < lines.length; i += 2) {
+          parts.push(lines.slice(i, i + 2).join('\n'));
+        }
+      } else {
+        parts = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      }
+
+      const isInitialLoad = state.scenes.length === 0;
+      state.scenes = parts;
+
+      // Na primeira carga, destaca automaticamente palavras-chave das cenas iniciais como exemplo
+      if (isInitialLoad && Object.keys(state.highlightedWords).length === 0) {
+        parts.forEach((sceneText, idx) => {
+          const words = extractWordsFromScene(sceneText);
+          if (words.length > 0) {
+            state.highlightedWords[idx] = words.length - 1;
+          }
+        });
+      } else {
+        // Limpa índices inválidos caso o número de palavras da cena tenha diminuído
+        parts.forEach((sceneText, idx) => {
+          const words = extractWordsFromScene(sceneText);
+          if (state.highlightedWords[idx] !== undefined && state.highlightedWords[idx] >= words.length) {
+            delete state.highlightedWords[idx];
+          }
+        });
+      }
+
+      if (forceJump || state.currentIndex >= state.scenes.length) {
+        state.currentIndex = 0;
+      }
+
+      document.getElementById('lines-badge').textContent = `${state.scenes.length} ${state.scenes.length === 1 ? 'cena' : 'cenas'}`;
+      renderAll();
+    }
+
+    /**
+     * Extrai todas as palavras (tokens não-espaço) de uma cena mantendo a ordem exata
+     */
+    function extractWordsFromScene(sceneText) {
+      return String(sceneText || '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function selectWordHighlight(wordIdx) {
+      if (wordIdx === null || state.highlightedWords[state.currentIndex] === wordIdx) {
+        delete state.highlightedWords[state.currentIndex];
+      } else {
+        state.highlightedWords[state.currentIndex] = wordIdx;
+      }
+      renderAll();
+    }
+
+    function setHighlightStyle(style) {
+      state.highlightStyle = style;
+      renderAll();
+    }
+
+    function autoHighlightAllScenes() {
+      state.scenes.forEach((sceneText, idx) => {
+        const words = extractWordsFromScene(sceneText);
+        if (words.length === 0) return;
+        // Prioriza a última palavra significativa (3+ letras) ou a última palavra da cena
+        let chosen = words.length - 1;
+        for (let i = words.length - 1; i >= 0; i--) {
+          const clean = words[i].replace(/[.,!?;:"'()]/g, '');
+          if (clean.length >= 3) {
+            chosen = i;
+            break;
+          }
+        }
+        state.highlightedWords[idx] = chosen;
+      });
+      renderAll();
+    }
+
+    function clearAllHighlights() {
+      state.highlightedWords = {};
+      renderAll();
+    }
+
+    function renderWordHighlightChips() {
+      const container = document.getElementById('scene-word-chips');
+      const titleEl = document.getElementById('highlight-section-title');
+      const styleSelect = document.getElementById('highlight-style-select');
+      if (!container) return;
+
+      if (titleEl) {
+        titleEl.textContent = `Palavra em Destaque (Cena ${state.currentIndex + 1})`;
+      }
+      if (styleSelect && styleSelect.value !== state.highlightStyle) {
+        styleSelect.value = state.highlightStyle;
+      }
+
+      const currentText = state.scenes[state.currentIndex] || '';
+      const words = extractWordsFromScene(currentText);
+      const selectedIdx = state.highlightedWords[state.currentIndex];
+
+      const noneActive = selectedIdx === undefined;
+      let html = `
+        <button onclick="selectWordHighlight(null)" class="px-2 py-1 rounded-md text-[11px] font-semibold transition ${noneActive ? 'bg-[#333333] text-white border border-[#555555]' : 'bg-[#1A1A1A] text-[#888888] hover:text-white border border-transparent'}">
+          Nenhuma
+        </button>
+      `;
+
+      words.forEach((word, idx) => {
+        const isSelected = selectedIdx === idx;
+        html += `
+          <button onclick="selectWordHighlight(${idx})" class="px-2.5 py-1 rounded-md text-xs font-semibold transition ${isSelected ? 'bg-[#FF6B00] text-white shadow shadow-[#FF6B00]/30 scale-[1.03]' : 'bg-[#1E1E1E] hover:bg-[#2A2A2A] text-[#E5E5E5] border border-[#2E2E2E]'}">
+            ${escapeHtml(word)}
+          </button>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderQuickSongChips() {
+      const container = document.getElementById('quick-songs-chips');
+      container.innerHTML = BUILTIN_SONGS.map((song, idx) => `
+        <button onclick="selectBuiltinSong(${idx})" class="text-[10px] bg-[#242424] hover:bg-[#FF6B00] text-[#D4D4D4] hover:text-white px-2 py-0.5 rounded-md transition truncate max-w-[130px]">
+          ${song.title}
+        </button>
+      `).join('');
+    }
+
+    function selectBuiltinSong(idx) {
+      const song = BUILTIN_SONGS[idx];
+      if (!song) return;
+      document.getElementById('lyrics-textarea').value = song.lyrics;
+      document.getElementById('search-results-box').classList.add('hidden');
+      generateScenesFromText(true);
+    }
+
+    async function searchSongLyrics() {
+      const query = document.getElementById('song-search-input').value.trim();
+      const resultsBox = document.getElementById('search-results-box');
+      if (!query) return;
+
+      resultsBox.classList.remove('hidden');
+      resultsBox.innerHTML = `<div class="p-2.5 text-xs text-[#A3A3A3]">Buscando "${query}"...</div>`;
+
+      // 1. Filtra na biblioteca embutida primeiro
+      const qLower = query.toLowerCase();
+      const localMatches = BUILTIN_SONGS.filter(
+        s => s.title.toLowerCase().includes(qLower) || s.artist.toLowerCase().includes(qLower)
+      );
+
+      let html = '';
+      localMatches.forEach((song) => {
+        const realIdx = BUILTIN_SONGS.indexOf(song);
+        html += `
+          <button onclick="selectBuiltinSong(${realIdx})" class="w-full text-left p-2.5 hover:bg-[#1F1F1F] transition flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-white">${song.title}</div>
+              <div class="text-[10px] text-[#A3A3A3]">${song.artist}</div>
+            </div>
+            <span class="text-[10px] text-[#FF6B00] font-bold">Usar</span>
+          </button>
+        `;
+      });
+
+      // 2. Consulta API pública lyrics.ovh se usuário digitar "Artista - Música" ou termo
+      try {
+        const parts = query.split('-');
+        const artist = parts.length > 1 ? parts[0].trim() : 'Gabriela Rocha';
+        const title = parts.length > 1 ? parts[1].trim() : query;
+        const resp = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(artist)}/${encodeURIComponent(title)}`);
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.lyrics) {
+            const cleanLyrics = data.lyrics.replace(/\r/g, '').trim();
+            window._lastApiLyrics = cleanLyrics;
+            html += `
+              <button onclick="applyApiLyrics()" class="w-full text-left p-2.5 hover:bg-[#1F1F1F] transition flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-semibold text-white">${title}</div>
+                  <div class="text-[10px] text-[#A3A3A3]">${artist} (Online)</div>
+                </div>
+                <span class="text-[10px] text-emerald-400 font-bold">Importar</span>
+              </button>
+            `;
+          }
+        }
+      } catch (e) {
+        // Fallback silencioso para biblioteca local
+      }
+
+      if (!html) {
+        html = `<div class="p-2.5 text-xs text-[#A3A3A3]">Nenhuma letra encontrada. Cole o texto diretamente abaixo.</div>`;
+      }
+      resultsBox.innerHTML = html;
+    }
+
+    function applyApiLyrics() {
+      if (window._lastApiLyrics) {
+        document.getElementById('lyrics-textarea').value = window._lastApiLyrics;
+        document.getElementById('search-results-box').classList.add('hidden');
+        generateScenesFromText(true);
+      }
+    }
+
+    // =========================================================================
+    // 7. TEMAS, FONTES E IDENTIDADE VISUAL
+    // =========================================================================
+    function getActiveTheme() {
+      if (state.styleScope === 'current' && state.sceneOverrides[state.currentIndex]) {
+        return state.sceneOverrides[state.currentIndex];
+      }
+      return state.globalTheme;
+    }
+
+    function renderThemesGrid() {
+      const grid = document.getElementById('themes-grid');
+      const active = getActiveTheme();
+
+      grid.innerHTML = PRESET_THEMES.map((t) => {
+        const isSelected = active.id === t.id;
+        return `
+          <button onclick="applyPresetTheme('${t.id}')" class="group text-left rounded-xl overflow-hidden border transition ${isSelected ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/40' : 'border-[#2E2E2E] hover:border-[#555]'} bg-[#1A1A1A]">
+            <div class="h-14 w-full flex flex-col items-center justify-center p-2 relative" style="background: linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color: ${t.text};">
+              <span class="text-[8px] uppercase tracking-widest opacity-75">Tu és fiel</span>
+              <span class="text-xs font-bold ${t.font}">SENHOR</span>
+            </div>
+            <div class="p-2">
+              <div class="text-[11px] font-semibold text-white truncate">${t.name}</div>
+              <div class="text-[10px] text-[#888888] truncate">${t.subtitle}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyPresetTheme(themeId) {
+      const found = PRESET_THEMES.find(t => t.id === themeId);
+      if (!found) return;
+
+      const updated = {
+        ...found,
+        font: state.globalTheme.customFontFamily ? 'custom-imported' : found.font,
+        customFontFamily: state.globalTheme.customFontFamily || null,
+        fontScale: state.globalTheme.fontScale,
+        letterSpacing: state.globalTheme.letterSpacing,
+        uppercase: state.globalTheme.uppercase,
+        textShadow: state.globalTheme.textShadow
+      };
+
+      if (state.styleScope === 'current') {
+        state.sceneOverrides[state.currentIndex] = updated;
+      } else {
+        state.globalTheme = updated;
+        state.sceneOverrides = {};
+      }
+      renderAll();
+    }
+    function setCustomFont(fontId, customFamily = null) {
+      updateThemeProperty(t => {
+        t.font = fontId;
+        t.customFontFamily = customFamily;
+      });
+    }
+
+    function setFontScale(val) {
+      document.getElementById('font-size-label').textContent = `${val}%`;
+      updateThemeProperty(t => { t.fontScale = Number(val); });
+    }
+
+    function setLetterSpacing(val) {
+      const num = Number(val);
+      document.getElementById('letter-spacing-label').textContent = num === 0 ? 'Normal' : `${num > 0 ? '+' : ''}${num}px`;
+      updateThemeProperty(t => { t.letterSpacing = num; });
+    }
+
+    function toggleUppercase(checked) {
+      updateThemeProperty(t => { t.uppercase = checked; });
+    }
+
+    function toggleTextShadow(checked) {
+      updateThemeProperty(t => { t.textShadow = checked; });
+    }
+
+    // =========================================================================
+    // 7.5 IMPORTAÇÃO DE LETRAS (.TXT) E IMPORTAÇÃO DE FONTES (.TTF/.OTF/.WOFF)
+    // =========================================================================
+    function setTxtImportMode(mode) {
+      state.txtImportMode = mode;
+      const repBtn = document.getElementById('txt-mode-replace');
+      const appBtn = document.getElementById('txt-mode-append');
+      if (mode === 'replace') {
+        repBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition';
+        appBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition';
+      } else {
+        appBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition';
+        repBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition';
+      }
+    }
+
+    function handleTxtDragOver(e) {
+      e.preventDefault();
+      document.getElementById('txt-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleTxtDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('txt-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleTxtDrop(e) {
+      e.preventDefault();
+      document.getElementById('txt-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+      if (e.dataTransfer?.files?.length) {
+        processTxtFiles(e.dataTransfer.files);
+      }
+    }
+
+    function handleTxtInputChange(e) {
+      if (e.target?.files?.length) {
+        processTxtFiles(e.target.files);
+        e.target.value = '';
+      }
+    }
+
+    /**
+     * Lê arquivo .txt com suporte automático a UTF-8 e fallback para Windows-1252/ISO-8859-1
+     */
+    function readTxtFileSmartEncoding(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const buffer = reader.result;
+            let text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+            // Se detectar caractere de substituição inválido (\uFFFD), relê como Windows-1252
+            if (text.includes('\uFFFD')) {
+              text = new TextDecoder('windows-1252').decode(buffer);
+            }
+            resolve(text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim());
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    async function processTxtFiles(fileList) {
+      const txtFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.txt') || f.type === 'text/plain');
+      if (txtFiles.length === 0) return;
+
+      const importedBatch = [];
+      for (const file of txtFiles) {
+        const content = await readTxtFileSmartEncoding(file);
+        if (!content) continue;
+        const cleanTitle = file.name.replace(/\.txt$/i, '').replace(/[_-]+/g, ' ').trim();
+        const item = {
+          id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          title: cleanTitle || 'Música Importada',
+          lyrics: content
+        };
+        state.importedTxtSongs.push(item);
+        importedBatch.push(item);
+      }
+
+      if (importedBatch.length === 0) return;
+
+      const textarea = document.getElementById('lyrics-textarea');
+      const autoGen = document.getElementById('txt-auto-generate').checked;
+
+      if (state.txtImportMode === 'append') {
+        const combinedNew = importedBatch.map(i => i.lyrics).join('\n\n');
+        const currentVal = textarea.value.trim();
+        textarea.value = currentVal ? `${currentVal}\n\n${combinedNew}` : combinedNew;
+        state.activeImportedTxtId = importedBatch[importedBatch.length - 1].id;
+      } else {
+        // Substituir: carrega a primeira música importada do lote no editor
+        textarea.value = importedBatch[0].lyrics;
+        state.activeImportedTxtId = importedBatch[0].id;
+      }
+
+      renderImportedSongsPills();
+      if (autoGen) {
+        generateScenesFromText(state.txtImportMode === 'replace');
+      }
+    }
+
+    function selectImportedTxtSong(id) {
+      const song = state.importedTxtSongs.find(s => s.id === id);
+      if (!song) return;
+      state.activeImportedTxtId = id;
+      document.getElementById('lyrics-textarea').value = song.lyrics;
+      renderImportedSongsPills();
+      generateScenesFromText(true);
+    }
+
+    function clearImportedSongs() {
+      state.importedTxtSongs = [];
+      state.activeImportedTxtId = null;
+      renderImportedSongsPills();
+    }
+
+    function renderImportedSongsPills() {
+      const wrapper = document.getElementById('imported-songs-wrapper');
+      const container = document.getElementById('imported-songs-pills');
+      if (!wrapper || !container) return;
+
+      if (state.importedTxtSongs.length === 0) {
+        wrapper.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      container.innerHTML = state.importedTxtSongs.map((s) => {
+        const active = s.id === state.activeImportedTxtId;
+        return `
+          <button type="button" onclick="selectImportedTxtSong('${s.id}')" title="${escapeHtml(s.title)}"
+            class="px-2 py-0.5 rounded-md text-[10px] font-semibold truncate max-w-[140px] transition ${active ? 'bg-[#FF6B00] text-white' : 'bg-[#252525] hover:bg-[#333] text-[#D4D4D4]'}">
+            ${escapeHtml(s.title)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- IMPORTAÇÃO DE FONTES PERSONALIZADAS (.TTF, .OTF, .WOFF, .WOFF2) ---
+    function handleFontDragOver(e) {
+      e.preventDefault();
+      document.getElementById('font-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleFontDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('font-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleFontDrop(e) {
+      e.preventDefault();
+      document.getElementById('font-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+      if (e.dataTransfer?.files?.length) {
+        processFontFiles(e.dataTransfer.files);
+      }
+    }
+
+    function handleFontInputChange(e) {
+      if (e.target?.files?.length) {
+        processFontFiles(e.target.files);
+        e.target.value = '';
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processFontFiles(fileList) {
+      const validExts = ['.ttf', '.otf', '.woff', '.woff2'];
+      const fontFiles = Array.from(fileList).filter(f =>
+        validExts.some(ext => f.name.toLowerCase().endsWith(ext))
+      );
+      if (fontFiles.length === 0) return;
+
+      let lastImported = null;
+      for (const file of fontFiles) {
+        const dataUrl = await readFileAsDataURL(file);
+        const cleanName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[_-]+/g, ' ').trim();
+        const familyName = `IPCVTCustom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const fontObj = {
+          id: familyName,
+          name: cleanName || 'Fonte Personalizada',
+          family: familyName,
+          dataUrl
+        };
+        await registerCustomFontFace(fontObj);
+        state.customFonts.push(fontObj);
+        lastImported = fontObj;
+      }
+
+      persistCustomFontsToStorage();
+      rebuildCustomFontsStylesheet();
+
+      if (lastImported) {
+        setCustomFont(lastImported.id, lastImported.family);
+        const fb = document.getElementById('font-import-feedback');
+        if (fb) {
+          fb.textContent = `✓ Fonte "${lastImported.name}" importada e aplicada!`;
+          fb.classList.remove('hidden');
+          setTimeout(() => fb.classList.add('hidden'), 4000);
+        }
+      }
+    }
+
+    async function registerCustomFontFace(fontObj) {
+      try {
+        if ('FontFace' in window) {
+          const face = new FontFace(fontObj.family, `url(${fontObj.dataUrl})`);
+          const loaded = await face.load();
+          document.fonts.add(loaded);
+        }
+      } catch (err) {
+        // Fallback garantido via @font-face stylesheet dinâmico
+      }
+    }
+
+    function rebuildCustomFontsStylesheet() {
+      const styleEl = document.getElementById('custom-fonts-stylesheet');
+      if (!styleEl) return;
+      styleEl.textContent = state.customFonts.map(f => `
+        @font-face {
+          font-family: '${f.family}';
+          src: url('${f.dataUrl}');
+          font-display: swap;
+        }
+      `).join('\n');
+    }
+
+    function persistCustomFontsToStorage() {
+      try {
+        localStorage.setItem('ipcvt_studio_custom_fonts', JSON.stringify(state.customFonts));
+      } catch (e) {
+        // Ignora silenciosamente caso ultrapasse cota do localStorage em arquivos muito grandes
+      }
+    }
+
+    async function loadSavedCustomFonts() {
+      try {
+        const raw = localStorage.getItem('ipcvt_studio_custom_fonts');
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.customFonts = parsed;
+          rebuildCustomFontsStylesheet();
+          for (const f of state.customFonts) {
+            await registerCustomFontFace(f);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function removeCustomFont(fontId, event) {
+      if (event) event.stopPropagation();
+      state.customFonts = state.customFonts.filter(f => f.id !== fontId);
+      persistCustomFontsToStorage();
+      rebuildCustomFontsStylesheet();
+
+      if (state.globalTheme.customFontFamily === fontId) {
+        state.globalTheme.font = 'font-stage-serif';
+        state.globalTheme.customFontFamily = null;
+      }
+      Object.values(state.sceneOverrides).forEach(ov => {
+        if (ov.customFontFamily === fontId) {
+          ov.font = 'font-stage-serif';
+          ov.customFontFamily = null;
+        }
+      });
+      renderAll();
+    }
+
+    function renderFontOptionsList() {
+      const container = document.getElementById('font-options-list');
+      if (!container) return;
+      const active = getActiveTheme();
+
+      let html = BUILTIN_FONTS.map((f) => {
+        const isSelected = !active.customFontFamily && active.font === f.id;
+        return `
+          <button type="button" onclick="setCustomFont('${f.id}', null)" class="py-2 px-3 rounded-xl bg-[#1F1F1F] ${isSelected ? 'border-[#FF6B00] ring-1 ring-[#FF6B00]/50' : 'border-[#2E2E2E] hover:border-[#FF6B00]'} border text-left ${f.previewClass} transition">
+            ${escapeHtml(f.label)}
+          </button>
+        `;
+      }).join('');
+
+      state.customFonts.forEach((cf) => {
+        const isSelected = active.customFontFamily === cf.family;
+        html += `
+          <div onclick="setCustomFont('${cf.id}', '${cf.family}')" role="button" tabindex="0"
+               class="py-2 px-3 rounded-xl bg-[#1F1F1F] ${isSelected ? 'border-[#FF6B00] ring-1 ring-[#FF6B00]/50' : 'border-[#2E2E2E] hover:border-[#FF6B00]'} border flex items-center justify-between gap-2 cursor-pointer transition">
+            <div class="min-w-0">
+              <div style="font-family: '${cf.family}', sans-serif;" class="text-sm text-white truncate">${escapeHtml(cf.name)}</div>
+              <span class="text-[9px] font-bold uppercase tracking-wider text-[#FF6B00]">Importada</span>
+            </div>
+            <button type="button" onclick="removeCustomFont('${cf.id}', event)" title="Remover fonte importada" class="p-1 rounded-lg text-[#777] hover:text-red-400 hover:bg-black/40 transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateBrandSettings() {
+      state.brand.size = Number(document.getElementById('logo-size-slider').value);
+      state.brand.opacity = Number(document.getElementById('logo-opacity-slider').value);
+      document.getElementById('logo-size-label').textContent = `${state.brand.size}%`;
+      document.getElementById('logo-opacity-label').textContent = `${state.brand.opacity}%`;
+      renderAll();
+    }
+
+    function handleCustomLogoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        customLogoDataUrl = e.target.result;
+        document.getElementById('header-logo-container').innerHTML = getIpcvtLogoMarkup('#FFFFFF', 26);
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 8. TELAS DO CULTO (CONTAGEM, AVISOS, PIX REAL E VINHETA)
+    // =========================================================================
+    function switchMainMode(mode) {
+      state.mainMode = mode;
+      state.quickVinheta = false;
+
+      const btnLyrics = document.getElementById('tab-mode-lyrics');
+      const btnScreens = document.getElementById('tab-mode-screens');
+      const leftLyrics = document.getElementById('left-panel-lyrics');
+      const leftScreens = document.getElementById('left-panel-screens');
+      const playerControls = document.getElementById('lyrics-player-controls');
+      const timeline = document.getElementById('scenes-timeline-wrapper');
+      const indicator = document.getElementById('stage-mode-indicator');
+
+      if (mode === 'lyrics') {
+        btnLyrics.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-[#FF6B00] text-white shadow';
+        btnScreens.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-[#A3A3A3] hover:text-white';
+        leftLyrics.classList.remove('hidden');
+        leftScreens.classList.add('hidden');
+        playerControls.classList.remove('hidden');
+        timeline.classList.remove('hidden');
+        indicator.textContent = 'Lyrics Animados';
+      } else {
+        btnScreens.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-[#FF6B00] text-white shadow';
+        btnLyrics.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-[#A3A3A3] hover:text-white';
+        leftScreens.classList.remove('hidden');
+        leftScreens.classList.add('flex');
+        leftLyrics.classList.add('hidden');
+        playerControls.classList.add('hidden');
+        timeline.classList.add('hidden');
+        indicator.textContent = 'Telas do Culto';
+      }
+      renderAll();
+    }
+
+    function switchWorshipScreen(screen) {
+      state.worshipScreen = screen;
+      ['countdown', 'announcements', 'pix', 'vinheta'].forEach((s) => {
+        const btn = document.getElementById(`subtab-${s}`);
+        const form = document.getElementById(`form-screen-${s}`);
+        if (s === screen) {
+          btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition';
+          form.classList.remove('hidden');
+          form.classList.add('flex');
+        } else {
+          btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition';
+          form.classList.add('hidden');
+          form.classList.remove('flex');
+        }
+      });
+      renderAll();
+    }
+
+    function updateWorshipData() {
+      // Contagem
+      state.worshipData.countdown.title = document.getElementById('cd-title-input').value;
+      state.worshipData.countdown.subtitle = document.getElementById('cd-subtitle-input').value;
+
+      // Avisos
+      state.worshipData.announcements = {
+        title: document.getElementById('av-title-input').value,
+        date: document.getElementById('av-date-input').value,
+        time: document.getElementById('av-time-input').value,
+        location: document.getElementById('av-location-input').value,
+        note: document.getElementById('av-note-input').value
+      };
+
+      // PIX
+      state.worshipData.pix = {
+        title: document.getElementById('pix-title-input').value,
+        type: document.getElementById('pix-type-select').value,
+        key: document.getElementById('pix-key-input').value,
+        merchant: document.getElementById('pix-merchant-input').value,
+        city: document.getElementById('pix-city-input').value,
+        subtitle: document.getElementById('pix-subtitle-input').value
+      };
+
+      // Vinheta
+      state.worshipData.vinheta = {
+        phrase: document.getElementById('vinheta-phrase-input').value,
+        sub: document.getElementById('vinheta-sub-input').value
+      };
+
+      renderAll();
+    }
+
+    function applyAnnouncementPreset(title, date, time, location, note) {
+      document.getElementById('av-title-input').value = title;
+      document.getElementById('av-date-input').value = date;
+      document.getElementById('av-time-input').value = time;
+      document.getElementById('av-location-input').value = location;
+      document.getElementById('av-note-input').value = note;
+      updateWorshipData();
+    }
+
+    // Controles do Cronômetro
+    function setCountdownStyle(style) {
+      state.worshipData.countdown.style = style;
+      ['ring', 'minimal', 'editorial'].forEach((st) => {
+        document.getElementById(`cd-style-${st}`).className =
+          st === style
+            ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white'
+            : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#1F1F1F] text-[#A3A3A3]';
+      });
+      renderAll();
+    }
+
+    function setCountdownMinutes(mins) {
+      const sec = Math.max(1, Number(mins) || 5) * 60;
+      document.getElementById('cd-custom-min').value = Math.floor(sec / 60);
+      state.worshipData.countdown.totalSeconds = sec;
+      state.worshipData.countdown.remainingSeconds = sec;
+      renderAll();
+    }
+
+    function toggleCountdownTimer() {
+      const cd = state.worshipData.countdown;
+      const btn = document.getElementById('cd-toggle-btn');
+      if (cd.running) {
+        cd.running = false;
+        clearInterval(countdownInterval);
+        btn.textContent = 'Continuar';
+        btn.className = 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px]';
+      } else {
+        cd.running = true;
+        btn.textContent = 'Pausar';
+        btn.className = 'px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold h-[30px]';
+        countdownInterval = setInterval(() => {
+          if (cd.remainingSeconds > 0) {
+            cd.remainingSeconds -= 1;
+            renderAll();
+          } else {
+            cd.running = false;
+            clearInterval(countdownInterval);
+            btn.textContent = 'Iniciar';
+          }
+        }, 1000);
+      }
+      renderAll();
+    }
+
+    function resetCountdownTimer() {
+      const cd = state.worshipData.countdown;
+      cd.running = false;
+      clearInterval(countdownInterval);
+      cd.remainingSeconds = cd.totalSeconds;
+      const btn = document.getElementById('cd-toggle-btn');
+      btn.textContent = 'Iniciar';
+      btn.className = 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px]';
+      renderAll();
+    }
+
+    function formatMMSS(totalSec) {
+      const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
+      const s = (totalSec % 60).toString().padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 9. RENDERIZAÇÃO DO PALCO, PROJEÇÃO AO VIVO E SINCRONIZAÇÃO 2ª TELA
+    // =========================================================================
+    function buildStageHTML(isLive = false) {
+      const theme = getActiveTheme();
+      const textColor = theme.text;
+      const accent = theme.accent;
+      const is43 = state.aspectRatio === '4:3';
+      const ratioScale = is43 ? 0.88 : 1;
+
+      // Atalho rápido de Vinheta (Tecla L) ou Tela de Vinheta do Culto
+      if (state.quickVinheta || (state.mainMode === 'screens' && state.worshipScreen === 'vinheta')) {
+        const v = state.worshipData.vinheta;
+        const logoH = Math.round((isLive ? 110 : 54) * ratioScale);
+        return `
+          <div class="animate-lyric flex flex-col items-center justify-center max-w-3xl">
+            <div class="animate-pulse-slow mb-4" style="filter: drop-shadow(0 8px 28px ${hexToRgba(accent, 0.45)});">
+              ${getIpcvtLogoMarkup(textColor, logoH)}
+            </div>
+            <p style="color:${textColor};" class="${isLive ? (is43 ? 'text-xl md:text-2xl' : 'text-2xl md:text-3xl') : 'text-xs sm:text-sm'} font-medium tracking-wide opacity-90">
+              ${v.phrase}
+            </p>
+            ${v.sub ? `<span style="color:${accent};" class="mt-2 ${isLive ? 'text-sm' : 'text-[11px]'} font-bold uppercase tracking-widest">${v.sub}</span>` : ''}
+          </div>
+        `;
+      }
+
+      // Modo Lyrics Animados
+      if (state.mainMode === 'lyrics') {
+        const rawText = state.scenes[state.currentIndex] || 'IPCVT';
+        const displayText = theme.uppercase ? rawText.toUpperCase() : rawText;
+        const baseRem = (isLive ? 4.2 : 1.85) * ratioScale;
+        const scaledRem = (baseRem * (theme.fontScale / 100)).toFixed(2);
+        const hlIdx = state.highlightedWords[state.currentIndex];
+        const words = extractWordsFromScene(displayText);
+        const customFontCss = theme.customFontFamily ? `font-family: '${theme.customFontFamily}', sans-serif;` : '';
+        const letterSpacingCss = theme.letterSpacing ? `letter-spacing: ${theme.letterSpacing}px;` : '';
+        const shadowCss = theme.textShadow === false ? '' : 'text-shadow: 0 4px 24px rgba(0,0,0,0.45);';
+
+        // Renderização quando há uma palavra selecionada para destaque
+        if (hlIdx !== undefined && hlIdx >= 0 && hlIdx < words.length) {
+          const hStyle = state.highlightStyle || 'stage';
+
+          // MODO A: PALCO (GIGANTE) — Estilo Lyric Studio (apoio sutil acima/abaixo + palavra central gigante)
+          if (hStyle === 'stage') {
+            const beforeText = words.slice(0, hlIdx).join(' ');
+            const focusWord = words[hlIdx];
+            const afterText = words.slice(hlIdx + 1).join(' ');
+            const supportRem = (Number(scaledRem) * 0.44).toFixed(2);
+            const focusRem = (Number(scaledRem) * 1.48).toFixed(2);
+
+            return `
+              <div key="${state.currentIndex}-${displayText}-stage-${hlIdx}" class="animate-lyric max-w-5xl px-4 flex flex-col items-center justify-center">
+                ${beforeText ? `<div style="color:${textColor}; font-size:${supportRem}rem; letter-spacing:0.16em;" class="uppercase font-sans font-semibold opacity-80 mb-1">${escapeHtml(beforeText)}</div>` : ''}
+                <div style="color:${textColor}; font-size:${focusRem}rem; line-height:1.05; ${customFontCss} ${letterSpacingCss} text-shadow: 0 6px 32px ${hexToRgba(accent, 0.55)};" class="${theme.font} font-extrabold tracking-tight my-0.5">
+                  ${escapeHtml(focusWord)}
+                </div>
+                ${afterText ? `<div style="color:${accent}; font-size:${supportRem}rem; letter-spacing:0.16em;" class="uppercase font-sans font-bold mt-1.5">${escapeHtml(afterText)}</div>` : ''}
+              </div>
+            `;
+          }
+
+          // MODO B & C: Inline na frase com 'Cor + Brilho' ou 'Faixa / Caixa'
+          let wordCounter = 0;
+          const linesHtml = displayText.split('\n').map((line) => {
+            const lineWords = line.trim().split(/\s+/).filter(Boolean);
+            return lineWords.map((w) => {
+              const currentWIdx = wordCounter++;
+              if (currentWIdx === hlIdx) {
+                if (hStyle === 'box') {
+                  return `<span style="background:${accent}; color:#FFFFFF; box-shadow: 0 6px 24px ${hexToRgba(accent, 0.45)};" class="inline-block px-3 py-0.5 mx-0.5 rounded-xl font-extrabold">${escapeHtml(w)}</span>`;
+                }
+                // 'glow' (Cor + Brilho)
+                return `<span style="color:${accent}; text-shadow: 0 0 26px ${hexToRgba(accent, 0.85)};" class="font-black underline decoration-2 underline-offset-8">${escapeHtml(w)}</span>`;
+              }
+              return `<span class="opacity-90">${escapeHtml(w)}</span>`;
+            }).join(' ');
+          }).join('<br/>');
+
+          return `
+            <div key="${state.currentIndex}-${displayText}-inline-${hlIdx}-${hStyle}" class="animate-lyric max-w-4xl px-4">
+              <div style="color:${textColor}; font-size:${scaledRem}rem; line-height:1.26; ${customFontCss} ${letterSpacingCss} ${shadowCss}" class="${theme.font} font-bold tracking-tight">
+                ${linesHtml}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div key="${state.currentIndex}-${displayText}" class="animate-lyric max-w-4xl px-4">
+            <div style="color:${textColor}; font-size:${scaledRem}rem; line-height:1.22; ${customFontCss} ${letterSpacingCss} ${shadowCss}" class="${theme.font} font-bold whitespace-pre-line tracking-tight">
+              ${escapeHtml(displayText)}
+            </div>
+          </div>
+        `;
+      }
+
+      // Modo Telas do Culto
+      const screen = state.worshipScreen;
+
+      if (screen === 'countdown') {
+        const cd = state.worshipData.countdown;
+        const timeStr = formatMMSS(cd.remainingSeconds);
+        const isUrgent = cd.remainingSeconds > 0 && cd.remainingSeconds <= 10;
+        const progress = cd.totalSeconds > 0 ? cd.remainingSeconds / cd.totalSeconds : 0;
+        const radius = Math.round((isLive ? 135 : 64) * ratioScale);
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference * (1 - progress);
+
+        if (cd.style === 'ring') {
+          const svgBox = (radius + 16) * 2;
+          return `
+            <div class="animate-lyric flex flex-col items-center justify-center">
+              <div class="relative flex items-center justify-center">
+                <svg width="${svgBox}" height="${svgBox}" class="-rotate-90">
+                  <circle cx="${svgBox / 2}" cy="${svgBox / 2}" r="${radius}" stroke="${hexToRgba(textColor, 0.15)}" stroke-width="${isLive ? 8 : 4}" fill="transparent" />
+                  <circle cx="${svgBox / 2}" cy="${svgBox / 2}" r="${radius}" stroke="${accent}" stroke-width="${isLive ? 8 : 4}" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" fill="transparent" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span style="color:${textColor};" class="${isLive ? 'text-xl' : 'text-[11px]'} opacity-80 mb-1">${escapeHtml(cd.title)}</span>
+                  <span style="color:${textColor};" class="${isLive ? (is43 ? 'text-6xl' : 'text-7xl') : 'text-3xl'} font-extrabold tracking-tight font-mono ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</span>
+                </div>
+              </div>
+              <p style="color:${textColor};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} opacity-80">${escapeHtml(cd.subtitle)}</p>
+            </div>
+          `;
+        }
+
+        if (cd.style === 'editorial') {
+          return `
+            <div class="animate-lyric flex flex-col items-center justify-center w-full max-w-3xl">
+              <span style="color:${accent};" class="${isLive ? 'text-lg' : 'text-[10px]'} font-bold uppercase tracking-[0.25em] mb-2">${escapeHtml(cd.title)}</span>
+              <div style="border-color:${hexToRgba(textColor, 0.25)}; background:${hexToRgba('#000000', 0.35)};" class="border-y py-4 px-8 my-1">
+                <span style="color:${textColor};" class="${isLive ? (is43 ? 'text-7xl' : 'text-8xl') : 'text-4xl'} font-extrabold font-mono tracking-wider ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</span>
+              </div>
+              <p style="color:${textColor};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} opacity-85">${escapeHtml(cd.subtitle)}</p>
+            </div>
+          `;
+        }
+
+        // Minimalista gigante
+        return `
+          <div class="animate-lyric flex flex-col items-center justify-center">
+            <span style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs'} opacity-80 mb-1">${escapeHtml(cd.title)}</span>
+            <div style="color:${textColor};" class="${isLive ? (is43 ? 'text-8xl' : 'text-9xl') : 'text-5xl'} font-black font-mono tracking-tight ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</div>
+            <p style="color:${accent};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} font-semibold">${escapeHtml(cd.subtitle)}</p>
+          </div>
+        `;
+      }
+
+      if (screen === 'announcements') {
+        const av = state.worshipData.announcements;
+        return `
+          <div class="animate-lyric flex flex-col items-center justify-center max-w-4xl px-4">
+            <span style="background:${accent};" class="text-white font-bold uppercase tracking-widest ${isLive ? 'text-sm px-4 py-1.5 mb-4' : 'text-[9px] px-2.5 py-0.5 mb-2'} rounded-full">
+              Agenda • IPCVT
+            </span>
+            <h1 style="color:${textColor};" class="${isLive ? (is43 ? 'text-5xl md:text-6xl' : 'text-6xl md:text-7xl') : 'text-2xl sm:text-3xl'} font-stage-condensed font-bold uppercase tracking-wide leading-tight">
+              ${escapeHtml(av.title)}
+            </h1>
+            <div class="mt-2.5 flex flex-col items-center">
+              <p style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs sm:text-sm'} font-medium opacity-95">${escapeHtml(av.date)}</p>
+              <span style="color:${accent};" class="${isLive ? 'text-4xl mt-1' : 'text-lg mt-0.5'} font-extrabold">${escapeHtml(av.time)}</span>
+            </div>
+            <div style="border-color:${hexToRgba(textColor, 0.2)};" class="mt-3.5 pt-3 border-t flex flex-col items-center gap-1">
+              <span style="color:${textColor};" class="${isLive ? 'text-lg' : 'text-[11px]'} font-semibold opacity-90">${escapeHtml(av.location)}</span>
+              <span style="color:${textColor};" class="${isLive ? 'text-base' : 'text-[10px]'} opacity-75">${escapeHtml(av.note)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      if (screen === 'pix') {
+        const px = state.worshipData.pix;
+        const qrId = isLive ? 'qrcode-live' : 'qrcode-stage';
+        return `
+          <div class="animate-lyric flex ${is43 ? 'flex-col text-center gap-4' : 'items-center text-left gap-6 md:gap-12'} justify-center max-w-4xl w-full px-4">
+            <div class="${is43 ? 'max-w-lg' : 'flex-1'}">
+              <span style="color:${accent};" class="${isLive ? 'text-sm' : 'text-[10px]'} font-bold uppercase tracking-widest">Contribuição</span>
+              <h2 style="color:${textColor};" class="${isLive ? (is43 ? 'text-4xl' : 'text-5xl') : 'text-xl sm:text-2xl'} font-extrabold leading-tight mt-0.5">
+                ${escapeHtml(px.title)}
+              </h2>
+              <p style="color:${textColor};" class="${isLive ? 'text-lg mt-1.5' : 'text-[11px] mt-0.5'} opacity-80">
+                ${escapeHtml(px.subtitle)}
+              </p>
+              <div style="background:${hexToRgba('#000000', 0.35)}; border-color:${hexToRgba(textColor, 0.2)};" class="${is43 ? 'mt-2.5 p-2.5' : 'mt-4 p-3'} rounded-xl border">
+                <div style="color:${accent};" class="${isLive ? 'text-base' : 'text-[11px]'} font-bold break-all">
+                  Chave PIX: ${escapeHtml(px.key)}
+                </div>
+                <div style="color:${textColor};" class="${isLive ? 'text-sm mt-1' : 'text-[10px] mt-0.5'} opacity-85">
+                  Recebedor: <strong>${escapeHtml(px.merchant)}</strong> • ${escapeHtml(px.city)}
+                </div>
+              </div>
+            </div>
+            <div class="bg-white ${is43 ? 'p-2.5 md:p-3.5' : 'p-3 md:p-4'} rounded-2xl shadow-2xl shrink-0 flex flex-col items-center">
+              <div id="${qrId}"></div>
+              <span class="text-[9px] font-bold text-neutral-700 uppercase tracking-wider mt-1.5">PIX Banco Central</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return '';
+    }
+
+    function renderQRCodeInto(containerId, sizePx) {
+      const el = document.getElementById(containerId);
+      if (!el || typeof QRCode === 'undefined') return;
+      el.innerHTML = '';
+      const payload = buildPixPayload(
+        state.worshipData.pix.key,
+        state.worshipData.pix.merchant,
+        state.worshipData.pix.city
+      );
+      new QRCode(el, {
+        text: payload,
+        width: sizePx,
+        height: sizePx,
+        colorDark: '#0D0D0D',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+    }
+
+    function renderAll() {
+      const theme = getActiveTheme();
+      const logoColor = theme.isLight ? '#0D0D0D' : '#FFFFFF';
+      const stageLogoPx = Math.round(22 * (state.brand.size / 100));
+      const liveLogoPx = Math.round(38 * (state.brand.size / 100));
+      const logoOpacity = state.brand.opacity / 100;
+
+      // 1. Atualiza Marca d'água fixa no Canto Superior Esquerdo (Palco e Ao Vivo)
+      const stageWm = document.getElementById('stage-watermark');
+      const liveWm = document.getElementById('live-watermark');
+      if (stageWm) {
+        stageWm.innerHTML = getIpcvtLogoMarkup(logoColor, stageLogoPx);
+        stageWm.style.opacity = logoOpacity;
+      }
+      if (liveWm) {
+        liveWm.innerHTML = getIpcvtLogoMarkup(logoColor, liveLogoPx);
+        liveWm.style.opacity = logoOpacity;
+      }
+
+      // 1.5 Atualiza Proporção do Palco Central e da Projeção Ao Vivo (16:9 vs 4:3)
+      applyAspectRatioLayout();
+
+      // 2. Atualiza Conteúdo Central do Palco e do Modo Ao Vivo
+      const stageContent = document.getElementById('stage-content');
+      const liveContent = document.getElementById('live-stage-content');
+      if (stageContent) stageContent.innerHTML = buildStageHTML(false);
+      if (liveContent) liveContent.innerHTML = buildStageHTML(true);
+
+      // Renderiza QR Code real se estiver na tela PIX
+      if (state.mainMode === 'screens' && state.worshipScreen === 'pix' && !state.quickVinheta) {
+        const is43 = state.aspectRatio === '4:3';
+        renderQRCodeInto('qrcode-stage', is43 ? 92 : 105);
+        renderQRCodeInto('qrcode-live', is43 ? 185 : 210);
+      }
+
+      // 3. Blackout e Vinheta estados visuais
+      document.getElementById('stage-blackout-overlay').style.display = state.blackout ? 'flex' : 'none';
+      document.getElementById('live-blackout-layer').style.display = state.blackout ? 'flex' : 'none';
+
+      const activeBtnClass = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white transition';
+      const inactiveBtnClass = 'px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition';
+      document.getElementById('btn-stage-blackout').className = state.blackout ? activeBtnClass : inactiveBtnClass;
+      document.getElementById('btn-stage-vinheta').className = state.quickVinheta ? activeBtnClass : inactiveBtnClass;
+
+      // 4. Contador e Miniaturas
+      const total = state.scenes.length || 1;
+      const cur = state.currentIndex + 1;
+      document.getElementById('scene-counter-text').textContent = `Cena ${cur} de ${total}`;
+      document.getElementById('live-scene-badge').textContent = `Cena ${cur}/${total}`;
+
+      renderWordHighlightChips();
+      renderThumbnailsStrip();
+      renderThemesGrid();
+      renderFontOptionsList();
+      broadcastStateSync();
+    }
+
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio === '4:3' ? '4:3' : '16:9';
+      renderAll();
+    }
+
+    function applyAspectRatioLayout() {
+      const is43 = state.aspectRatio === '4:3';
+
+      // Atualiza botões do topo do palco e da aba Marca
+      const s16 = document.getElementById('stage-aspect-16-9');
+      const s43 = document.getElementById('stage-aspect-4-3');
+      const b16 = document.getElementById('brand-aspect-16-9');
+      const b43 = document.getElementById('brand-aspect-4-3');
+
+      if (s16 && s43) {
+        s16.className = !is43
+          ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition'
+          : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition';
+        s43.className = is43
+          ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition'
+          : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition';
+      }
+
+      if (b16 && b43) {
+        b16.className = !is43
+          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition'
+          : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition';
+        b43.className = is43
+          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition'
+          : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition';
+      }
+
+      const headerLabel = document.getElementById('stage-header-label');
+      if (headerLabel) headerLabel.textContent = `Palco / Saída Telão (${state.aspectRatio})`;
+
+      const brandBadge = document.getElementById('brand-aspect-badge');
+      if (brandBadge) brandBadge.textContent = is43 ? '4:3 Projetor Clássico' : '16:9 Widescreen';
+
+      const liveAspectBadge = document.getElementById('live-aspect-badge');
+      if (liveAspectBadge) liveAspectBadge.textContent = state.aspectRatio;
+
+      // Ajusta quadro do Palco Central (Preview)
+      const viewport = document.getElementById('stage-viewport');
+      if (viewport) {
+        if (is43) {
+          viewport.style.aspectRatio = '4 / 3';
+          viewport.style.maxWidth = '78%';
+        } else {
+          viewport.style.aspectRatio = '16 / 9';
+          viewport.style.maxWidth = '100%';
+        }
+      }
+
+      // Ajusta quadro do Modo Apresentar Ao Vivo / 2ª Tela (Pillarbox 4:3 rigoroso)
+      const liveFrame = document.getElementById('live-projection-frame');
+      if (liveFrame) {
+        if (is43) {
+          liveFrame.style.width = 'min(100vw, calc(100vh * 4 / 3))';
+          liveFrame.style.height = 'min(100vh, calc(100vw * 3 / 4))';
+        } else {
+          liveFrame.style.width = '100vw';
+          liveFrame.style.height = '100vh';
+        }
+      }
+    }
+
+    function renderThumbnailsStrip() {
+      const strip = document.getElementById('scenes-thumbnails-strip');
+      if (!strip) return;
+
+      strip.innerHTML = state.scenes.map((line, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const t = state.sceneOverrides[idx] || state.globalTheme;
+        const hlIdx = state.highlightedWords[idx];
+        const words = extractWordsFromScene(line);
+        const formattedMini = words.map((w, wI) =>
+          wI === hlIdx
+            ? `<span style="color:${t.accent};" class="font-extrabold underline">${escapeHtml(w)}</span>`
+            : escapeHtml(w)
+        ).join(' ');
+
+        return `
+          <button onclick="goToScene(${idx})" class="shrink-0 w-32 h-20 rounded-xl p-2 flex flex-col justify-between text-left border transition relative overflow-hidden ${isCurrent ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/40 scale-[1.02]' : 'border-[#2E2E2E] opacity-75 hover:opacity-100'}" style="background: linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color: ${t.text};">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-black/40 text-white w-fit">${idx + 1}</span>
+              ${hlIdx !== undefined ? `<span class="w-1.5 h-1.5 rounded-full bg-[#FF6B00]" title="Palavra destacada"></span>` : ''}
+            </div>
+            <p class="text-[10px] font-semibold line-clamp-2 leading-tight">${formattedMini}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 10. NAVEGAÇÃO DE CENAS, AUTOPLAY, TELA CHEIA E 2ª TELA
+    // =========================================================================
+    function goToScene(index) {
+      if (state.scenes.length === 0) return;
+      state.quickVinheta = false;
+      state.currentIndex = (index + state.scenes.length) % state.scenes.length;
+      renderAll();
+    }
+
+    function nextScene() {
+      goToScene(state.currentIndex + 1);
+    }
+
+    function prevScene() {
+      goToScene(state.currentIndex - 1);
+    }
+
+    function toggleAutoPlay(forceVal) {
+      const nextVal = typeof forceVal === 'boolean' ? forceVal : !state.autoPlay;
+      state.autoPlay = nextVal;
+      document.getElementById('autoplay-switch').checked = nextVal;
+
+      document.getElementById('icon-play').classList.toggle('hidden', nextVal);
+      document.getElementById('icon-pause').classList.toggle('hidden', !nextVal);
+
+      clearInterval(autoPlayTimer);
+      if (nextVal) {
+        autoPlayTimer = setInterval(() => {
+          nextScene();
+        }, state.autoPlayInterval);
+      }
+    }
+
+    function updateAutoPlayInterval() {
+      state.autoPlayInterval = Number(document.getElementById('autoplay-interval-select').value);
+      if (state.autoPlay) {
+        toggleAutoPlay(true);
+      }
+    }
+
+    function toggleBlackout() {
+      state.blackout = !state.blackout;
+      renderAll();
+    }
+
+    function toggleQuickVinheta() {
+      state.quickVinheta = !state.quickVinheta;
+      if (state.quickVinheta) state.blackout = false;
+      renderAll();
+    }
+
+    // Modo Apresentar Ao Vivo (Fullscreen na mesma janela)
+    function enterLiveMode() {
+      const overlay = document.getElementById('live-presentation-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      renderAll();
+
+      if (overlay.requestFullscreen) {
+        overlay.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function exitLiveMode() {
+      if (isProjectorWindow) return; // Janela dedicada de 2ª tela permanece em modo projeção
+      const overlay = document.getElementById('live-presentation-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    // Abrir 2ª Tela (Janela sincronizada para arrastar ao telão/projetor)
+    function openSecondScreenWindow() {
+      const url = `${window.location.href.split('?')[0]}?projector=1`;
+      window.open(url, 'IPCVT_Telao_Projetor', 'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no');
+      broadcastStateSync();
+    }
+
+    function broadcastStateSync() {
+      if (isProjectorWindow) return;
+      const payload = {
+        mainMode: state.mainMode,
+        worshipScreen: state.worshipScreen,
+        aspectRatio: state.aspectRatio,
+        scenes: state.scenes,
+        currentIndex: state.currentIndex,
+        highlightedWords: state.highlightedWords,
+        highlightStyle: state.highlightStyle,
+        globalTheme: state.globalTheme,
+        sceneOverrides: state.sceneOverrides,
+        customFonts: state.customFonts,
+        blackout: state.blackout,
+        quickVinheta: state.quickVinheta,
+        brand: state.brand,
+        worshipData: state.worshipData
+      };
+      try {
+        localStorage.setItem('ipcvt_studio_live_state', JSON.stringify(payload));
+        if (syncChannel) syncChannel.postMessage(payload);
+      } catch (e) {}
+    }
+
+    async function applySyncedState(data) {
+      if (!data) return;
+      const hadFonts = JSON.stringify(state.customFonts || []);
+      Object.assign(state, data);
+      if (JSON.stringify(state.customFonts || []) !== hadFonts) {
+        rebuildCustomFontsStylesheet();
+        for (const f of state.customFonts) {
+          await registerCustomFontFace(f);
+        }
+      }
+      renderAll();
+    }
+
+    // Escuta sincronização caso esta seja a 2ª Tela (?projector=1)
+    if (syncChannel) {
+      syncChannel.onmessage = (e) => {
+        if (isProjectorWindow) applySyncedState(e.data);
+      };
+    }
+    window.addEventListener('storage', (e) => {
+      if (isProjectorWindow && e.key === 'ipcvt_studio_live_state' && e.newValue) {
+        applySyncedState(JSON.parse(e.newValue));
+      }
+    });
+
+    // Atalhos de Teclado para Operação Ao Vivo
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (e.key === 'ArrowRight' || e.key === ' ') {
+        e.preventDefault();
+        nextScene();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevScene();
+      } else if (e.key.toLowerCase() === 'b') {
+        toggleBlackout();
+      } else if (e.key.toLowerCase() === 'l') {
+        toggleQuickVinheta();
+      } else if (e.key === 'Escape') {
+        exitLiveMode();
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && !isProjectorWindow) {
+        const overlay = document.getElementById('live-presentation-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    });
+
+    // Mostrar controles flutuantes ao mover o mouse no Modo Ao Vivo
+    let mouseHideTimer = null;
+    document.getElementById('live-presentation-overlay').addEventListener('mousemove', () => {
+      const bar = document.getElementById('live-floating-controls');
+      bar.style.opacity = '1';
+      clearTimeout(mouseHideTimer);
+      mouseHideTimer = setTimeout(() => {
+        bar.style.opacity = '0';
+      }, 2400);
+    });
+
+    // =========================================================================
+    // 11. INICIALIZAÇÃO DO SISTEMA
+    // =========================================================================
+    window.onload = async function () {
+      document.getElementById('header-logo-container').innerHTML = getIpcvtLogoMarkup('#FFFFFF', 24);
+      await loadSavedCustomFonts();
+      renderQuickSongChips();
+      startBackgroundRenderer('stage-bg-canvas');
+      startBackgroundRenderer('live-bg-canvas');
+
+      if (isProjectorWindow) {
+        // Se for a janela de 2ª tela (?projector=1), esconde o painel de controle e mostra só o telão
+        document.getElementById('studio-header').style.display = 'none';
+        document.getElementById('studio-workspace').style.display = 'none';
+        document.getElementById('exit-live-btn').style.display = 'none';
+        const overlay = document.getElementById('live-presentation-overlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+
+        const saved = localStorage.getItem('ipcvt_studio_live_state');
+        if (saved) await applySyncedState(JSON.parse(saved));
+        else generateScenesFromText(true);
+      } else {
+        generateScenesFromText(true);
+      }
+    };
+  </script>
+</body>
+</html>
