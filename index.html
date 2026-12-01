@@ -6,6 +6,8 @@
   <title>IPCVT Studio — Preparação & Projeção do Culto</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@600;700;800;900&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
@@ -19,9 +21,7 @@
       --accent-hover: #E55A00;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       background-color: var(--bg-main);
@@ -31,23 +31,12 @@
       overflow-x: hidden;
     }
 
-    /* Scrollbar discreta estilo estúdio */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #121212;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2E2E2E;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #FF6B00;
-    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #121212; }
+    ::-webkit-scrollbar-thumb { background: #2E2E2E; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF6B00; }
 
-    /* Classes Tipográficas do Palco */
+    /* Tipografias do Palco */
     .font-stage-serif { font-family: 'Playfair Display', Georgia, serif; }
     .font-stage-sans { font-family: 'Inter', sans-serif; }
     .font-stage-condensed { font-family: 'Oswald', sans-serif; }
@@ -55,49 +44,82 @@
     .font-stage-cinzel { font-family: 'Cinzel', serif; }
     .font-stage-script { font-family: 'Dancing Script', cursive; }
 
-    /* Animações suaves de cena e vinheta */
-    @keyframes lyricFadeUp {
-      0% {
-        opacity: 0;
-        transform: translateY(14px) scale(0.98);
-        filter: blur(4px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
+    /* =========================================================
+       ANIMAÇÕES DE ENTRADA DAS LETRAS
+       ========================================================= */
+    @keyframes lyricFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes lyricRevealUp {
+      0% { opacity: 0; transform: translateY(24px); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    @keyframes lyricCineZoom {
+      0% { opacity: 0; transform: scale(0.88); filter: blur(3px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes lyricTracking {
+      0% { opacity: 0; letter-spacing: 0.28em; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    .animate-lyric {
-      animation: lyricFadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    .anim-lyric-fade { animation: lyricFade 0.45s ease-out forwards; }
+    .anim-lyric-reveal { animation: lyricRevealUp 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-lyric-zoom { animation: lyricCineZoom 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-lyric-tracking { animation: lyricTracking 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .anim-lyric-none { animation: none; }
+
+    /* =========================================================
+       TRANSIÇÕES ENTRE SLIDES / CENAS
+       ========================================================= */
+    @keyframes transSlideLeft {
+      0% { opacity: 0; transform: translateX(48px); }
+      100% { opacity: 1; transform: translateX(0); }
     }
+    @keyframes transZoomIn {
+      0% { opacity: 0; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes transBlur {
+      0% { opacity: 0; filter: blur(16px); transform: scale(1.03); }
+      100% { opacity: 1; filter: blur(0); transform: scale(1); }
+    }
+
+    .trans-slide-fade { animation: lyricFade 0.4s ease-out forwards; }
+    .trans-slide-lateral { animation: transSlideLeft 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .trans-slide-zoom { animation: transZoomIn 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .trans-slide-blur { animation: transBlur 0.5s ease-out forwards; }
+    .trans-slide-cut { animation: none; }
+
+    /* =========================================================
+       REAÇÃO DO FUNDO ANIMADO AO TROCAR DE SLIDE
+       ========================================================= */
+    @keyframes bgReactPulse {
+      0% { transform: scale(1); filter: brightness(1); }
+      35% { transform: scale(1.045); filter: brightness(1.32); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    @keyframes bgReactZoom {
+      0% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .bg-react-pulse { animation: bgReactPulse 0.75s cubic-bezier(0.16, 1, 0.3, 1); }
+    .bg-react-zoom { animation: bgReactZoom 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
 
     @keyframes pulseGlow {
-      0%, 100% {
-        transform: scale(1);
-        opacity: 0.94;
-      }
-      50% {
-        transform: scale(1.04);
-        opacity: 1;
-      }
+      0%, 100% { transform: scale(1); opacity: 0.94; }
+      50% { transform: scale(1.04); opacity: 1; }
     }
-
-    .animate-pulse-slow {
-      animation: pulseGlow 4s ease-in-out infinite;
-    }
+    .animate-pulse-slow { animation: pulseGlow 4s ease-in-out infinite; }
 
     @keyframes urgencyPulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.09); }
     }
+    .animate-urgency { animation: urgencyPulse 1s ease-in-out infinite; }
 
-    .animate-urgency {
-      animation: urgencyPulse 1s ease-in-out infinite;
-    }
-
-    /* Switch estilizado */
     .studio-switch {
       appearance: none;
       width: 38px;
@@ -109,9 +131,7 @@
       transition: background 0.25s;
       flex-shrink: 0;
     }
-    .studio-switch:checked {
-      background: #FF6B00;
-    }
+    .studio-switch:checked { background: #FF6B00; }
     .studio-switch::after {
       content: '';
       position: absolute;
@@ -123,11 +143,8 @@
       left: 3px;
       transition: transform 0.25s;
     }
-    .studio-switch:checked::after {
-      transform: translateX(18px);
-    }
+    .studio-switch:checked::after { transform: translateX(18px); }
 
-    /* Input Color estilizado */
     input[type="color"] {
       -webkit-appearance: none;
       border: none;
@@ -135,26 +152,20 @@
       background: transparent;
       cursor: pointer;
     }
-    input[type="color"]::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
     input[type="color"]::-webkit-color-swatch {
       border: 1px solid #3F3F46;
       border-radius: 8px;
     }
 
-    /* Container QR Code */
     #qrcode-stage img, #qrcode-stage canvas,
     #qrcode-live img, #qrcode-live canvas {
       margin: 0 auto;
       border-radius: 8px;
     }
 
-    #stage-viewport {
-      transition: aspect-ratio 0.3s ease, max-width 0.3s ease;
-    }
+    #stage-viewport { transition: aspect-ratio 0.3s ease, max-width 0.3s ease; }
   </style>
-  <!-- Injeção dinâmica de fontes personalizadas importadas -->
   <style id="custom-fonts-stylesheet"></style>
 </head>
 <body class="min-h-screen flex flex-col select-none">
@@ -163,17 +174,18 @@
        MODO PROJETOR / 2ª TELA OU APRESENTAR AO VIVO (OVERLAY)
        ========================================================= -->
   <div id="live-presentation-overlay" class="fixed inset-0 z-50 bg-black hidden flex-col items-center justify-center overflow-hidden">
-    <!-- Quadro de Projeção (16:9 completo ou 4:3 centralizado com barras pretas pillarbox) -->
     <div id="live-projection-frame" class="relative w-full h-full flex flex-col items-center justify-center overflow-hidden bg-black">
-      <!-- Imagem de Fundo Personalizada Ao Vivo (se selecionada) -->
-      <img id="live-bg-image" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
-      <!-- Canvas de fundo animado ao vivo -->
-      <canvas id="live-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+      <!-- Camada de Fundo Animado / Vídeo Loop / Imagem -->
+      <div id="live-bg-wrapper" class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
+        <video id="live-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
+        <img id="live-bg-image" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
+        <canvas id="live-bg-canvas" class="absolute inset-0 w-full h-full"></canvas>
+      </div>
       <!-- Camada de Escurecimento / Contraste -->
       <div id="live-bg-dimmer" class="absolute inset-0 bg-black pointer-events-none" style="opacity: 0;"></div>
 
       <!-- Conteúdo Projetado Ao Vivo -->
-      <div id="live-stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 md:p-16 text-center pointer-events-none"></div>
+      <div id="live-stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 md:p-14 text-center"></div>
 
       <!-- Logo IPCVT Fixa no Canto Superior Esquerdo -->
       <div id="live-watermark" class="absolute top-6 left-7 z-20 pointer-events-none transition-all duration-300"></div>
@@ -182,7 +194,7 @@
     <!-- Camada Blackout (Tecla B) -->
     <div id="live-blackout-layer" class="fixed inset-0 z-30 bg-black hidden items-center justify-center pointer-events-none"></div>
 
-    <!-- Barra de Controle Flutuante Discreta (aparece ao mover o mouse) -->
+    <!-- Barra de Controle Flutuante Discreta -->
     <div id="live-floating-controls" class="fixed bottom-6 right-6 z-40 flex items-center gap-2 bg-[#171717]/90 backdrop-blur-md border border-[#2E2E2E] px-4 py-2.5 rounded-2xl shadow-2xl opacity-0 transition-opacity duration-300">
       <span id="live-aspect-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-[#242424] text-[#FF6B00] border border-[#2E2E2E]">16:9</span>
       <span id="live-scene-badge" class="text-xs font-medium text-[#A3A3A3] mr-2">Cena 1/5</span>
@@ -208,41 +220,45 @@
   <!-- =========================================================
        CABEÇALHO SUPERIOR (TOP BAR DO ESTÚDIO)
        ========================================================= -->
-  <header id="studio-header" class="h-16 bg-[#121212] border-b border-[#2E2E2E] px-4 lg:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+  <header id="studio-header" class="h-16 bg-[#121212] border-b border-[#2E2E2E] px-3 lg:px-6 flex items-center justify-between gap-2 sticky top-0 z-30">
     <!-- Esquerda: Logo IPCVT + Título -->
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2.5 bg-[#1B1B1B] border border-[#2E2E2E] px-3 py-1.5 rounded-xl">
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 bg-[#1B1B1B] border border-[#2E2E2E] px-2.5 py-1.5 rounded-xl">
         <div id="header-logo-container"></div>
         <span class="h-4 w-px bg-[#2E2E2E]"></span>
-        <span class="text-sm font-bold tracking-tight text-white">Studio</span>
+        <span class="text-xs sm:text-sm font-bold tracking-tight text-white">Studio</span>
       </div>
-      <span class="hidden xl:inline-flex items-center gap-1.5 text-xs text-[#A3A3A3] bg-[#171717] px-2.5 py-1 rounded-full border border-[#262626]">
+      <span class="hidden 2xl:inline-flex items-center gap-1.5 text-xs text-[#A3A3A3] bg-[#171717] px-2.5 py-1 rounded-full border border-[#262626]">
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         Pronto para projeção
       </span>
     </div>
 
-    <!-- Centro: Seletor Principal de Modo -->
-    <nav class="flex items-center bg-[#171717] p-1 rounded-xl border border-[#2E2E2E]">
-      <button type="button" id="tab-mode-lyrics" onclick="switchMainMode('lyrics')" class="flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-[#FF6B00] text-white shadow cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+    <!-- Centro: 3 Abas Principais -->
+    <nav class="flex items-center bg-[#171717] p-1 rounded-xl border border-[#2E2E2E] overflow-x-auto max-w-full">
+      <button type="button" id="tab-mode-lyrics" onclick="switchMainMode('lyrics')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#FF6B00] text-white shadow cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
         <span>Lyrics Animados</span>
       </button>
-      <button type="button" id="tab-mode-screens" onclick="switchMainMode('screens')" class="flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      <button type="button" id="tab-mode-screens" onclick="switchMainMode('screens')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
         <span>Telas do Culto</span>
+      </button>
+      <button type="button" id="tab-mode-slides" onclick="switchMainMode('slides')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+        <span>Apresentações</span>
       </button>
     </nav>
 
     <!-- Direita: Abrir 2ª Tela + Apresentar Ao Vivo -->
-    <div class="flex items-center gap-2">
-      <button type="button" onclick="openSecondScreenWindow()" title="Abre uma nova janela limpa sincronizada em tempo real para arrastar ao projetor" class="hidden md:flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#2E2E2E] transition cursor-pointer">
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="openSecondScreenWindow()" title="Abre a 2ª Tela limpa sincronizada em tempo real para o projetor" class="hidden md:flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] text-white border border-[#2E2E2E] transition cursor-pointer">
         <svg class="w-4 h-4 text-[#FF6B00]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
-        <span>Abrir 2ª Tela (Telão)</span>
+        <span>2ª Tela (Telão)</span>
       </button>
-      <button type="button" onclick="enterLiveMode()" class="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#FF6B00] hover:bg-[#E55A00] text-white shadow-lg shadow-[#FF6B00]/25 transition cursor-pointer">
+      <button type="button" onclick="enterLiveMode()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#FF6B00] hover:bg-[#E55A00] text-white shadow-lg shadow-[#FF6B00]/25 transition cursor-pointer">
         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        <span>Apresentar Ao Vivo</span>
+        <span>Ao Vivo</span>
       </button>
     </div>
   </header>
@@ -253,7 +269,7 @@
   <main id="studio-workspace" class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-0 overflow-hidden">
 
     <!-- =======================================================
-         PARTE 1 — ESQUERDA: LETRA / CONTEÚDO DAS TELAS DO CULTO
+         PARTE 1 — ESQUERDA: LETRA / TELAS DO CULTO / APRESENTAÇÕES
          ======================================================= -->
     <section class="lg:col-span-3 bg-[#141414] border-b lg:border-b-0 lg:border-r border-[#2E2E2E] flex flex-col h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto p-4 relative z-20">
 
@@ -273,7 +289,7 @@
              ondragleave="handleTxtDragLeave(event)"
              ondrop="handleTxtDrop(event)"
              class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-2.5 transition-colors">
-          <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
             <div class="flex items-center gap-1.5">
               <svg class="w-4 h-4 text-[#FF6B00] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               <span class="text-[11px] font-bold text-white">Importar Letra (.txt)</span>
@@ -284,15 +300,13 @@
             <input id="txt-file-input" type="file" accept=".txt,text/plain" multiple onchange="handleTxtInputChange(event)" class="hidden" />
           </div>
 
-          <p class="text-[10px] text-[#888888] mb-2">Arraste um ou mais arquivos <strong class="text-[#CCCCCC]">.txt</strong> aqui para automatizar o repertório.</p>
-
           <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-[#2A2A2A]">
             <div class="flex items-center bg-[#111111] p-0.5 rounded-lg border border-[#2A2A2A]">
               <button type="button" id="txt-mode-replace" onclick="setTxtImportMode('replace')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition cursor-pointer">
                 Substituir
               </button>
               <button type="button" id="txt-mode-append" onclick="setTxtImportMode('append')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition cursor-pointer">
-                Adicionar ao final
+                Adicionar
               </button>
             </div>
             <label class="flex items-center gap-1.5 cursor-pointer text-[10px] text-[#A3A3A3]">
@@ -301,11 +315,10 @@
             </label>
           </div>
 
-          <!-- Lista de Músicas Importadas -->
           <div id="imported-songs-wrapper" class="hidden mt-2 pt-2 border-t border-[#2A2A2A]">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] font-semibold text-[#A3A3A3]">Músicas Importadas:</span>
-              <button type="button" onclick="clearImportedSongs()" class="text-[10px] text-[#777] hover:text-red-400 cursor-pointer">Limpar lista</button>
+              <span class="text-[10px] font-semibold text-[#A3A3A3]">Repertório Importado:</span>
+              <button type="button" onclick="clearImportedSongs()" class="text-[10px] text-[#777] hover:text-red-400 cursor-pointer">Limpar</button>
             </div>
             <div id="imported-songs-pills" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto"></div>
           </div>
@@ -323,7 +336,6 @@
               Buscar
             </button>
           </div>
-
           <div class="mt-2 flex flex-wrap gap-1" id="quick-songs-chips"></div>
           <div id="search-results-box" class="hidden mt-2 max-h-36 overflow-y-auto divide-y divide-[#2A2A2A] bg-[#121212] rounded-lg border border-[#2E2E2E]"></div>
         </div>
@@ -339,7 +351,7 @@
         </div>
 
         <!-- Textarea da Letra -->
-        <div class="flex-1 flex flex-col min-h-[120px]">
+        <div class="flex-1 flex flex-col min-h-[115px]">
           <textarea id="lyrics-textarea" oninput="generateScenesFromText()" placeholder="Cole aqui a letra do louvor..." class="flex-1 w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-xl p-3 text-sm leading-relaxed text-white resize-none font-normal">Tu és fiel, Senhor
 Em tuas mãos eu descanso
 Tua graça me sustenta
@@ -347,27 +359,23 @@ Eu confio em ti
 Minha vida é tua, Senhor</textarea>
         </div>
 
-        <!-- PALAVRA EM DESTAQUE DA CENA ATUAL -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
+        <!-- PALAVRA EM DESTAQUE -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
               <span class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
               <h3 id="highlight-section-title" class="text-xs font-bold text-white">Palavra em Destaque (Cena 1)</h3>
             </div>
-            <select id="highlight-style-select" onchange="setHighlightStyle(this.value)" title="Estilo visual da palavra destacada" class="bg-[#111111] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2 py-1 text-[11px] font-semibold text-white cursor-pointer">
+            <select id="highlight-style-select" onchange="setHighlightStyle(this.value)" class="bg-[#111111] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2 py-1 text-[11px] font-semibold text-white cursor-pointer">
               <option value="stage">Palco (Gigante)</option>
               <option value="glow">Cor + Brilho</option>
               <option value="box">Faixa / Caixa</option>
             </select>
           </div>
-
-          <p class="text-[11px] text-[#A3A3A3] leading-snug">Clique em uma palavra desta cena para destacá-la no telão:</p>
-
-          <div id="scene-word-chips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-1 bg-[#111111] rounded-lg border border-[#262626]"></div>
-
-          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <div id="scene-word-chips" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-[#111111] rounded-lg border border-[#262626]"></div>
+          <div class="grid grid-cols-2 gap-1.5">
             <button type="button" onclick="autoHighlightAllScenes()" class="py-1.5 px-2 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-[#D4D4D4] hover:text-white text-[11px] font-semibold transition cursor-pointer">
-              Auto-destacar cenas
+              Auto-destacar
             </button>
             <button type="button" onclick="clearAllHighlights()" class="py-1.5 px-2 rounded-lg bg-[#242424] hover:bg-[#333333] text-[#A3A3A3] hover:text-white text-[11px] font-semibold transition cursor-pointer">
               Limpar destaques
@@ -375,7 +383,6 @@ Minha vida é tua, Senhor</textarea>
           </div>
         </div>
 
-        <!-- Botão Gerar Cenas -->
         <button type="button" onclick="generateScenesFromText(true)" class="w-full py-2.5 rounded-xl bg-[#222222] hover:bg-[#FF6B00] text-white font-semibold text-xs flex items-center justify-center gap-2 border border-[#2E2E2E] hover:border-[#FF6B00] transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
           <span>Atualizar & Gerar Cenas</span>
@@ -389,23 +396,14 @@ Minha vida é tua, Senhor</textarea>
           <h2 class="text-sm font-bold text-white mt-1.5">Escolha a tela para o telão</h2>
         </div>
 
-        <!-- Sub-abas das 4 Telas do Culto -->
         <div class="grid grid-cols-2 gap-1.5 bg-[#1B1B1B] p-1.5 rounded-xl border border-[#2E2E2E]">
-          <button type="button" id="subtab-countdown" onclick="switchWorshipScreen('countdown')" class="py-2 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer">
-            ⏱ Contagem
-          </button>
-          <button type="button" id="subtab-announcements" onclick="switchWorshipScreen('announcements')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
-            📢 Avisos
-          </button>
-          <button type="button" id="subtab-pix" onclick="switchWorshipScreen('pix')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
-            💠 PIX / Dízimo
-          </button>
-          <button type="button" id="subtab-vinheta" onclick="switchWorshipScreen('vinheta')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
-            ✨ Vinheta IPCVT
-          </button>
+          <button type="button" id="subtab-countdown" onclick="switchWorshipScreen('countdown')" class="py-2 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer">⏱ Contagem</button>
+          <button type="button" id="subtab-announcements" onclick="switchWorshipScreen('announcements')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">📢 Avisos</button>
+          <button type="button" id="subtab-pix" onclick="switchWorshipScreen('pix')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">💠 PIX / Dízimo</button>
+          <button type="button" id="subtab-vinheta" onclick="switchWorshipScreen('vinheta')" class="py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">✨ Vinheta IPCVT</button>
         </div>
 
-        <!-- FORMULÁRIO 1: CONTAGEM REGRESSIVA -->
+        <!-- FORMULÁRIO 1: CONTAGEM -->
         <div id="form-screen-countdown" class="flex flex-col gap-3">
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Estilo visual</label>
@@ -415,7 +413,6 @@ Minha vida é tua, Senhor</textarea>
               <button type="button" onclick="setCountdownStyle('editorial')" id="cd-style-editorial" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#1F1F1F] text-[#A3A3A3] cursor-pointer">Faixa</button>
             </div>
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Duração rápida</label>
             <div class="grid grid-cols-4 gap-1.5">
@@ -425,32 +422,25 @@ Minha vida é tua, Senhor</textarea>
               <button type="button" onclick="setCountdownMinutes(15)" class="py-1.5 rounded-lg text-xs font-semibold bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#2E2E2E] cursor-pointer">15 min</button>
             </div>
           </div>
-
           <div class="flex gap-2 items-end">
             <div class="flex-1">
-              <label class="text-xs text-[#A3A3A3] block mb-1">Minutos personalizados</label>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Minutos</label>
               <input id="cd-custom-min" type="number" min="1" max="120" value="5" onchange="setCountdownMinutes(this.value)" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
             </div>
-            <button type="button" id="cd-toggle-btn" onclick="toggleCountdownTimer()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px] cursor-pointer">
-              Iniciar
-            </button>
-            <button type="button" onclick="resetCountdownTimer()" class="px-3 py-1.5 rounded-lg bg-[#242424] hover:bg-[#333] text-white text-xs font-semibold h-[30px] cursor-pointer">
-              Zerar
-            </button>
+            <button type="button" id="cd-toggle-btn" onclick="toggleCountdownTimer()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px] cursor-pointer">Iniciar</button>
+            <button type="button" onclick="resetCountdownTimer()" class="px-3 py-1.5 rounded-lg bg-[#242424] hover:bg-[#333] text-white text-xs font-semibold h-[30px] cursor-pointer">Zerar</button>
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Texto superior</label>
             <input id="cd-title-input" type="text" value="O culto começa em" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Subtítulo / Boas-vindas</label>
             <input id="cd-subtitle-input" type="text" value="Seja bem-vindo à IPCVT • Prepare o seu coração" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
           </div>
         </div>
 
-        <!-- FORMULÁRIO 2: AVISOS E EVENTOS -->
+        <!-- FORMULÁRIO 2: AVISOS -->
         <div id="form-screen-announcements" class="hidden flex-col gap-2.5">
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Modelos prontos</label>
@@ -460,17 +450,14 @@ Minha vida é tua, Senhor</textarea>
               <button type="button" onclick="applyAnnouncementPreset('DOMINGO NA IPCVT', 'CULTO DA FAMÍLIA', 'Todos os Domingos', '09h00 e 18h30', 'Templo Principal • IPCVT', 'Venha adorar com toda sua casa')" class="px-2.5 py-1 rounded-lg text-[11px] bg-[#1F1F1F] hover:bg-[#FF6B00] transition cursor-pointer">Culto da Família</button>
             </div>
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Tag / Categoria</label>
             <input id="av-tag-input" type="text" value="AGENDA • IPCVT" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Título do Evento / Aviso</label>
             <input id="av-title-input" type="text" value="CULTO DE JOVENS" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white font-semibold" />
           </div>
-
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-xs text-[#A3A3A3] block mb-1">Data</label>
@@ -481,32 +468,28 @@ Minha vida é tua, Senhor</textarea>
               <input id="av-time-input" type="text" value="19h30" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Local</label>
             <input id="av-location-input" type="text" value="Templo Principal • IPCVT" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Frase de destaque</label>
             <input id="av-note-input" type="text" value="Traga um amigo e venha viver algo novo!" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
           </div>
         </div>
 
-        <!-- FORMULÁRIO 3: PIX COM QR CODE REAL (PADRÃO BANCO CENTRAL EMV) -->
+        <!-- FORMULÁRIO 3: PIX -->
         <div id="form-screen-pix" class="hidden flex-col gap-2.5">
           <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 text-[11px] text-emerald-300">
-            <strong>QR Code PIX Real (EMV):</strong> Ao apontar a câmera do app do banco para o telão, os dados da igreja aparecem prontos para transferir.
+            <strong>QR Code PIX Real (EMV):</strong> Reconhecido diretamente pelo app do banco ao apontar a câmera para o telão.
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Título na tela</label>
             <input id="pix-title-input" type="text" value="Dízimos e Ofertas" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
           </div>
-
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="text-xs text-[#A3A3A3] block mb-1">Tipo de Chave PIX</label>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Tipo de Chave</label>
               <select id="pix-type-select" onchange="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white cursor-pointer">
                 <option value="cnpj">CNPJ</option>
                 <option value="email" selected>E-mail</option>
@@ -519,15 +502,13 @@ Minha vida é tua, Senhor</textarea>
               <input id="pix-amount-input" type="text" placeholder="Livre" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Chave PIX da Igreja</label>
-            <input id="pix-key-input" type="text" value="financeiro@ipcvt.com.br" oninput="updateWorshipData()" placeholder="Digite a chave PIX real" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-3 py-2 text-xs text-white font-mono" />
+            <input id="pix-key-input" type="text" value="financeiro@ipcvt.com.br" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-3 py-2 text-xs text-white font-mono" />
           </div>
-
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="text-xs text-[#A3A3A3] block mb-1">Nome do Recebedor</label>
+              <label class="text-xs text-[#A3A3A3] block mb-1">Recebedor</label>
               <input id="pix-merchant-input" type="text" maxlength="25" value="IPCVT" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
             <div>
@@ -535,27 +516,119 @@ Minha vida é tua, Senhor</textarea>
               <input id="pix-city-input" type="text" maxlength="15" value="RIO DE JANEIRO" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Texto de apoio</label>
             <input id="pix-subtitle-input" type="text" value="Aponte a câmera do app do seu banco" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
           </div>
         </div>
 
-        <!-- FORMULÁRIO 4: VINHETA DA IGREJA -->
+        <!-- FORMULÁRIO 4: VINHETA -->
         <div id="form-screen-vinheta" class="hidden flex-col gap-3">
           <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 text-xs text-[#A3A3A3]">
-            Ideal para abertura do culto, intervalos ou transição entre momentos. A logo da <strong class="text-white">IPCVT</strong> aparece animada no centro e fixa no canto superior esquerdo.
+            Ideal para abertura do culto ou intervalos. A logo da <strong class="text-white">IPCVT</strong> aparece animada no centro e fixa no canto superior esquerdo.
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Frase / Versículo abaixo da logo</label>
             <input id="vinheta-phrase-input" type="text" value="Uma igreja família para pertencer e crescer" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
           </div>
-
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Referência ou subtítulo</label>
             <input id="vinheta-sub-input" type="text" value="Cultos • Domingos 09h e 18h30" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTEÚDO MODO 3: APRESENTAÇÕES (POWERPOINT, PDF, IMAGENS & GOOGLE SLIDES) -->
+      <div id="left-panel-slides" class="hidden flex-col h-full gap-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider bg-[#FF6B00] text-white px-2 py-0.5 rounded-full">Slides & Pregação</span>
+          <h2 class="text-sm font-bold text-white mt-1.5">PowerPoint & Google Slides</h2>
+          <p class="text-[11px] text-[#A3A3A3]">Projete slides diretamente na 2ª Tela (Telão).</p>
+        </div>
+
+        <!-- Seletor de Fonte da Apresentação -->
+        <div class="grid grid-cols-2 gap-1.5 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
+          <button type="button" id="slides-src-file" onclick="switchSlidesSourceType('file')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer">
+            Arquivo (.pptx / PDF)
+          </button>
+          <button type="button" id="slides-src-google" onclick="switchSlidesSourceType('google')" class="py-1.5 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
+            Google Slides
+          </button>
+        </div>
+
+        <!-- PAINEL A: UPLOAD DE POWERPOINT (.PPTX), PDF OU IMAGENS -->
+        <div id="slides-panel-file" class="flex flex-col gap-2.5">
+          <div id="pptx-dropzone"
+               ondragover="handleSlidesDragOver(event)"
+               ondragleave="handleSlidesDragLeave(event)"
+               ondrop="handleSlidesDrop(event)"
+               class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3.5 text-center transition-colors">
+            <svg class="w-7 h-7 text-[#FF6B00] mx-auto mb-1.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+            <p class="text-xs font-bold text-white mb-0.5">Arraste sua apresentação aqui</p>
+            <p class="text-[10px] text-[#888888] mb-2.5">Suporta <strong class="text-[#D4D4D4]">.pptx</strong> (PowerPoint), <strong class="text-[#D4D4D4]">.pdf</strong> ou imagens (<strong class="text-[#D4D4D4]">.png, .jpg</strong>)</p>
+            <label for="slides-file-input" class="inline-block cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-semibold transition">
+              Escolher Arquivo
+            </label>
+            <input id="slides-file-input" type="file" accept=".pptx,.pdf,image/png,image/jpeg,image/webp" multiple onchange="handleSlidesInputChange(event)" class="hidden" />
+          </div>
+
+          <div id="slides-import-status" class="hidden bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 text-xs text-[#D4D4D4]"></div>
+
+          <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 text-[11px] text-[#A3A3A3] leading-relaxed">
+            <strong class="text-white">Dica de fidelidade:</strong> Para manter 100% das fontes e gráficos exatos do PowerPoint, salve como <strong class="text-[#FF6B00]">.PDF</strong> no PowerPoint ou envie o <strong class="text-[#FF6B00]">.PPTX</strong> diretamente.
+          </div>
+        </div>
+
+        <!-- PAINEL B: GOOGLE APRESENTAÇÕES (LINK EMBED SINCRONIZADO) -->
+        <div id="slides-panel-google" class="hidden flex-col gap-2.5">
+          <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2">
+            <label class="text-xs font-bold text-white">Link do Google Apresentações</label>
+            <p class="text-[10px] text-[#A3A3A3] leading-snug">
+              No Google Slides, clique em <strong class="text-white">Compartilhar → Qualquer pessoa com o link</strong> (ou <strong class="text-white">Arquivo → Compartilhar → Publicar na web</strong>) e cole o link abaixo:
+            </p>
+            <input id="google-slides-url-input" type="url" placeholder="https://docs.google.com/presentation/d/..." class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-2 text-xs text-white placeholder-[#555]" />
+            <button type="button" onclick="loadGoogleSlidesUrl()" class="w-full py-2 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-bold transition cursor-pointer">
+              Carregar no Telão
+            </button>
+          </div>
+
+          <!-- Controles de Navegação Sincronizados do Google Slides -->
+          <div id="google-slides-nav-box" class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">Controle da 2ª Tela</span>
+              <span id="gslides-current-badge" class="text-[11px] font-bold text-[#FF6B00] bg-[#111111] px-2 py-0.5 rounded border border-[#2E2E2E]">Slide 1</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="changeGoogleSlideStep(-1)" class="py-2 px-3 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-white text-xs font-semibold transition cursor-pointer">
+                ← Slide Anterior
+              </button>
+              <button type="button" onclick="changeGoogleSlideStep(1)" class="py-2 px-3 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-white text-xs font-semibold transition cursor-pointer">
+                Próximo Slide →
+              </button>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-[#2A2A2A]">
+              <span class="text-[11px] text-[#A3A3A3]">Ir para slide Nº:</span>
+              <input id="gslides-jump-input" type="number" min="1" value="1" onchange="jumpToGoogleSlide(this.value)" class="w-16 bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2 py-1 text-xs text-white text-center" />
+              <button type="button" onclick="jumpToGoogleSlide(document.getElementById('gslides-jump-input').value)" class="px-2.5 py-1 rounded-lg bg-[#262626] hover:bg-[#333] text-white text-[11px] font-semibold cursor-pointer">Ir</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Opções Gerais de Exibição de Slides -->
+        <div class="mt-auto bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-xs font-medium text-white">Manter logo IPCVT nos slides</span>
+            <input id="slides-watermark-switch" type="checkbox" checked onchange="toggleSlidesWatermark(this.checked)" class="studio-switch" />
+          </label>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] text-[#A3A3A3]">Transição do slide:</span>
+            <select id="slides-transition-quick" onchange="setSlideTransition(this.value)" class="bg-[#111111] border border-[#2E2E2E] rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer">
+              <option value="fade">Fade Suave</option>
+              <option value="lateral">Deslizar Lateral</option>
+              <option value="zoom">Zoom In</option>
+              <option value="blur">Desfoque (Blur)</option>
+              <option value="cut">Corte Direto</option>
+            </select>
           </div>
         </div>
       </div>
@@ -576,14 +649,9 @@ Minha vida é tua, Senhor</textarea>
           </span>
         </div>
         <div class="flex items-center gap-1.5">
-          <!-- Seletor de Proporção do Telão (16:9 vs 4:3) -->
           <div class="flex items-center bg-[#171717] p-0.5 rounded-lg border border-[#2E2E2E] mr-1" title="Proporção de apresentação do telão">
-            <button type="button" id="stage-aspect-16-9" onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer">
-              16:9
-            </button>
-            <button type="button" id="stage-aspect-4-3" onclick="setAspectRatio('4:3')" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer">
-              4:3
-            </button>
+            <button type="button" id="stage-aspect-16-9" onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer">16:9</button>
+            <button type="button" id="stage-aspect-4-3" onclick="setAspectRatio('4:3')" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer">4:3</button>
           </div>
           <button type="button" id="btn-stage-vinheta" onclick="toggleQuickVinheta()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition cursor-pointer">
             Vinheta (L)
@@ -597,10 +665,12 @@ Minha vida é tua, Senhor</textarea>
       <!-- PLAYER CENTRAL (O PALCO) -->
       <div class="w-full my-auto flex flex-col items-center">
         <div id="stage-viewport" class="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl bg-black flex items-center justify-center group">
-          <!-- Imagem de Fundo Personalizada (se selecionada) -->
-          <img id="stage-bg-image" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
-          <!-- Canvas animado do palco -->
-          <canvas id="stage-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <!-- Camada de Fundo Animado / Vídeo Loop / Imagem -->
+          <div id="stage-bg-wrapper" class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
+            <video id="stage-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
+            <img id="stage-bg-image" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
+            <canvas id="stage-bg-canvas" class="absolute inset-0 w-full h-full"></canvas>
+          </div>
           <!-- Camada de Escurecimento / Contraste -->
           <div id="stage-bg-dimmer" class="absolute inset-0 bg-black pointer-events-none" style="opacity: 0;"></div>
 
@@ -608,7 +678,7 @@ Minha vida é tua, Senhor</textarea>
           <div id="stage-watermark" class="absolute top-4 left-5 z-20 pointer-events-none transition-all duration-300"></div>
 
           <!-- Conteúdo Central da Cena -->
-          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center pointer-events-none"></div>
+          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-5 sm:p-8 text-center"></div>
 
           <!-- Blackout Overlay no Preview -->
           <div id="stage-blackout-overlay" class="absolute inset-0 z-30 bg-black/95 hidden flex-col items-center justify-center text-center p-4 pointer-events-none">
@@ -620,7 +690,7 @@ Minha vida é tua, Senhor</textarea>
         <!-- BARRA DE CONTROLES DO PLAYER -->
         <div id="lyrics-player-controls" class="mt-3 w-full bg-[#161616] border border-[#2E2E2E] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
-            <button type="button" onclick="prevScene()" title="Cena Anterior" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
+            <button type="button" onclick="prevScene()" title="Cena / Slide Anterior" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
 
@@ -629,7 +699,7 @@ Minha vida é tua, Senhor</textarea>
               <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             </button>
 
-            <button type="button" onclick="nextScene()" title="Próxima Cena" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
+            <button type="button" onclick="nextScene()" title="Próxima Cena / Slide" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
 
@@ -652,10 +722,10 @@ Minha vida é tua, Senhor</textarea>
         </div>
       </div>
 
-      <!-- TIRA DE MINIATURAS DAS CENAS (TIMELINE INFERIOR) -->
+      <!-- TIRA DE MINIATURAS DAS CENAS / SLIDES -->
       <div id="scenes-timeline-wrapper" class="mt-4">
         <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-semibold text-[#A3A3A3]">Cenas da música (clique para projetar)</span>
+          <span id="timeline-strip-title" class="text-[11px] font-semibold text-[#A3A3A3]">Cenas da música (clique para projetar)</span>
           <span class="text-[11px] text-[#666666]">Atalhos: ← → Espaço</span>
         </div>
         <div id="scenes-thumbnails-strip" class="flex gap-2.5 overflow-x-auto pb-2"></div>
@@ -679,7 +749,6 @@ Minha vida é tua, Senhor</textarea>
           </button>
         </div>
 
-        <!-- Botão de copiar estilo da cena atual para todas (aparece no modo 'Só a cena atual') -->
         <button type="button" id="btn-apply-scene-to-all" onclick="applyCurrentSceneVisualToAll()" class="hidden w-full py-1.5 px-3 rounded-lg bg-[#FF6B00]/15 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white border border-[#FF6B00]/40 text-[11px] font-semibold transition cursor-pointer">
           Aplicar visual desta cena em todas
         </button>
@@ -701,23 +770,71 @@ Minha vida é tua, Senhor</textarea>
         </button>
       </div>
 
-      <!-- SUB-PAINEL 1: GRADE DE TEMAS PRONTOS (10 TEMAS) -->
+      <!-- SUB-PAINEL 1: TEMAS PRONTOS + SALVAR TEMA PERSONALIZADO -->
       <div id="visual-panel-theme" class="flex flex-col gap-2.5">
-        <p class="text-[11px] text-[#A3A3A3]">Clicou num tema, o visual muda na hora.</p>
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-[11px] text-[#A3A3A3]">Clicou num tema, muda na hora.</p>
+          <button type="button" onclick="openSaveThemeBox()" class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white border border-[#FF6B00]/40 text-[11px] font-bold transition cursor-pointer shrink-0">
+            + Salvar Tema
+          </button>
+        </div>
+
+        <!-- Mini-formulário para nomear tema personalizado -->
+        <div id="save-theme-box" class="hidden bg-[#1B1B1B] border border-[#FF6B00]/50 rounded-xl p-2.5 flex-col gap-2">
+          <span class="text-[11px] font-bold text-white">Salvar combinação atual como tema:</span>
+          <div class="flex gap-1.5">
+            <input id="new-theme-name-input" type="text" placeholder="Ex: Santa Ceia IPCVT..." onkeydown="if(event.key==='Enter') saveCurrentAsCustomTheme()" class="flex-1 min-w-0 bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <button type="button" onclick="saveCurrentAsCustomTheme()" class="px-3 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-bold cursor-pointer">Salvar</button>
+          </div>
+        </div>
+
         <div id="themes-grid" class="grid grid-cols-2 gap-2.5"></div>
       </div>
 
-      <!-- SUB-PAINEL 2: FUNDOS ANIMADOS & CORES -->
+      <!-- SUB-PAINEL 2: FUNDOS ANIMADOS + UPLOAD DE VÍDEO LOOP / GIF / IMAGEM -->
       <div id="visual-panel-bg" class="hidden flex-col gap-3">
+        <!-- Upload de Vídeo em Loop (.mp4, .webm), GIF ou Imagem -->
+        <div id="bg-media-dropzone"
+             ondragover="handleBgMediaDragOver(event)"
+             ondragleave="handleBgMediaDragLeave(event)"
+             ondrop="handleBgMediaDrop(event)"
+             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3 flex flex-col gap-2 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-white block">Novo Fundo Animado / Vídeo</span>
+              <span class="text-[10px] text-[#888888]">.mp4, .webm (loop), .gif ou .jpg/.png</span>
+            </div>
+            <label for="bg-media-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition shrink-0">
+              + Enviar
+            </label>
+            <input id="bg-media-input" type="file" accept="video/mp4,video/webm,image/gif,image/png,image/jpeg,image/webp" onchange="handleBgMediaUpload(event)" class="hidden" />
+          </div>
+
+          <!-- Lista de Fundos Enviados Salvos (IndexedDB) -->
+          <div id="saved-bg-media-wrapper" class="hidden flex-col gap-1.5 pt-2 border-t border-[#2A2A2A]">
+            <span class="text-[10px] font-semibold text-[#A3A3A3]">Meus fundos enviados (clique para usar):</span>
+            <div id="saved-bg-media-grid" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Reação do fundo ao trocar de slide/cena -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5">
+          <label class="text-[11px] font-bold text-white block mb-1.5">Reação do fundo ao passar slide</label>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" id="bg-react-none" onclick="setBgReaction('none')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Contínuo</button>
+            <button type="button" id="bg-react-pulse" onclick="setBgReaction('pulse')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white cursor-pointer transition">Pulso Luz</button>
+            <button type="button" id="bg-react-zoom" onclick="setBgReaction('zoom')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white cursor-pointer transition">Zoom</button>
+          </div>
+        </div>
+
         <div>
-          <label class="text-xs font-semibold text-[#D4D4D4] block mb-1.5">Estilo de fundo animado</label>
+          <label class="text-xs font-semibold text-[#D4D4D4] block mb-1.5">Fundos gerados em tempo real</label>
           <div id="bg-styles-grid" class="grid grid-cols-2 gap-1.5"></div>
         </div>
 
         <!-- Seletores de Cor -->
         <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
           <span class="text-xs font-semibold text-white">Paleta do Fundo</span>
-
           <div class="grid grid-cols-3 gap-2">
             <label class="flex flex-col gap-1 cursor-pointer">
               <span class="text-[10px] text-[#A3A3A3]">Primária</span>
@@ -732,8 +849,6 @@ Minha vida é tua, Senhor</textarea>
               <input id="bg-color-accent" type="color" value="#FF6B00" oninput="updateVisual({ accent: this.value })" class="w-full h-8 rounded-lg" />
             </label>
           </div>
-
-          <!-- Paletas rápidas clicáveis -->
           <div>
             <span class="text-[10px] text-[#888888] block mb-1">Combinações rápidas:</span>
             <div id="bg-swatches-row" class="flex flex-wrap gap-1.5"></div>
@@ -749,7 +864,6 @@ Minha vida é tua, Senhor</textarea>
             </div>
             <input id="anim-speed-slider" type="range" min="0" max="30" value="10" oninput="setAnimationSpeed(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
           </div>
-
           <div>
             <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
               <span>Escurecimento / Contraste</span>
@@ -758,71 +872,74 @@ Minha vida é tua, Senhor</textarea>
             <input id="bg-dimmer-slider" type="range" min="0" max="85" value="0" oninput="setBgDimmer(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
           </div>
         </div>
-
-        <!-- Upload de Imagem Personalizada de Fundo -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-white">Imagem de fundo própria</span>
-            <label for="bg-image-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#262626] hover:bg-[#FF6B00] text-white text-[11px] font-semibold transition">
-              Escolher foto
-            </label>
-            <input id="bg-image-input" type="file" accept="image/*" onchange="handleBgImageUpload(event)" class="hidden" />
-          </div>
-          <div id="bg-image-preview-box" class="hidden items-center justify-between gap-2 bg-[#111111] p-2 rounded-lg border border-[#2E2E2E]">
-            <div class="flex items-center gap-2 min-w-0">
-              <img id="bg-image-thumb" alt="Fundo" class="w-10 h-7 rounded object-cover border border-[#333]" />
-              <span class="text-[11px] text-[#D4D4D4] truncate">Imagem ativa</span>
-            </div>
-            <button type="button" onclick="removeBgImage()" class="px-2 py-1 rounded bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white text-[10px] font-semibold transition cursor-pointer">
-              Remover
-            </button>
-          </div>
-        </div>
       </div>
 
-      <!-- SUB-PAINEL 3: TEXTO & TIPOGRAFIA + IMPORTAÇÃO DE FONTES -->
+      <!-- SUB-PAINEL 3: TEXTO, ANIMAÇÕES (LETRAS & SLIDES) E IMPORTAÇÃO DE FONTES -->
       <div id="visual-panel-text" class="hidden flex-col gap-3">
-        <!-- IMPORTAÇÃO DE FONTES (.ttf, .otf, .woff, .woff2) -->
+        <!-- Animação das Letras & Transição entre Slides -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
+          <div>
+            <label class="text-[11px] font-bold text-white block mb-1">Animação das Letras (Entrada)</label>
+            <select id="lyric-anim-select" onchange="setLyricAnimation(this.value)" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white cursor-pointer">
+              <option value="reveal">Subir Suave (Reveal)</option>
+              <option value="zoom">Zoom Cinematográfico</option>
+              <option value="tracking">Expansão de Letras (Tracking)</option>
+              <option value="fade">Fade Suave</option>
+              <option value="none">Sem animação (Instantâneo)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-white block mb-1">Transição entre Slides / Cenas</label>
+            <select id="slide-trans-select" onchange="setSlideTransition(this.value)" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white cursor-pointer">
+              <option value="fade">Fade Suave</option>
+              <option value="lateral">Deslizar Lateral</option>
+              <option value="zoom">Zoom In</option>
+              <option value="blur">Desfoque (Blur)</option>
+              <option value="cut">Corte Direto</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Importação de Fontes (.ttf, .otf, .woff, .woff2) -->
         <div id="font-dropzone"
              ondragover="handleFontDragOver(event)"
              ondragleave="handleFontDragLeave(event)"
              ondrop="handleFontDrop(event)"
              class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3 transition-colors">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-xs font-bold text-white">Importar Fonte</span>
+            <span class="text-xs font-bold text-white">Importar Tipografia</span>
             <label for="font-file-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition">
-              + Arquivo
+              + Fonte
             </label>
             <input id="font-file-input" type="file" accept=".ttf,.otf,.woff,.woff2" multiple onchange="handleFontInputChange(event)" class="hidden" />
           </div>
           <p class="text-[10px] text-[#888888] leading-snug">
-            Arraste ou envie arquivos <strong class="text-[#CCCCCC]">.ttf, .otf, .woff, .woff2</strong> para usar no telão.
+            Envie <strong class="text-[#CCCCCC]">.ttf, .otf, .woff, .woff2</strong> para adicionar novas fontes.
           </p>
           <div id="font-import-feedback" class="hidden mt-1.5 text-[10px] font-semibold text-emerald-400"></div>
         </div>
 
         <div>
           <label class="text-xs font-semibold text-[#D4D4D4] block mb-1.5">Fonte da projeção</label>
-          <div id="font-options-list" class="flex flex-col gap-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+          <div id="font-options-list" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Alinhamento e Caixa do Texto -->
+        <!-- Alinhamento e Caixa -->
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-[#A3A3A3] block mb-1">Alinhamento</label>
             <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
-              <button type="button" id="align-left-btn" onclick="updateVisual({ textAlign: 'left' })" title="Esquerda" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Esq</button>
-              <button type="button" id="align-center-btn" onclick="updateVisual({ textAlign: 'center' })" title="Centro" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Cen</button>
-              <button type="button" id="align-right-btn" onclick="updateVisual({ textAlign: 'right' })" title="Direita" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Dir</button>
+              <button type="button" id="align-left-btn" onclick="updateVisual({ textAlign: 'left' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Esq</button>
+              <button type="button" id="align-center-btn" onclick="updateVisual({ textAlign: 'center' })" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Cen</button>
+              <button type="button" id="align-right-btn" onclick="updateVisual({ textAlign: 'right' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Dir</button>
             </div>
           </div>
-
           <div>
-            <label class="text-[11px] text-[#A3A3A3] block mb-1">Caixa do texto</label>
+            <label class="text-[11px] text-[#A3A3A3] block mb-1">Caixa</label>
             <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
-              <button type="button" id="case-normal-btn" onclick="updateVisual({ textCase: 'normal' })" title="Normal" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Aa</button>
-              <button type="button" id="case-upper-btn" onclick="updateVisual({ textCase: 'uppercase' })" title="MAIÚSCULAS" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">AA</button>
-              <button type="button" id="case-cap-btn" onclick="updateVisual({ textCase: 'capitalize' })" title="Capitalizado" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Ab</button>
+              <button type="button" id="case-normal-btn" onclick="updateVisual({ textCase: 'normal' })" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Aa</button>
+              <button type="button" id="case-upper-btn" onclick="updateVisual({ textCase: 'uppercase' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">AA</button>
+              <button type="button" id="case-cap-btn" onclick="updateVisual({ textCase: 'capitalize' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Ab</button>
             </div>
           </div>
         </div>
@@ -831,15 +948,14 @@ Minha vida é tua, Senhor</textarea>
         <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 flex items-center justify-between gap-2">
           <span class="text-xs font-medium text-white">Cor da letra</span>
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="updateVisual({ text: '#FFFFFF' })" class="w-5 h-5 rounded-full bg-white border border-neutral-500 cursor-pointer" title="Branco"></button>
-            <button type="button" onclick="updateVisual({ text: '#FFFBEB' })" class="w-5 h-5 rounded-full bg-[#FFFBEB] border border-neutral-500 cursor-pointer" title="Creme"></button>
-            <button type="button" onclick="updateVisual({ text: '#FBBF24' })" class="w-5 h-5 rounded-full bg-[#FBBF24] border border-neutral-500 cursor-pointer" title="Dourado"></button>
-            <button type="button" onclick="updateVisual({ text: '#141414' })" class="w-5 h-5 rounded-full bg-[#141414] border border-neutral-500 cursor-pointer" title="Preto"></button>
+            <button type="button" onclick="updateVisual({ text: '#FFFFFF' })" class="w-5 h-5 rounded-full bg-white border border-neutral-500 cursor-pointer"></button>
+            <button type="button" onclick="updateVisual({ text: '#FFFBEB' })" class="w-5 h-5 rounded-full bg-[#FFFBEB] border border-neutral-500 cursor-pointer"></button>
+            <button type="button" onclick="updateVisual({ text: '#FBBF24' })" class="w-5 h-5 rounded-full bg-[#FBBF24] border border-neutral-500 cursor-pointer"></button>
+            <button type="button" onclick="updateVisual({ text: '#141414' })" class="w-5 h-5 rounded-full bg-[#141414] border border-neutral-500 cursor-pointer"></button>
             <input id="text-color-picker" type="color" value="#FFFFFF" oninput="updateVisual({ text: this.value })" class="w-7 h-6 rounded cursor-pointer" />
           </div>
         </div>
 
-        <!-- Sliders de Tamanho e Espaçamento -->
         <div>
           <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
             <span>Tamanho da letra</span>
@@ -850,7 +966,7 @@ Minha vida é tua, Senhor</textarea>
 
         <div>
           <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
-            <span>Espaçamento entre letras</span>
+            <span>Espaçamento</span>
             <span id="letter-spacing-label" class="text-white font-semibold">Normal</span>
           </div>
           <input id="letter-spacing-slider" type="range" min="-2" max="10" value="0" oninput="setLetterSpacing(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
@@ -862,7 +978,7 @@ Minha vida é tua, Senhor</textarea>
         </label>
       </div>
 
-      <!-- SUB-PAINEL 4: MARCA IPCVT (FIXA NO CANTO SUPERIOR ESQUERDO) -->
+      <!-- SUB-PAINEL 4: MARCA IPCVT -->
       <div id="visual-panel-brand" class="hidden flex-col gap-3">
         <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3">
           <div class="flex items-center justify-between mb-1.5">
@@ -870,17 +986,15 @@ Minha vida é tua, Senhor</textarea>
             <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-semibold">Canto Sup. Esq.</span>
           </div>
           <p class="text-[11px] text-[#A3A3A3] leading-relaxed">
-            Assinatura visual fixa da <strong class="text-white">ipcvt.</strong> exibida no canto superior esquerdo em todas as cenas e telas do culto.
+            Assinatura visual fixa da <strong class="text-white">ipcvt.</strong> exibida no canto superior esquerdo em todas as projeções.
           </p>
         </div>
 
-        <!-- Mostrar/Ocultar Logo -->
         <label class="flex items-center justify-between bg-[#1B1B1B] px-3 py-2.5 rounded-xl border border-[#2E2E2E] cursor-pointer">
           <span class="text-xs font-semibold text-white">Exibir marca d'água IPCVT</span>
           <input id="brand-visible-switch" type="checkbox" checked onchange="updateBrandSettings()" class="studio-switch" />
         </label>
 
-        <!-- Cor da Logo -->
         <div>
           <label class="text-xs text-[#A3A3A3] block mb-1">Cor da Logo no Telão</label>
           <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
@@ -890,25 +1004,20 @@ Minha vida é tua, Senhor</textarea>
           </div>
         </div>
 
-        <!-- Proporção de Saída do Telão -->
         <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-white">Proporção do Telão</span>
             <span id="brand-aspect-badge" class="text-[10px] font-bold text-[#FF6B00]">16:9 Widescreen</span>
           </div>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="brand-aspect-16-9" onclick="setAspectRatio('16:9')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer">
-              16:9 (Widescreen)
-            </button>
-            <button type="button" id="brand-aspect-4-3" onclick="setAspectRatio('4:3')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition cursor-pointer">
-              4:3 (Clássico)
-            </button>
+            <button type="button" id="brand-aspect-16-9" onclick="setAspectRatio('16:9')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer">16:9 (Widescreen)</button>
+            <button type="button" id="brand-aspect-4-3" onclick="setAspectRatio('4:3')" class="py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition cursor-pointer">4:3 (Clássico)</button>
           </div>
         </div>
 
         <div>
           <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
-            <span>Tamanho da logo no telão</span>
+            <span>Tamanho da logo</span>
             <span id="logo-size-label" class="text-white font-semibold">100%</span>
           </div>
           <input id="logo-size-slider" type="range" min="70" max="160" value="100" oninput="updateBrandSettings()" class="w-full accent-[#FF6B00] cursor-pointer" />
@@ -916,7 +1025,7 @@ Minha vida é tua, Senhor</textarea>
 
         <div>
           <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
-            <span>Opacidade da marca d'água</span>
+            <span>Opacidade</span>
             <span id="logo-opacity-label" class="text-white font-semibold">95%</span>
           </div>
           <input id="logo-opacity-slider" type="range" min="30" max="100" value="95" oninput="updateBrandSettings()" class="w-full accent-[#FF6B00] cursor-pointer" />
@@ -935,8 +1044,84 @@ Minha vida é tua, Senhor</textarea>
   </main>
 
   <script>
+    // Configura worker do PDF.js
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     // =========================================================================
-    // 1. LOGO VETORIAL OFICIAL IPCVT (ÍCONE GEOMÉTRICO + CRUZ + TIPOGRAFIA ipcvt.)
+    // 1. ARMAZENAMENTO INDEXEDDB (VÍDEOS EM LOOP, GIFS E FUNDOS SEM LIMITE 5MB)
+    // =========================================================================
+    const DB_NAME = 'IPCVTStudioMediaDB';
+    const STORE_NAME = 'backgrounds';
+    const objectUrlCache = new Map();
+
+    function openMediaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveMediaToDB(record) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(record);
+        tx.oncomplete = () => resolve(record);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllMediaFromDB() {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getMediaByIdFromDB(id) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteMediaFromDB(id) {
+      const db = await openMediaDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function resolveMediaObjectUrl(mediaId) {
+      if (!mediaId) return null;
+      if (objectUrlCache.has(mediaId)) return objectUrlCache.get(mediaId);
+      const item = await getMediaByIdFromDB(mediaId);
+      if (!item || !item.blob) return null;
+      const url = URL.createObjectURL(item.blob);
+      objectUrlCache.set(mediaId, { url, type: item.type });
+      return { url, type: item.type };
+    }
+
+    // =========================================================================
+    // 2. LOGO VETORIAL OFICIAL IPCVT
     // =========================================================================
     let customLogoDataUrl = null;
 
@@ -946,153 +1131,35 @@ Minha vida é tua, Senhor</textarea>
       }
       return `
         <svg viewBox="0 0 385 155" style="height:${heightPx}px; width:auto; display:block;" fill="${color}" xmlns="http://www.w3.org/2000/svg" aria-label="IPCVT Logo">
-          <!-- Canto superior esquerdo geométrico arredondado -->
           <rect x="8" y="54" width="44" height="15" rx="4.5" />
           <rect x="37" y="54" width="15" height="44" rx="4.5" />
-          <!-- Cruz latina arredondada -->
           <rect x="74" y="6" width="16" height="72" rx="5" />
           <rect x="52" y="26" width="60" height="16" rx="5" />
-          <!-- Letra i -->
           <circle cx="112" cy="54" r="9.5" />
           <rect x="103.5" y="69" width="17" height="58" rx="4" />
-          <!-- Letra p -->
           <path fill-rule="evenodd" clip-rule="evenodd" d="M135 69H151V75C155.5 70.5 161.5 68 168.5 68C184.5 68 196 80.5 196 98C196 115.5 184.5 128 168.5 128C161.5 128 155.5 125.5 151.5 121V150H135V69ZM165.5 82.5C156.5 82.5 151 89 151 98C151 107 156.5 113.5 165.5 113.5C174.5 113.5 179.5 107 179.5 98C179.5 89 174.5 82.5 165.5 82.5Z" />
-          <!-- Letra c -->
           <path d="M249 87.5C245.5 84 241 82.5 236 82.5C226.5 82.5 220.5 89 220.5 98C220.5 107 226.5 113.5 236 113.5C241 113.5 245.5 112 249 108.5L258.5 119C252.5 125 244.5 128 235.5 128C217 128 204 115.5 204 98C204 80.5 217 68 235.5 68C244.5 68 252.5 71 258.5 77L249 87.5Z" />
-          <!-- Letra v -->
           <path d="M261 69H279L293 107L307 69H324.5L301.5 127H284L261 69Z" />
-          <!-- Letra t -->
           <path d="M333 52H349.5V69H361V82H349.5V106.5C349.5 111.5 352 113.5 356.5 113.5H361V127H353.5C339.5 127 333 120.5 333 107V82H324.5V69H333V52Z" />
-          <!-- Ponto final característico da marca -->
           <circle cx="375" cy="118" r="8" />
         </svg>
       `;
     }
 
     // =========================================================================
-    // 2. TEMAS VISUAIS (10 PRESETS), ESTILOS DE FUNDO & BIBLIOTECA DE LOUVORES
+    // 3. TEMAS, ESTILOS DE FUNDO & BIBLIOTECA DE LOUVORES
     // =========================================================================
     const PRESET_THEMES = [
-      {
-        id: 'fogo-laranja',
-        name: 'Fogo Laranja',
-        subtitle: 'gradiente fluido',
-        bg1: '#1c0a03',
-        bg2: '#5c2208',
-        accent: '#FF6B00',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-serif',
-        anim: 'aura'
-      },
-      {
-        id: 'louvor-azul',
-        name: 'Louvor Azul',
-        subtitle: 'feixes de luz',
-        bg1: '#040f24',
-        bg2: '#133b82',
-        accent: '#3B82F6',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-sans',
-        anim: 'beams'
-      },
-      {
-        id: 'terracota',
-        name: 'Terracota',
-        subtitle: 'halo dourado',
-        bg1: '#241109',
-        bg2: '#693118',
-        accent: '#F59E0B',
-        text: '#FFFBEB',
-        isLight: false,
-        font: 'font-stage-serif',
-        anim: 'orbit'
-      },
-      {
-        id: 'luz-dourada',
-        name: 'Luz Dourada',
-        subtitle: 'partículas douradas',
-        bg1: '#1a1304',
-        bg2: '#523b0a',
-        accent: '#FBBF24',
-        text: '#FFFDF5',
-        isLight: false,
-        font: 'font-stage-cinzel',
-        anim: 'particles'
-      },
-      {
-        id: 'minimal-dark',
-        name: 'Minimalista Dark',
-        subtitle: 'ondas suaves',
-        bg1: '#09090B',
-        bg2: '#18181B',
-        accent: '#FF6B00',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-sans',
-        anim: 'waves'
-      },
-      {
-        id: 'papel-claro',
-        name: 'Papel Claro',
-        subtitle: 'editorial limpo',
-        bg1: '#F4F1EA',
-        bg2: '#E3DDD0',
-        accent: '#D97706',
-        text: '#141414',
-        isLight: true,
-        font: 'font-stage-serif',
-        anim: 'waves'
-      },
-      {
-        id: 'esmeralda',
-        name: 'Verde Esmeralda',
-        subtitle: 'presença & aura',
-        bg1: '#041a11',
-        bg2: '#0d4f34',
-        accent: '#10B981',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-display',
-        anim: 'aura'
-      },
-      {
-        id: 'noite-estrelada',
-        name: 'Noite Estrelada',
-        subtitle: 'partículas',
-        bg1: '#090617',
-        bg2: '#23164d',
-        accent: '#A855F7',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-cinzel',
-        anim: 'particles'
-      },
-      {
-        id: 'painel-led',
-        name: 'Painel LED',
-        subtitle: 'grade matriz',
-        bg1: '#0A0A0C',
-        bg2: '#1F1209',
-        accent: '#FF6B00',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-condensed',
-        anim: 'led-grid'
-      },
-      {
-        id: 'roxo-adoracao',
-        name: 'Roxo Adoração',
-        subtitle: 'feixes de glória',
-        bg1: '#180624',
-        bg2: '#4c1273',
-        accent: '#EC4899',
-        text: '#FFFFFF',
-        isLight: false,
-        font: 'font-stage-display',
-        anim: 'beams'
-      }
+      { id: 'fogo-laranja', name: 'Fogo Laranja', subtitle: 'gradiente fluido', bg1: '#1c0a03', bg2: '#5c2208', accent: '#FF6B00', text: '#FFFFFF', isLight: false, font: 'font-stage-serif', anim: 'aura' },
+      { id: 'louvor-azul', name: 'Louvor Azul', subtitle: 'feixes de luz', bg1: '#040f24', bg2: '#133b82', accent: '#3B82F6', text: '#FFFFFF', isLight: false, font: 'font-stage-sans', anim: 'beams' },
+      { id: 'terracota', name: 'Terracota', subtitle: 'halo dourado', bg1: '#241109', bg2: '#693118', accent: '#F59E0B', text: '#FFFBEB', isLight: false, font: 'font-stage-serif', anim: 'orbit' },
+      { id: 'luz-dourada', name: 'Luz Dourada', subtitle: 'partículas douradas', bg1: '#1a1304', bg2: '#523b0a', accent: '#FBBF24', text: '#FFFDF5', isLight: false, font: 'font-stage-cinzel', anim: 'particles' },
+      { id: 'minimal-dark', name: 'Minimalista Dark', subtitle: 'ondas suaves', bg1: '#09090B', bg2: '#18181B', accent: '#FF6B00', text: '#FFFFFF', isLight: false, font: 'font-stage-sans', anim: 'waves' },
+      { id: 'papel-claro', name: 'Papel Claro', subtitle: 'editorial limpo', bg1: '#F4F1EA', bg2: '#E3DDD0', accent: '#D97706', text: '#141414', isLight: true, font: 'font-stage-serif', anim: 'waves' },
+      { id: 'esmeralda', name: 'Verde Esmeralda', subtitle: 'presença & aura', bg1: '#041a11', bg2: '#0d4f34', accent: '#10B981', text: '#FFFFFF', isLight: false, font: 'font-stage-display', anim: 'aura' },
+      { id: 'noite-estrelada', name: 'Noite Estrelada', subtitle: 'partículas', bg1: '#090617', bg2: '#23164d', accent: '#A855F7', text: '#FFFFFF', isLight: false, font: 'font-stage-cinzel', anim: 'particles' },
+      { id: 'painel-led', name: 'Painel LED', subtitle: 'grade matriz', bg1: '#0A0A0C', bg2: '#1F1209', accent: '#FF6B00', text: '#FFFFFF', isLight: false, font: 'font-stage-condensed', anim: 'led-grid' },
+      { id: 'roxo-adoracao', name: 'Roxo Adoração', subtitle: 'feixes de glória', bg1: '#180624', bg2: '#4c1273', accent: '#EC4899', text: '#FFFFFF', isLight: false, font: 'font-stage-display', anim: 'beams' }
     ];
 
     const BG_STYLE_OPTIONS = [
@@ -1101,8 +1168,7 @@ Minha vida é tua, Senhor</textarea>
       { id: 'particles', label: 'Partículas Douradas' },
       { id: 'led-grid', label: 'Grade LED' },
       { id: 'waves', label: 'Ondas Suaves' },
-      { id: 'solid', label: 'Cor Sólida' },
-      { id: 'image', label: 'Imagem Própria' }
+      { id: 'solid', label: 'Cor Sólida' }
     ];
 
     const QUICK_BG_SWATCHES = [
@@ -1124,46 +1190,29 @@ Minha vida é tua, Senhor</textarea>
     ];
 
     const BUILTIN_SONGS = [
-      {
-        title: 'Tu És Fiel, Senhor',
-        artist: 'Harpa Cristã',
-        lyrics: `Tu és fiel, Senhor\nEm tuas mãos eu descanso\nTua graça me sustenta\nEu confio em ti\nMinha vida é tua, Senhor\nTu és fiel, Senhor, meu Pai celeste\nPleno poder aos teus filhos darás\nNunca mudaste, tu nunca faltaste\nTal como eras, tu sempre serás`
-      },
-      {
-        title: 'Bondade de Deus',
-        artist: 'Isaías Saad',
-        lyrics: `Te amo, Deus\nTua graça nunca falha\nTodos os dias\nEu estou em Tuas mãos\nDesde quando me levanto\nAté eu me deitar\nEu cantarei da bondade de Deus\nÉs fiel em todo tempo\nEm todo tempo Tu és tão, tão bom\nCom todo fôlego que tenho\nEu cantarei da bondade de Deus`
-      },
-      {
-        title: 'Lugar Secreto',
-        artist: 'Gabriela Rocha',
-        lyrics: `Tu és tudo o que eu mais quero\nO meu fôlego, Tu és\nEm Teus braços é o meu lugar\nEstou aqui, estou aqui\nPai, eu amo Tua presença\nTeu sorriso é vida em mim\nEu seguro em Tuas mãos\nConfio em Ti, confio em Ti`
-      },
-      {
-        title: 'A Casa É Sua',
-        artist: 'Casa Worship',
-        lyrics: `Você é bem-vindo aqui\nA casa é Sua, pode entrar\nMe esvazio de mim\nMe esvazio de mim\nSopra o Teu vento aqui\nToma o Teu trono, vem reinar\nNós queremos Te ouvir\nNós queremos Te ouvir`
-      },
-      {
-        title: 'Santo Pra Sempre',
-        artist: 'Gabriel Guedes',
-        lyrics: `As muitas gerações\nRendidas em louvor\nCantando ao Cordeiro uma canção\nOs que em Ti se vão\nE os que hão de crer\nCantando ao Cordeiro uma canção\nTeu nome é o mais alto\nTeu nome é o maior\nTeu nome é sobre todos\nSanto, santo, santo é o Senhor`
-      }
+      { title: 'Tu És Fiel, Senhor', artist: 'Harpa Cristã', lyrics: `Tu és fiel, Senhor\nEm tuas mãos eu descanso\nTua graça me sustenta\nEu confio em ti\nMinha vida é tua, Senhor\nTu és fiel, Senhor, meu Pai celeste\nPleno poder aos teus filhos darás\nNunca mudaste, tu nunca faltaste\nTal como eras, tu sempre serás` },
+      { title: 'Bondade de Deus', artist: 'Isaías Saad', lyrics: `Te amo, Deus\nTua graça nunca falha\nTodos os dias\nEu estou em Tuas mãos\nDesde quando me levanto\nAté eu me deitar\nEu cantarei da bondade de Deus\nÉs fiel em todo tempo\nEm todo tempo Tu és tão, tão bom\nCom todo fôlego que tenho\nEu cantarei da bondade de Deus` },
+      { title: 'Lugar Secreto', artist: 'Gabriela Rocha', lyrics: `Tu és tudo o que eu mais quero\nO meu fôlego, Tu és\nEm Teus braços é o meu lugar\nEstou aqui, estou aqui\nPai, eu amo Tua presença\nTeu sorriso é vida em mim\nEu seguro em Tuas mãos\nConfio em Ti, confio em Ti` },
+      { title: 'A Casa É Sua', artist: 'Casa Worship', lyrics: `Você é bem-vindo aqui\nA casa é Sua, pode entrar\nMe esvazio de mim\nMe esvazio de mim\nSopra o Teu vento aqui\nToma o Teu trono, vem reinar\nNós queremos Te ouvir\nNós queremos Te ouvir` },
+      { title: 'Santo Pra Sempre', artist: 'Gabriel Guedes', lyrics: `As muitas gerações\nRendidas em louvor\nCantando ao Cordeiro uma canção\nOs que em Ti se vão\nE os que hão de crer\nCantando ao Cordeiro uma canção\nTeu nome é o mais alto\nTeu nome é o maior\nTeu nome é sobre todos\nSanto, santo, santo é o Senhor` }
     ];
 
     // =========================================================================
-    // 3. ESTADO GLOBAL REATIVO DA APLICAÇÃO
+    // 4. ESTADO GLOBAL REATIVO DA APLICAÇÃO
     // =========================================================================
     const state = {
-      mainMode: 'lyrics', // 'lyrics' | 'screens'
-      worshipScreen: 'countdown', // 'countdown' | 'announcements' | 'pix' | 'vinheta'
-      activeVisualTab: 'theme', // 'theme' | 'bg' | 'text' | 'brand'
-      aspectRatio: '16:9', // '16:9' | '4:3'
+      mainMode: 'lyrics', // 'lyrics' | 'screens' | 'slides'
+      worshipScreen: 'countdown',
+      activeVisualTab: 'theme',
+      aspectRatio: '16:9',
       scenes: [],
       currentIndex: 0,
-      highlightedWords: {}, // { [sceneIndex]: wordIndex }
-      highlightStyle: 'stage', // 'stage' | 'glow' | 'box'
-      styleScope: 'all', // 'all' | 'current'
+      highlightedWords: {},
+      highlightStyle: 'stage',
+      styleScope: 'all',
+      lyricAnimation: 'reveal', // 'reveal' | 'zoom' | 'tracking' | 'fade' | 'none'
+      slideTransition: 'fade', // 'fade' | 'lateral' | 'zoom' | 'blur' | 'cut'
+      bgReaction: 'none', // 'none' | 'pulse' | 'zoom'
       globalVisual: {
         ...PRESET_THEMES[0],
         customFontFamily: null,
@@ -1174,20 +1223,32 @@ Minha vida é tua, Senhor</textarea>
         textShadow: true,
         animSpeed: 1.0,
         bgDimmer: 0,
-        bgImage: null
+        bgMediaId: null,
+        bgMediaType: null
       },
-      sceneOverrides: {}, // { [index]: partialVisualObj }
-      customFonts: [], // [{ id, name, family, dataUrl }]
-      importedTxtSongs: [], // [{ id, title, lyrics }]
+      sceneOverrides: {},
+      customThemes: [],
+      savedBgMediaList: [], // [{ id, name, type }]
+      customFonts: [],
+      importedTxtSongs: [],
       activeImportedTxtId: null,
-      txtImportMode: 'replace', // 'replace' | 'append'
+      txtImportMode: 'replace',
+      // Estado da Aba Apresentações (PowerPoint / PDF / Imagens / Google Slides)
+      presentation: {
+        sourceType: 'file', // 'file' | 'google'
+        slides: [], // [{ type: 'image'|'pptx-card', src, title, body, bg }]
+        currentSlideIndex: 0,
+        googleEmbedUrl: '',
+        googleSlidePage: 1,
+        showWatermark: true
+      },
       autoPlay: false,
       autoPlayInterval: 5000,
       blackout: false,
       quickVinheta: false,
       brand: {
         visible: true,
-        colorMode: 'auto', // 'auto' | 'white' | 'black'
+        colorMode: 'auto',
         size: 100,
         opacity: 95
       },
@@ -1226,48 +1287,28 @@ Minha vida é tua, Senhor</textarea>
 
     let autoPlayTimer = null;
     let countdownInterval = null;
+    let lastRenderedSlideKey = '';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ipcvt_studio_sync') : null;
     const isProjectorWindow = new URLSearchParams(window.location.search).get('projector') === '1';
 
     // =========================================================================
-    // 4. ARQUITETURA REATIVA DO PAINEL DIREITO (TEMA, FUNDOS, TEXTO, MARCA)
+    // 5. PAINEL DIREITO REATIVO (TEMA, FUNDOS, TEXTO, MARCA)
     // =========================================================================
-
-    /**
-     * Retorna o visual efetivo da cena atual mesclando globalVisual + sceneOverrides[currentIndex]
-     */
     function getActiveVisual(sceneIdx = state.currentIndex) {
       const override = state.sceneOverrides[sceneIdx];
-      if (override) {
-        return { ...state.globalVisual, ...override };
-      }
-      return state.globalVisual;
+      return override ? { ...state.globalVisual, ...override } : state.globalVisual;
     }
 
-    /**
-     * Atualiza propriedades visuais respeitando o escopo ('all' vs 'current')
-     */
     function updateVisual(partialUpdate) {
-      if (state.styleScope === 'current') {
+      if (state.styleScope === 'current' && state.mainMode === 'lyrics') {
         const currentOverride = state.sceneOverrides[state.currentIndex] || {};
-        state.sceneOverrides[state.currentIndex] = {
-          ...currentOverride,
-          ...partialUpdate
-        };
+        state.sceneOverrides[state.currentIndex] = { ...currentOverride, ...partialUpdate };
       } else {
-        state.globalVisual = {
-          ...state.globalVisual,
-          ...partialUpdate
-        };
-        // Remove chaves conflitantes das sobrescritas individuais para que "Todas as cenas" prevaleça
+        state.globalVisual = { ...state.globalVisual, ...partialUpdate };
         const keys = Object.keys(partialUpdate);
         Object.keys(state.sceneOverrides).forEach((idx) => {
-          keys.forEach((k) => {
-            delete state.sceneOverrides[idx][k];
-          });
-          if (Object.keys(state.sceneOverrides[idx]).length === 0) {
-            delete state.sceneOverrides[idx];
-          }
+          keys.forEach((k) => delete state.sceneOverrides[idx][k]);
+          if (Object.keys(state.sceneOverrides[idx]).length === 0) delete state.sceneOverrides[idx];
         });
       }
       renderAll();
@@ -1300,12 +1341,10 @@ Minha vida é tua, Senhor</textarea>
 
     function switchVisualTab(tabName) {
       state.activeVisualTab = tabName;
-      const tabs = ['theme', 'bg', 'text', 'brand'];
-      tabs.forEach((t) => {
+      ['theme', 'bg', 'text', 'brand'].forEach((t) => {
         const btn = document.getElementById(`vtab-${t}`);
         const panel = document.getElementById(`visual-panel-${t}`);
         if (!btn || !panel) return;
-
         if (t === tabName) {
           btn.className = 'py-1.5 px-1 rounded-lg text-xs font-semibold bg-[#222222] text-white border border-[#FF6B00] cursor-pointer transition';
           panel.classList.remove('hidden');
@@ -1319,14 +1358,9 @@ Minha vida é tua, Senhor</textarea>
       syncRightPanelInputs();
     }
 
-    /**
-     * Sincroniza todos os inputs, sliders, color pickers e botões da coluna direita
-     * com o visual ativo da cena atual
-     */
     function syncRightPanelInputs() {
       const v = getActiveVisual();
 
-      // ABA FUNDOS
       const bg1El = document.getElementById('bg-color-1');
       const bg2El = document.getElementById('bg-color-2');
       const accEl = document.getElementById('bg-color-accent');
@@ -1350,20 +1384,23 @@ Minha vida é tua, Senhor</textarea>
         dimLabel.textContent = `${dim}%`;
       }
 
-      const previewBox = document.getElementById('bg-image-preview-box');
-      const previewThumb = document.getElementById('bg-image-thumb');
-      if (previewBox && previewThumb) {
-        if (v.bgImage) {
-          previewThumb.src = v.bgImage;
-          previewBox.classList.remove('hidden');
-          previewBox.classList.add('flex');
-        } else {
-          previewBox.classList.add('hidden');
-          previewBox.classList.remove('flex');
-        }
-      }
+      ['none', 'pulse', 'zoom'].forEach((r) => {
+        const btn = document.getElementById(`bg-react-${r}`);
+        if (!btn) return;
+        btn.className = state.bgReaction === r
+          ? 'py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white cursor-pointer transition'
+          : 'py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white cursor-pointer transition';
+      });
 
-      // ABA TEXTO
+      const lyricAnimSel = document.getElementById('lyric-anim-select');
+      if (lyricAnimSel) lyricAnimSel.value = state.lyricAnimation;
+
+      const slideTransSel = document.getElementById('slide-trans-select');
+      if (slideTransSel) slideTransSel.value = state.slideTransition;
+
+      const slideQuickSel = document.getElementById('slides-transition-quick');
+      if (slideQuickSel) slideQuickSel.value = state.slideTransition;
+
       const textPicker = document.getElementById('text-color-picker');
       if (textPicker) textPicker.value = v.text || '#FFFFFF';
 
@@ -1385,28 +1422,23 @@ Minha vida é tua, Senhor</textarea>
       const shadowSw = document.getElementById('text-shadow-switch');
       if (shadowSw) shadowSw.checked = v.textShadow !== false;
 
-      // Botões de Alinhamento
       ['left', 'center', 'right'].forEach((al) => {
         const b = document.getElementById(`align-${al}-btn`);
         if (!b) return;
-        const active = (v.textAlign || 'center') === al;
-        b.className = active
+        b.className = (v.textAlign || 'center') === al
           ? 'py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition'
           : 'py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition';
       });
 
-      // Botões de Caixa do Texto
       const caseMap = { normal: 'normal', uppercase: 'upper', capitalize: 'cap' };
       Object.entries(caseMap).forEach(([val, suffix]) => {
         const b = document.getElementById(`case-${suffix}-btn`);
         if (!b) return;
-        const active = (v.textCase || 'normal') === val;
-        b.className = active
+        b.className = (v.textCase || 'normal') === val
           ? 'py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition'
           : 'py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition';
       });
 
-      // ABA MARCA
       const visSw = document.getElementById('brand-visible-switch');
       if (visSw) visSw.checked = state.brand.visible !== false;
 
@@ -1419,12 +1451,69 @@ Minha vida é tua, Senhor</textarea>
       });
     }
 
+    // --- TEMAS PRONTOS & TEMAS PERSONALIZADOS ---
+    function openSaveThemeBox() {
+      const box = document.getElementById('save-theme-box');
+      box.classList.toggle('hidden');
+      box.classList.toggle('flex');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('new-theme-name-input').focus();
+      }
+    }
+
+    function saveCurrentAsCustomTheme() {
+      const input = document.getElementById('new-theme-name-input');
+      const name = (input.value || '').trim() || `Tema IPCVT ${state.customThemes.length + 1}`;
+      const cur = getActiveVisual();
+
+      const customObj = {
+        ...cur,
+        id: `custom_${Date.now()}`,
+        name,
+        subtitle: 'tema salvo',
+        isCustomTheme: true,
+        lyricAnimation: state.lyricAnimation,
+        slideTransition: state.slideTransition,
+        bgReaction: state.bgReaction
+      };
+
+      state.customThemes.unshift(customObj);
+      try {
+        localStorage.setItem('ipcvt_studio_custom_themes', JSON.stringify(state.customThemes));
+      } catch (e) {}
+
+      input.value = '';
+      document.getElementById('save-theme-box').classList.add('hidden');
+      document.getElementById('save-theme-box').classList.remove('flex');
+      applyPresetTheme(customObj.id);
+    }
+
+    function deleteCustomTheme(themeId, event) {
+      if (event) event.stopPropagation();
+      state.customThemes = state.customThemes.filter(t => t.id !== themeId);
+      try {
+        localStorage.setItem('ipcvt_studio_custom_themes', JSON.stringify(state.customThemes));
+      } catch (e) {}
+      renderThemesGrid();
+    }
+
+    function loadSavedCustomThemes() {
+      try {
+        const raw = localStorage.getItem('ipcvt_studio_custom_themes');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) state.customThemes = parsed;
+        }
+      } catch (e) {}
+    }
+
     function renderThemesGrid() {
       const grid = document.getElementById('themes-grid');
       if (!grid) return;
       const active = getActiveVisual();
+      const allThemes = [...state.customThemes, ...PRESET_THEMES];
 
-      grid.innerHTML = PRESET_THEMES.map((t) => {
+      grid.innerHTML = allThemes.map((t) => {
         const isSelected = active.id === t.id;
         return `
           <button type="button" onclick="applyPresetTheme('${t.id}')" class="group text-left rounded-xl overflow-hidden border transition cursor-pointer relative ${isSelected ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/40' : 'border-[#2E2E2E] hover:border-[#666666]'} bg-[#1A1A1A]">
@@ -1433,13 +1522,16 @@ Minha vida é tua, Senhor</textarea>
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
               </span>
             ` : ''}
+            ${t.isCustomTheme ? `
+              <span onclick="deleteCustomTheme('${t.id}', event)" title="Excluir tema salvo" class="absolute top-1.5 left-1.5 z-10 w-5 h-5 rounded-full bg-black/70 hover:bg-red-600 text-white flex items-center justify-center text-[10px]">✕</span>
+            ` : ''}
             <div class="h-14 w-full flex flex-col items-center justify-center p-2 relative pointer-events-none" style="background: linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color: ${t.text};">
               <span class="text-[8px] uppercase tracking-widest opacity-75">Tu és fiel</span>
-              <span class="text-xs font-bold ${t.font}">SENHOR</span>
+              <span class="text-xs font-bold ${t.font || 'font-stage-serif'}">SENHOR</span>
             </div>
             <div class="p-2 pointer-events-none">
-              <div class="text-[11px] font-semibold text-white truncate">${t.name}</div>
-              <div class="text-[10px] text-[#888888] truncate">${t.subtitle}</div>
+              <div class="text-[11px] font-semibold text-white truncate">${escapeHtml(t.name)}</div>
+              <div class="text-[10px] text-[#888888] truncate">${escapeHtml(t.subtitle)}</div>
             </div>
           </button>
         `;
@@ -1447,8 +1539,13 @@ Minha vida é tua, Senhor</textarea>
     }
 
     function applyPresetTheme(themeId) {
-      const found = PRESET_THEMES.find(t => t.id === themeId);
+      const allThemes = [...state.customThemes, ...PRESET_THEMES];
+      const found = allThemes.find(t => t.id === themeId);
       if (!found) return;
+
+      if (found.lyricAnimation) state.lyricAnimation = found.lyricAnimation;
+      if (found.slideTransition) state.slideTransition = found.slideTransition;
+      if (found.bgReaction) state.bgReaction = found.bgReaction;
 
       const currentVis = getActiveVisual();
       updateVisual({
@@ -1460,10 +1557,147 @@ Minha vida é tua, Senhor</textarea>
         accent: found.accent,
         text: found.text,
         isLight: found.isLight,
-        font: currentVis.customFontFamily ? 'custom-imported' : found.font,
-        anim: found.anim,
-        bgImage: null
+        font: found.customFontFamily ? 'custom-imported' : (currentVis.customFontFamily ? 'custom-imported' : found.font),
+        customFontFamily: found.customFontFamily || currentVis.customFontFamily || null,
+        anim: found.anim || 'aura',
+        bgMediaId: found.bgMediaId || null,
+        bgMediaType: found.bgMediaType || null
       });
+    }
+
+    // --- UPLOAD DE FUNDOS ANIMADOS (VÍDEOS EM LOOP .MP4/.WEBM, GIFS E IMAGENS) ---
+    function handleBgMediaDragOver(e) {
+      e.preventDefault();
+      document.getElementById('bg-media-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleBgMediaDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('bg-media-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleBgMediaDrop(e) {
+      e.preventDefault();
+      document.getElementById('bg-media-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+      if (e.dataTransfer?.files?.length) processBgMediaFiles(e.dataTransfer.files);
+    }
+
+    function handleBgMediaUpload(e) {
+      if (e.target?.files?.length) {
+        processBgMediaFiles(e.target.files);
+        e.target.value = '';
+      }
+    }
+
+    async function processBgMediaFiles(fileList) {
+      const files = Array.from(fileList);
+      let lastSaved = null;
+
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        const isImage = file.type.startsWith('image/');
+        if (!isVideo && !isImage) continue;
+
+        const id = `bgmedia_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        const mediaType = isVideo ? 'video' : 'image';
+        const record = {
+          id,
+          name: file.name.replace(/\.[^/.]+$/, ''),
+          type: mediaType,
+          blob: file
+        };
+
+        await saveMediaToDB(record);
+        const url = URL.createObjectURL(file);
+        objectUrlCache.set(id, { url, type: mediaType });
+
+        state.savedBgMediaList.unshift({ id, name: record.name, type: mediaType });
+        lastSaved = record;
+      }
+
+      persistSavedBgListMetadata();
+      renderSavedBgMediaGrid();
+
+      if (lastSaved) {
+        selectSavedBgMedia(lastSaved.id, lastSaved.type);
+      }
+    }
+
+    function persistSavedBgListMetadata() {
+      try {
+        localStorage.setItem('ipcvt_studio_bg_media_meta', JSON.stringify(state.savedBgMediaList));
+      } catch (e) {}
+    }
+
+    async function loadSavedBgMediaList() {
+      try {
+        const items = await getAllMediaFromDB();
+        state.savedBgMediaList = items.map(it => {
+          const url = URL.createObjectURL(it.blob);
+          objectUrlCache.set(it.id, { url, type: it.type });
+          return { id: it.id, name: it.name, type: it.type };
+        });
+        renderSavedBgMediaGrid();
+      } catch (e) {}
+    }
+
+    function selectSavedBgMedia(mediaId, mediaType) {
+      updateVisual({
+        anim: 'custom-media',
+        bgMediaId: mediaId,
+        bgMediaType: mediaType
+      });
+      renderSavedBgMediaGrid();
+    }
+
+    async function deleteSavedBgMedia(mediaId, event) {
+      if (event) event.stopPropagation();
+      await deleteMediaFromDB(mediaId);
+      objectUrlCache.delete(mediaId);
+      state.savedBgMediaList = state.savedBgMediaList.filter(m => m.id !== mediaId);
+      persistSavedBgListMetadata();
+
+      if (getActiveVisual().bgMediaId === mediaId) {
+        updateVisual({ anim: 'aura', bgMediaId: null, bgMediaType: null });
+      } else {
+        renderSavedBgMediaGrid();
+      }
+    }
+
+    function renderSavedBgMediaGrid() {
+      const wrapper = document.getElementById('saved-bg-media-wrapper');
+      const grid = document.getElementById('saved-bg-media-grid');
+      if (!wrapper || !grid) return;
+
+      if (state.savedBgMediaList.length === 0) {
+        wrapper.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      const activeId = getActiveVisual().bgMediaId;
+      wrapper.classList.remove('hidden');
+      wrapper.classList.add('flex');
+
+      grid.innerHTML = state.savedBgMediaList.map((m) => {
+        const cached = objectUrlCache.get(m.id);
+        const isSel = activeId === m.id;
+        return `
+          <div onclick="selectSavedBgMedia('${m.id}', '${m.type}')" role="button" tabindex="0"
+               class="relative h-12 rounded-lg overflow-hidden border cursor-pointer group ${isSel ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/50' : 'border-[#2E2E2E] hover:border-white/50'} bg-black">
+            ${cached && m.type === 'video'
+              ? `<video src="${cached.url}" muted loop autoplay playsinline class="w-full h-full object-cover pointer-events-none"></video>`
+              : cached
+                ? `<img src="${cached.url}" alt="" class="w-full h-full object-cover pointer-events-none" />`
+                : `<div class="w-full h-full bg-[#222]"></div>`
+            }
+            <span class="absolute bottom-0.5 left-1 text-[8px] font-bold uppercase bg-black/75 text-white px-1 rounded pointer-events-none">
+              ${m.type === 'video' ? 'VÍDEO' : 'IMG/GIF'}
+            </span>
+            <button type="button" onclick="deleteSavedBgMedia('${m.id}', event)" title="Remover" class="opacity-0 group-hover:opacity-100 absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] flex items-center justify-center transition cursor-pointer">✕</button>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderBgStylesGrid() {
@@ -1489,59 +1723,55 @@ Minha vida é tua, Senhor</textarea>
     }
 
     function selectBgStyle(styleId) {
-      if (styleId === 'image' && !getActiveVisual().bgImage) {
-        document.getElementById('bg-image-input').click();
-        return;
-      }
-      updateVisual({ anim: styleId, ...(styleId !== 'image' ? { bgImage: null } : {}) });
+      updateVisual({ anim: styleId, bgMediaId: null, bgMediaType: null });
+      renderSavedBgMediaGrid();
     }
 
     function applyQuickBgSwatch(idx) {
       const sw = QUICK_BG_SWATCHES[idx];
       if (!sw) return;
-      updateVisual({
-        bg1: sw.bg1,
-        bg2: sw.bg2,
-        accent: sw.accent,
-        isLight: false
+      updateVisual({ bg1: sw.bg1, bg2: sw.bg2, accent: sw.accent, isLight: false });
+    }
+
+    function setBgReaction(reaction) {
+      state.bgReaction = reaction;
+      syncRightPanelInputs();
+      triggerBackgroundReaction();
+      broadcastStateSync();
+    }
+
+    function triggerBackgroundReaction() {
+      if (state.bgReaction === 'none') return;
+      const cls = state.bgReaction === 'pulse' ? 'bg-react-pulse' : 'bg-react-zoom';
+      ['stage-bg-wrapper', 'live-bg-wrapper'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('bg-react-pulse', 'bg-react-zoom');
+        void el.offsetWidth;
+        el.classList.add(cls);
       });
     }
 
+    function setLyricAnimation(anim) {
+      state.lyricAnimation = anim;
+      renderAll();
+    }
+
+    function setSlideTransition(trans) {
+      state.slideTransition = trans;
+      renderAll();
+    }
+
     function setAnimationSpeed(val) {
-      const speed = Number(val) / 10;
-      updateVisual({ animSpeed: speed });
+      updateVisual({ animSpeed: Number(val) / 10 });
     }
 
     function setBgDimmer(val) {
       updateVisual({ bgDimmer: Number(val) });
     }
 
-    function handleBgImageUpload(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        updateVisual({
-          anim: 'image',
-          bgImage: e.target.result
-        });
-      };
-      reader.readAsDataURL(file);
-      event.target.value = '';
-    }
-
-    function removeBgImage() {
-      updateVisual({
-        anim: 'aura',
-        bgImage: null
-      });
-    }
-
     function setCustomFont(fontId, customFamily = null) {
-      updateVisual({
-        font: fontId,
-        customFontFamily: customFamily
-      });
+      updateVisual({ font: fontId, customFontFamily: customFamily });
     }
 
     function setFontScale(val) {
@@ -1587,11 +1817,223 @@ Minha vida é tua, Senhor</textarea>
     }
 
     // =========================================================================
-    // 5. GERADOR OFICIAL DE PAYLOAD PIX ESTÁTICO (PADRÃO BANCO CENTRAL EMV)
+    // 6. ABA APRESENTAÇÕES (POWERPOINT .PPTX, PDF, IMAGENS E GOOGLE SLIDES)
+    // =========================================================================
+    function switchSlidesSourceType(type) {
+      state.presentation.sourceType = type;
+      const btnFile = document.getElementById('slides-src-file');
+      const btnGoogle = document.getElementById('slides-src-google');
+      const panelFile = document.getElementById('slides-panel-file');
+      const panelGoogle = document.getElementById('slides-panel-google');
+
+      if (type === 'file') {
+        btnFile.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer';
+        btnGoogle.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+        panelFile.classList.remove('hidden');
+        panelFile.classList.add('flex');
+        panelGoogle.classList.add('hidden');
+        panelGoogle.classList.remove('flex');
+        document.getElementById('scenes-timeline-wrapper').classList.remove('hidden');
+        document.getElementById('lyrics-player-controls').classList.remove('hidden');
+      } else {
+        btnGoogle.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer';
+        btnFile.className = 'py-1.5 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+        panelGoogle.classList.remove('hidden');
+        panelGoogle.classList.add('flex');
+        panelFile.classList.add('hidden');
+        panelFile.classList.remove('flex');
+        document.getElementById('scenes-timeline-wrapper').classList.add('hidden');
+        document.getElementById('lyrics-player-controls').classList.add('hidden');
+      }
+      renderAll();
+    }
+
+    function handleSlidesDragOver(e) {
+      e.preventDefault();
+      document.getElementById('pptx-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleSlidesDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('pptx-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handleSlidesDrop(e) {
+      e.preventDefault();
+      document.getElementById('pptx-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+      if (e.dataTransfer?.files?.length) processPresentationFiles(e.dataTransfer.files);
+    }
+
+    function handleSlidesInputChange(e) {
+      if (e.target?.files?.length) {
+        processPresentationFiles(e.target.files);
+        e.target.value = '';
+      }
+    }
+
+    async function processPresentationFiles(fileList) {
+      const files = Array.from(fileList);
+      const statusEl = document.getElementById('slides-import-status');
+      statusEl.classList.remove('hidden');
+      statusEl.innerHTML = `<span class="text-[#FF6B00] font-semibold">Processando slides...</span>`;
+
+      const extractedSlides = [];
+
+      for (const file of files) {
+        const lower = file.name.toLowerCase();
+
+        // 1. Imagens diretas (.png, .jpg, .webp)
+        if (file.type.startsWith('image/')) {
+          const dataUrl = await readFileAsDataURL(file);
+          extractedSlides.push({
+            type: 'image',
+            src: dataUrl,
+            title: file.name.replace(/\.[^/.]+$/, '')
+          });
+        }
+        // 2. Documento PDF (renderiza cada página via PDF.js)
+        else if (lower.endsWith('.pdf') && window.pdfjsLib) {
+          const arrayBuffer = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+          for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+            statusEl.innerHTML = `<span class="text-[#FF6B00] font-semibold">Renderizando página ${pageNum} de ${pdf.numPages}...</span>`;
+            const page = await pdf.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 1.6 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            extractedSlides.push({
+              type: 'image',
+              src: canvas.toDataURL('image/jpeg', 0.9),
+              title: `Slide ${pageNum}`
+            });
+          }
+        }
+        // 3. Arquivo PowerPoint (.pptx) via JSZip
+        else if (lower.endsWith('.pptx') && window.JSZip) {
+          const zip = await JSZip.loadAsync(file);
+          const slideFiles = Object.keys(zip.files)
+            .filter(name => /^ppt\/slides\/slide\d+\.xml$/.test(name))
+            .sort((a, b) => {
+              const numA = parseInt(a.match(/\d+/)[0], 10);
+              const numB = parseInt(b.match(/\d+/)[0], 10);
+              return numA - numB;
+            });
+
+          for (let i = 0; i < slideFiles.length; i++) {
+            const slidePath = slideFiles[i];
+            const slideNum = slidePath.match(/\d+/)[0];
+            const xmlText = await zip.files[slidePath].async('text');
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+
+            // Extrai parágrafos de texto do slide
+            const paragraphs = Array.from(xmlDoc.getElementsByTagName('a:p'))
+              .map(p => Array.from(p.getElementsByTagName('a:t')).map(t => t.textContent).join(''))
+              .map(t => t.trim())
+              .filter(Boolean);
+
+            // Verifica se há imagem embutida no relacionamento do slide
+            let embeddedImgUrl = null;
+            const relsPath = `ppt/slides/_rels/slide${slideNum}.xml.rels`;
+            if (zip.files[relsPath]) {
+              const relsXml = await zip.files[relsPath].async('text');
+              const relsDoc = parser.parseFromString(relsXml, 'application/xml');
+              const rels = Array.from(relsDoc.getElementsByTagName('Relationship'));
+              const imgRel = rels.find(r => (r.getAttribute('Type') || '').includes('/image'));
+              if (imgRel) {
+                const target = imgRel.getAttribute('Target').replace('../', 'ppt/');
+                if (zip.files[target]) {
+                  const base64 = await zip.files[target].async('base64');
+                  const ext = target.split('.').pop().toLowerCase();
+                  const mime = ext === 'png' ? 'image/png' : 'image/jpeg';
+                  embeddedImgUrl = `data:${mime};base64,${base64}`;
+                }
+              }
+            }
+
+            if (embeddedImgUrl && paragraphs.length === 0) {
+              extractedSlides.push({
+                type: 'image',
+                src: embeddedImgUrl,
+                title: `Slide ${i + 1}`
+              });
+            } else {
+              extractedSlides.push({
+                type: 'pptx-card',
+                src: embeddedImgUrl,
+                title: paragraphs[0] || `Slide ${i + 1}`,
+                body: paragraphs.slice(1).join('\n')
+              });
+            }
+          }
+        }
+      }
+
+      if (extractedSlides.length > 0) {
+        state.presentation.slides = extractedSlides;
+        state.presentation.currentSlideIndex = 0;
+        statusEl.innerHTML = `<span class="text-emerald-400 font-bold">✓ ${extractedSlides.length} slides carregados!</span> Use as setas ou clique abaixo.`;
+        renderAll();
+      } else {
+        statusEl.innerHTML = `<span class="text-red-400">Não foi possível extrair slides deste arquivo. Tente salvar como .PDF ou .PPTX.</span>`;
+      }
+    }
+
+    function loadGoogleSlidesUrl() {
+      const rawUrl = document.getElementById('google-slides-url-input').value.trim();
+      if (!rawUrl) return;
+
+      let embedBase = rawUrl;
+      const matchId = rawUrl.match(/\/presentation\/d\/([a-zA-Z0-9-_]+)/);
+      if (matchId && matchId[1]) {
+        embedBase = `https://docs.google.com/presentation/d/${matchId[1]}/embed?start=false&loop=false&delayms=60000&rm=minimal`;
+      } else if (rawUrl.includes('/pub')) {
+        embedBase = rawUrl.replace(/rm=[^&]+/, 'rm=minimal');
+        if (!embedBase.includes('rm=minimal')) {
+          embedBase += (embedBase.includes('?') ? '&' : '?') + 'rm=minimal';
+        }
+      }
+
+      state.presentation.googleEmbedUrl = embedBase;
+      state.presentation.googleSlidePage = 1;
+      document.getElementById('gslides-jump-input').value = 1;
+      document.getElementById('gslides-current-badge').textContent = 'Slide 1';
+      renderAll();
+    }
+
+    function changeGoogleSlideStep(delta) {
+      const next = Math.max(1, (state.presentation.googleSlidePage || 1) + delta);
+      jumpToGoogleSlide(next);
+    }
+
+    function jumpToGoogleSlide(pageNum) {
+      const page = Math.max(1, parseInt(pageNum, 10) || 1);
+      state.presentation.googleSlidePage = page;
+      document.getElementById('gslides-jump-input').value = page;
+      document.getElementById('gslides-current-badge').textContent = `Slide ${page}`;
+      triggerBackgroundReaction();
+      renderAll();
+    }
+
+    function getGoogleSlidesSrcWithPage() {
+      const base = state.presentation.googleEmbedUrl;
+      if (!base) return '';
+      const cleanBase = base.split('#')[0];
+      return `${cleanBase}#slide=${state.presentation.googleSlidePage || 1}`;
+    }
+
+    function toggleSlidesWatermark(checked) {
+      state.presentation.showWatermark = checked;
+      renderAll();
+    }
+
+    // =========================================================================
+    // 7. GERADOR OFICIAL DE PAYLOAD PIX ESTÁTICO (BANCO CENTRAL EMV)
     // =========================================================================
     function formatEMVField(id, value) {
-      const len = String(value.length).padStart(2, '0');
-      return `${id}${len}${value}`;
+      return `${id}${String(value.length).padStart(2, '0')}${value}`;
     }
 
     function computeCRC16(payload) {
@@ -1599,29 +2041,18 @@ Minha vida é tua, Senhor</textarea>
       for (let i = 0; i < payload.length; i++) {
         crc ^= payload.charCodeAt(i) << 8;
         for (let j = 0; j < 8; j++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
+          crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
         }
       }
       return crc.toString(16).toUpperCase().padStart(4, '0');
     }
 
     function normalizePixText(str, maxLen) {
-      return (str || '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-zA-Z0-9 ]/g, '')
-        .trim()
-        .substring(0, maxLen) || 'IPCVT';
+      return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 ]/g, '').trim().substring(0, maxLen) || 'IPCVT';
     }
 
     function buildPixPayload(key, merchantName, city, amountRaw) {
-      let cleanKey = (key || '').trim();
-      if (!cleanKey) cleanKey = 'financeiro@ipcvt.com.br';
-
+      let cleanKey = (key || '').trim() || 'financeiro@ipcvt.com.br';
       const type = state.worshipData.pix.type;
       if (type === 'phone') {
         const digits = cleanKey.replace(/\D/g, '');
@@ -1630,23 +2061,15 @@ Minha vida é tua, Senhor</textarea>
         cleanKey = cleanKey.replace(/\D/g, '');
       }
 
-      const merchantAccountInfo =
-        formatEMVField('00', 'br.gov.bcb.pix') +
-        formatEMVField('01', cleanKey);
-
+      const merchantAccountInfo = formatEMVField('00', 'br.gov.bcb.pix') + formatEMVField('01', cleanKey);
       const safeName = normalizePixText(merchantName, 25);
       const safeCity = normalizePixText(city, 15).toUpperCase();
 
-      // Campo 54 opcional (Valor da transação)
       let amountField = '';
       if (amountRaw) {
         const num = parseFloat(String(amountRaw).replace(',', '.').replace(/[^0-9.]/g, ''));
-        if (!isNaN(num) && num > 0) {
-          amountField = formatEMVField('54', num.toFixed(2));
-        }
+        if (!isNaN(num) && num > 0) amountField = formatEMVField('54', num.toFixed(2));
       }
-
-      const additionalData = formatEMVField('05', '***');
 
       const rawPayload =
         formatEMVField('00', '01') +
@@ -1657,15 +2080,14 @@ Minha vida é tua, Senhor</textarea>
         formatEMVField('58', 'BR') +
         formatEMVField('59', safeName) +
         formatEMVField('60', safeCity) +
-        formatEMVField('62', additionalData) +
+        formatEMVField('62', formatEMVField('05', '***')) +
         '6304';
 
-      const crc = computeCRC16(rawPayload);
-      return rawPayload + crc;
+      return rawPayload + computeCRC16(rawPayload);
     }
 
     // =========================================================================
-    // 6. MOTOR DE ANIMAÇÃO DE FUNDO EM TEMPO REAL (CANVAS)
+    // 8. MOTOR DE ANIMAÇÃO DE FUNDO EM TEMPO REAL (CANVAS)
     // =========================================================================
     function startBackgroundRenderer(canvasId) {
       const canvas = document.getElementById(canvasId);
@@ -1696,7 +2118,7 @@ Minha vida é tua, Senhor</textarea>
         const theme = getActiveVisual();
         const speed = theme.animSpeed ?? 1.0;
 
-        if (theme.anim === 'image' && theme.bgImage) {
+        if (theme.anim === 'custom-media' && theme.bgMediaId) {
           ctx.clearRect(0, 0, w, h);
           requestAnimationFrame(renderFrame);
           return;
@@ -1709,7 +2131,6 @@ Minha vida é tua, Senhor</textarea>
           return;
         }
 
-        // Fundo base gradiente
         const baseGrad = ctx.createLinearGradient(0, 0, w, h);
         baseGrad.addColorStop(0, theme.bg1);
         baseGrad.addColorStop(1, theme.bg2);
@@ -1813,14 +2234,11 @@ Minha vida é tua, Senhor</textarea>
       if (!hex || !hex.startsWith('#')) return `rgba(255, 107, 0, ${alpha})`;
       const clean = hex.replace('#', '');
       const num = parseInt(clean, 16);
-      const r = (num >> 16) & 255;
-      const g = (num >> 8) & 255;
-      const b = num & 255;
-      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
     }
 
     // =========================================================================
-    // 7. LÓGICA DE LETRAS, BUSCA, IMPORTAÇÃO (.TXT) E PALAVRA EM DESTAQUE
+    // 9. LÓGICA DE LETRAS, BUSCA, IMPORTAÇÃO (.TXT) E FONTES
     // =========================================================================
     function generateScenesFromText(forceJump = false) {
       const raw = document.getElementById('lyrics-textarea').value.trim();
@@ -1846,16 +2264,7 @@ Minha vida é tua, Senhor</textarea>
       if (isInitialLoad && Object.keys(state.highlightedWords).length === 0) {
         parts.forEach((sceneText, idx) => {
           const words = extractWordsFromScene(sceneText);
-          if (words.length > 0) {
-            state.highlightedWords[idx] = words.length - 1;
-          }
-        });
-      } else {
-        parts.forEach((sceneText, idx) => {
-          const words = extractWordsFromScene(sceneText);
-          if (state.highlightedWords[idx] !== undefined && state.highlightedWords[idx] >= words.length) {
-            delete state.highlightedWords[idx];
-          }
+          if (words.length > 0) state.highlightedWords[idx] = words.length - 1;
         });
       }
 
@@ -1891,8 +2300,7 @@ Minha vida é tua, Senhor</textarea>
         if (words.length === 0) return;
         let chosen = words.length - 1;
         for (let i = words.length - 1; i >= 0; i--) {
-          const clean = words[i].replace(/[.,!?;:"'()]/g, '');
-          if (clean.length >= 3) {
+          if (words[i].replace(/[.,!?;:"'()]/g, '').length >= 3) {
             chosen = i;
             break;
           }
@@ -1916,13 +2324,11 @@ Minha vida é tua, Senhor</textarea>
       if (titleEl) titleEl.textContent = `Palavra em Destaque (Cena ${state.currentIndex + 1})`;
       if (styleSelect && styleSelect.value !== state.highlightStyle) styleSelect.value = state.highlightStyle;
 
-      const currentText = state.scenes[state.currentIndex] || '';
-      const words = extractWordsFromScene(currentText);
+      const words = extractWordsFromScene(state.scenes[state.currentIndex] || '');
       const selectedIdx = state.highlightedWords[state.currentIndex];
 
-      const noneActive = selectedIdx === undefined;
       let html = `
-        <button type="button" onclick="selectWordHighlight(null)" class="px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${noneActive ? 'bg-[#333333] text-white border border-[#555555]' : 'bg-[#1A1A1A] text-[#888888] hover:text-white border border-transparent'}">
+        <button type="button" onclick="selectWordHighlight(null)" class="px-2 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${selectedIdx === undefined ? 'bg-[#333333] text-white border border-[#555555]' : 'bg-[#1A1A1A] text-[#888888] hover:text-white'}">
           Nenhuma
         </button>
       `;
@@ -1930,12 +2336,11 @@ Minha vida é tua, Senhor</textarea>
       words.forEach((word, idx) => {
         const isSelected = selectedIdx === idx;
         html += `
-          <button type="button" onclick="selectWordHighlight(${idx})" class="px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${isSelected ? 'bg-[#FF6B00] text-white shadow shadow-[#FF6B00]/30 scale-[1.03]' : 'bg-[#1E1E1E] hover:bg-[#2A2A2A] text-[#E5E5E5] border border-[#2E2E2E]'}">
+          <button type="button" onclick="selectWordHighlight(${idx})" class="px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${isSelected ? 'bg-[#FF6B00] text-white shadow' : 'bg-[#1E1E1E] hover:bg-[#2A2A2A] text-[#E5E5E5] border border-[#2E2E2E]'}">
             ${escapeHtml(word)}
           </button>
         `;
       });
-
       container.innerHTML = html;
     }
 
@@ -1966,19 +2371,14 @@ Minha vida é tua, Senhor</textarea>
       resultsBox.innerHTML = `<div class="p-2.5 text-xs text-[#A3A3A3]">Buscando "${escapeHtml(query)}"...</div>`;
 
       const qLower = query.toLowerCase();
-      const localMatches = BUILTIN_SONGS.filter(
-        s => s.title.toLowerCase().includes(qLower) || s.artist.toLowerCase().includes(qLower)
-      );
+      const localMatches = BUILTIN_SONGS.filter(s => s.title.toLowerCase().includes(qLower) || s.artist.toLowerCase().includes(qLower));
 
       let html = '';
       localMatches.forEach((song) => {
         const realIdx = BUILTIN_SONGS.indexOf(song);
         html += `
           <button type="button" onclick="selectBuiltinSong(${realIdx})" class="w-full text-left p-2.5 hover:bg-[#1F1F1F] transition flex items-center justify-between cursor-pointer">
-            <div>
-              <div class="text-xs font-semibold text-white">${song.title}</div>
-              <div class="text-[10px] text-[#A3A3A3]">${song.artist}</div>
-            </div>
+            <div><div class="text-xs font-semibold text-white">${song.title}</div><div class="text-[10px] text-[#A3A3A3]">${song.artist}</div></div>
             <span class="text-[10px] text-[#FF6B00] font-bold">Usar</span>
           </button>
         `;
@@ -1995,10 +2395,7 @@ Minha vida é tua, Senhor</textarea>
             window._lastApiLyrics = data.lyrics.replace(/\r/g, '').trim();
             html += `
               <button type="button" onclick="applyApiLyrics()" class="w-full text-left p-2.5 hover:bg-[#1F1F1F] transition flex items-center justify-between cursor-pointer">
-                <div>
-                  <div class="text-xs font-semibold text-white">${escapeHtml(title)}</div>
-                  <div class="text-[10px] text-[#A3A3A3]">${escapeHtml(artist)} (Online)</div>
-                </div>
+                <div><div class="text-xs font-semibold text-white">${escapeHtml(title)}</div><div class="text-[10px] text-[#A3A3A3]">${escapeHtml(artist)} (Online)</div></div>
                 <span class="text-[10px] text-emerald-400 font-bold">Importar</span>
               </button>
             `;
@@ -2006,9 +2403,7 @@ Minha vida é tua, Senhor</textarea>
         }
       } catch (e) {}
 
-      if (!html) {
-        html = `<div class="p-2.5 text-xs text-[#A3A3A3]">Nenhuma letra encontrada. Cole o texto diretamente abaixo.</div>`;
-      }
+      if (!html) html = `<div class="p-2.5 text-xs text-[#A3A3A3]">Nenhuma letra encontrada.</div>`;
       resultsBox.innerHTML = html;
     }
 
@@ -2020,57 +2415,32 @@ Minha vida é tua, Senhor</textarea>
       }
     }
 
-    // --- IMPORTAÇÃO DE LETRAS (.TXT) ---
+    // Importação .TXT
     function setTxtImportMode(mode) {
       state.txtImportMode = mode;
-      const repBtn = document.getElementById('txt-mode-replace');
-      const appBtn = document.getElementById('txt-mode-append');
-      if (mode === 'replace') {
-        repBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition cursor-pointer';
-        appBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition cursor-pointer';
-      } else {
-        appBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition cursor-pointer';
-        repBtn.className = 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition cursor-pointer';
-      }
+      document.getElementById('txt-mode-replace').className = mode === 'replace' ? 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition cursor-pointer' : 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition cursor-pointer';
+      document.getElementById('txt-mode-append').className = mode === 'append' ? 'px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#2A2A2A] text-white transition cursor-pointer' : 'px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#888888] hover:text-white transition cursor-pointer';
     }
 
-    function handleTxtDragOver(e) {
-      e.preventDefault();
-      document.getElementById('txt-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]');
-    }
-
-    function handleTxtDragLeave(e) {
-      e.preventDefault();
-      document.getElementById('txt-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
-    }
-
+    function handleTxtDragOver(e) { e.preventDefault(); document.getElementById('txt-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]'); }
+    function handleTxtDragLeave(e) { e.preventDefault(); document.getElementById('txt-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]'); }
     function handleTxtDrop(e) {
       e.preventDefault();
       document.getElementById('txt-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
       if (e.dataTransfer?.files?.length) processTxtFiles(e.dataTransfer.files);
     }
-
     function handleTxtInputChange(e) {
-      if (e.target?.files?.length) {
-        processTxtFiles(e.target.files);
-        e.target.value = '';
-      }
+      if (e.target?.files?.length) { processTxtFiles(e.target.files); e.target.value = ''; }
     }
 
     function readTxtFileSmartEncoding(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
-          try {
-            const buffer = reader.result;
-            let text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
-            if (text.includes('\uFFFD')) {
-              text = new TextDecoder('windows-1252').decode(buffer);
-            }
-            resolve(text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim());
-          } catch (err) {
-            reject(err);
-          }
+          const buffer = reader.result;
+          let text = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+          if (text.includes('\uFFFD')) text = new TextDecoder('windows-1252').decode(buffer);
+          resolve(text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim());
         };
         reader.onerror = () => reject(reader.error);
         reader.readAsArrayBuffer(file);
@@ -2079,39 +2449,27 @@ Minha vida é tua, Senhor</textarea>
 
     async function processTxtFiles(fileList) {
       const txtFiles = Array.from(fileList).filter(f => f.name.toLowerCase().endsWith('.txt') || f.type === 'text/plain');
-      if (txtFiles.length === 0) return;
-
+      if (!txtFiles.length) return;
       const importedBatch = [];
       for (const file of txtFiles) {
         const content = await readTxtFileSmartEncoding(file);
         if (!content) continue;
-        const cleanTitle = file.name.replace(/\.txt$/i, '').replace(/[_-]+/g, ' ').trim();
-        const item = {
-          id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          title: cleanTitle || 'Música Importada',
-          lyrics: content
-        };
+        const item = { id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, title: file.name.replace(/\.txt$/i, '').replace(/[_-]+/g, ' ').trim(), lyrics: content };
         state.importedTxtSongs.push(item);
         importedBatch.push(item);
       }
-
-      if (importedBatch.length === 0) return;
-
+      if (!importedBatch.length) return;
       const textarea = document.getElementById('lyrics-textarea');
-      const autoGen = document.getElementById('txt-auto-generate').checked;
-
       if (state.txtImportMode === 'append') {
-        const combinedNew = importedBatch.map(i => i.lyrics).join('\n\n');
-        const currentVal = textarea.value.trim();
-        textarea.value = currentVal ? `${currentVal}\n\n${combinedNew}` : combinedNew;
+        const combined = importedBatch.map(i => i.lyrics).join('\n\n');
+        textarea.value = textarea.value.trim() ? `${textarea.value.trim()}\n\n${combined}` : combined;
         state.activeImportedTxtId = importedBatch[importedBatch.length - 1].id;
       } else {
         textarea.value = importedBatch[0].lyrics;
         state.activeImportedTxtId = importedBatch[0].id;
       }
-
       renderImportedSongsPills();
-      if (autoGen) generateScenesFromText(state.txtImportMode === 'replace');
+      if (document.getElementById('txt-auto-generate').checked) generateScenesFromText(state.txtImportMode === 'replace');
     }
 
     function selectImportedTxtSong(id) {
@@ -2133,47 +2491,25 @@ Minha vida é tua, Senhor</textarea>
       const wrapper = document.getElementById('imported-songs-wrapper');
       const container = document.getElementById('imported-songs-pills');
       if (!wrapper || !container) return;
-
-      if (state.importedTxtSongs.length === 0) {
-        wrapper.classList.add('hidden');
-        container.innerHTML = '';
-        return;
-      }
-
+      if (!state.importedTxtSongs.length) { wrapper.classList.add('hidden'); return; }
       wrapper.classList.remove('hidden');
-      container.innerHTML = state.importedTxtSongs.map((s) => {
-        const active = s.id === state.activeImportedTxtId;
-        return `
-          <button type="button" onclick="selectImportedTxtSong('${s.id}')" title="${escapeHtml(s.title)}"
-            class="px-2 py-0.5 rounded-md text-[10px] font-semibold truncate max-w-[140px] transition cursor-pointer ${active ? 'bg-[#FF6B00] text-white' : 'bg-[#252525] hover:bg-[#333] text-[#D4D4D4]'}">
-            ${escapeHtml(s.title)}
-          </button>
-        `;
-      }).join('');
+      container.innerHTML = state.importedTxtSongs.map(s => `
+        <button type="button" onclick="selectImportedTxtSong('${s.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold truncate max-w-[140px] transition cursor-pointer ${s.id === state.activeImportedTxtId ? 'bg-[#FF6B00] text-white' : 'bg-[#252525] text-[#D4D4D4]'}">
+          ${escapeHtml(s.title)}
+        </button>
+      `).join('');
     }
 
-    // --- IMPORTAÇÃO DE FONTES (.TTF, .OTF, .WOFF, .WOFF2) ---
-    function handleFontDragOver(e) {
-      e.preventDefault();
-      document.getElementById('font-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]');
-    }
-
-    function handleFontDragLeave(e) {
-      e.preventDefault();
-      document.getElementById('font-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
-    }
-
+    // Importação de Fontes
+    function handleFontDragOver(e) { e.preventDefault(); document.getElementById('font-dropzone').classList.add('border-[#FF6B00]', 'bg-[#221A14]'); }
+    function handleFontDragLeave(e) { e.preventDefault(); document.getElementById('font-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]'); }
     function handleFontDrop(e) {
       e.preventDefault();
       document.getElementById('font-dropzone').classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
       if (e.dataTransfer?.files?.length) processFontFiles(e.dataTransfer.files);
     }
-
     function handleFontInputChange(e) {
-      if (e.target?.files?.length) {
-        processFontFiles(e.target.files);
-        e.target.value = '';
-      }
+      if (e.target?.files?.length) { processFontFiles(e.target.files); e.target.value = ''; }
     }
 
     function readFileAsDataURL(file) {
@@ -2187,35 +2523,25 @@ Minha vida é tua, Senhor</textarea>
 
     async function processFontFiles(fileList) {
       const validExts = ['.ttf', '.otf', '.woff', '.woff2'];
-      const fontFiles = Array.from(fileList).filter(f =>
-        validExts.some(ext => f.name.toLowerCase().endsWith(ext))
-      );
-      if (fontFiles.length === 0) return;
-
+      const fontFiles = Array.from(fileList).filter(f => validExts.some(ext => f.name.toLowerCase().endsWith(ext)));
+      if (!fontFiles.length) return;
       let lastImported = null;
       for (const file of fontFiles) {
         const dataUrl = await readFileAsDataURL(file);
         const cleanName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[_-]+/g, ' ').trim();
         const familyName = `IPCVTCustom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-        const fontObj = {
-          id: familyName,
-          name: cleanName || 'Fonte Personalizada',
-          family: familyName,
-          dataUrl
-        };
+        const fontObj = { id: familyName, name: cleanName || 'Fonte Importada', family: familyName, dataUrl };
         await registerCustomFontFace(fontObj);
         state.customFonts.push(fontObj);
         lastImported = fontObj;
       }
-
-      persistCustomFontsToStorage();
+      try { localStorage.setItem('ipcvt_studio_custom_fonts', JSON.stringify(state.customFonts)); } catch (e) {}
       rebuildCustomFontsStylesheet();
-
       if (lastImported) {
         setCustomFont(lastImported.id, lastImported.family);
         const fb = document.getElementById('font-import-feedback');
         if (fb) {
-          fb.textContent = `✓ Fonte "${lastImported.name}" importada e aplicada!`;
+          fb.textContent = `✓ Fonte "${lastImported.name}" aplicada!`;
           fb.classList.remove('hidden');
           setTimeout(() => fb.classList.add('hidden'), 4000);
         }
@@ -2226,28 +2552,16 @@ Minha vida é tua, Senhor</textarea>
       try {
         if ('FontFace' in window) {
           const face = new FontFace(fontObj.family, `url(${fontObj.dataUrl})`);
-          const loaded = await face.load();
-          document.fonts.add(loaded);
+          document.fonts.add(await face.load());
         }
       } catch (err) {}
     }
 
     function rebuildCustomFontsStylesheet() {
       const styleEl = document.getElementById('custom-fonts-stylesheet');
-      if (!styleEl) return;
-      styleEl.textContent = state.customFonts.map(f => `
-        @font-face {
-          font-family: '${f.family}';
-          src: url('${f.dataUrl}');
-          font-display: swap;
-        }
-      `).join('\n');
-    }
-
-    function persistCustomFontsToStorage() {
-      try {
-        localStorage.setItem('ipcvt_studio_custom_fonts', JSON.stringify(state.customFonts));
-      } catch (e) {}
+      if (styleEl) {
+        styleEl.textContent = state.customFonts.map(f => `@font-face { font-family: '${f.family}'; src: url('${f.dataUrl}'); font-display: swap; }`).join('\n');
+      }
     }
 
     async function loadSavedCustomFonts() {
@@ -2255,12 +2569,10 @@ Minha vida é tua, Senhor</textarea>
         const raw = localStorage.getItem('ipcvt_studio_custom_fonts');
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           state.customFonts = parsed;
           rebuildCustomFontsStylesheet();
-          for (const f of state.customFonts) {
-            await registerCustomFontFace(f);
-          }
+          for (const f of state.customFonts) await registerCustomFontFace(f);
         }
       } catch (e) {}
     }
@@ -2268,19 +2580,12 @@ Minha vida é tua, Senhor</textarea>
     function removeCustomFont(fontId, event) {
       if (event) event.stopPropagation();
       state.customFonts = state.customFonts.filter(f => f.id !== fontId);
-      persistCustomFontsToStorage();
+      try { localStorage.setItem('ipcvt_studio_custom_fonts', JSON.stringify(state.customFonts)); } catch (e) {}
       rebuildCustomFontsStylesheet();
-
       if (state.globalVisual.customFontFamily === fontId) {
         state.globalVisual.font = 'font-stage-serif';
         state.globalVisual.customFontFamily = null;
       }
-      Object.values(state.sceneOverrides).forEach(ov => {
-        if (ov.customFontFamily === fontId) {
-          ov.font = 'font-stage-serif';
-          ov.customFontFamily = null;
-        }
-      });
       renderAll();
     }
 
@@ -2307,49 +2612,60 @@ Minha vida é tua, Senhor</textarea>
               <div style="font-family: '${cf.family}', sans-serif;" class="text-sm text-white truncate">${escapeHtml(cf.name)}</div>
               <span class="text-[9px] font-bold uppercase tracking-wider text-[#FF6B00]">Importada</span>
             </div>
-            <button type="button" onclick="removeCustomFont('${cf.id}', event)" title="Remover fonte importada" class="p-1 rounded-lg text-[#777] hover:text-red-400 hover:bg-black/40 transition shrink-0 cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+            <button type="button" onclick="removeCustomFont('${cf.id}', event)" class="p-1 rounded-lg text-[#777] hover:text-red-400 cursor-pointer">✕</button>
           </div>
         `;
       });
-
       container.innerHTML = html;
     }
 
     // =========================================================================
-    // 8. TELAS DO CULTO (CONTAGEM, AVISOS, PIX REAL E VINHETA)
+    // 10. MODOS PRINCIPAIS & TELAS DO CULTO
     // =========================================================================
     function switchMainMode(mode) {
       state.mainMode = mode;
       state.quickVinheta = false;
 
-      const btnLyrics = document.getElementById('tab-mode-lyrics');
-      const btnScreens = document.getElementById('tab-mode-screens');
-      const leftLyrics = document.getElementById('left-panel-lyrics');
-      const leftScreens = document.getElementById('left-panel-screens');
+      const tabs = {
+        lyrics: { btn: 'tab-mode-lyrics', panel: 'left-panel-lyrics', label: 'Lyrics Animados' },
+        screens: { btn: 'tab-mode-screens', panel: 'left-panel-screens', label: 'Telas do Culto' },
+        slides: { btn: 'tab-mode-slides', panel: 'left-panel-slides', label: 'Apresentações' }
+      };
+
+      Object.entries(tabs).forEach(([key, cfg]) => {
+        const btn = document.getElementById(cfg.btn);
+        const panel = document.getElementById(cfg.panel);
+        if (key === mode) {
+          btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#FF6B00] text-white shadow cursor-pointer shrink-0';
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+        } else {
+          btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer shrink-0';
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('stage-mode-indicator').textContent = tabs[mode].label;
+
       const playerControls = document.getElementById('lyrics-player-controls');
       const timeline = document.getElementById('scenes-timeline-wrapper');
-      const indicator = document.getElementById('stage-mode-indicator');
+      const timelineTitle = document.getElementById('timeline-strip-title');
 
       if (mode === 'lyrics') {
-        btnLyrics.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-[#FF6B00] text-white shadow cursor-pointer';
-        btnScreens.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer';
-        leftLyrics.classList.remove('hidden');
-        leftScreens.classList.add('hidden');
         playerControls.classList.remove('hidden');
         timeline.classList.remove('hidden');
-        indicator.textContent = 'Lyrics Animados';
+        timelineTitle.textContent = 'Cenas da música (clique para projetar)';
+      } else if (mode === 'slides') {
+        const isFileSrc = state.presentation.sourceType === 'file';
+        playerControls.classList.toggle('hidden', !isFileSrc);
+        timeline.classList.toggle('hidden', !isFileSrc);
+        timelineTitle.textContent = 'Slides da apresentação (clique para projetar)';
       } else {
-        btnScreens.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition bg-[#FF6B00] text-white shadow cursor-pointer';
-        btnLyrics.className = 'flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer';
-        leftScreens.classList.remove('hidden');
-        leftScreens.classList.add('flex');
-        leftLyrics.classList.add('hidden');
         playerControls.classList.add('hidden');
         timeline.classList.add('hidden');
-        indicator.textContent = 'Telas do Culto';
       }
+
       renderAll();
     }
 
@@ -2374,7 +2690,6 @@ Minha vida é tua, Senhor</textarea>
     function updateWorshipData() {
       state.worshipData.countdown.title = document.getElementById('cd-title-input').value;
       state.worshipData.countdown.subtitle = document.getElementById('cd-subtitle-input').value;
-
       state.worshipData.announcements = {
         tag: document.getElementById('av-tag-input').value,
         title: document.getElementById('av-title-input').value,
@@ -2383,7 +2698,6 @@ Minha vida é tua, Senhor</textarea>
         location: document.getElementById('av-location-input').value,
         note: document.getElementById('av-note-input').value
       };
-
       state.worshipData.pix = {
         title: document.getElementById('pix-title-input').value,
         type: document.getElementById('pix-type-select').value,
@@ -2393,12 +2707,10 @@ Minha vida é tua, Senhor</textarea>
         city: document.getElementById('pix-city-input').value,
         subtitle: document.getElementById('pix-subtitle-input').value
       };
-
       state.worshipData.vinheta = {
         phrase: document.getElementById('vinheta-phrase-input').value,
         sub: document.getElementById('vinheta-sub-input').value
       };
-
       renderAll();
     }
 
@@ -2415,10 +2727,9 @@ Minha vida é tua, Senhor</textarea>
     function setCountdownStyle(style) {
       state.worshipData.countdown.style = style;
       ['ring', 'minimal', 'editorial'].forEach((st) => {
-        document.getElementById(`cd-style-${st}`).className =
-          st === style
-            ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer'
-            : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#1F1F1F] text-[#A3A3A3] cursor-pointer';
+        document.getElementById(`cd-style-${st}`).className = st === style
+          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer'
+          : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#1F1F1F] text-[#A3A3A3] cursor-pointer';
       });
       renderAll();
     }
@@ -2469,20 +2780,38 @@ Minha vida é tua, Senhor</textarea>
     }
 
     function formatMMSS(totalSec) {
-      const m = Math.floor(totalSec / 60).toString().padStart(2, '0');
-      const s = (totalSec % 60).toString().padStart(2, '0');
-      return `${m}:${s}`;
+      return `${Math.floor(totalSec / 60).toString().padStart(2, '0')}:${(totalSec % 60).toString().padStart(2, '0')}`;
     }
 
     // =========================================================================
-    // 9. RENDERIZAÇÃO DO PALCO, PROJEÇÃO AO VIVO E SINCRONIZAÇÃO 2ª TELA
+    // 11. RENDERIZAÇÃO DO PALCO, ANIMAÇÕES E SINCRONIZAÇÃO 2ª TELA
     // =========================================================================
     function formatTextByCase(rawText, textCase) {
       if (textCase === 'uppercase') return rawText.toUpperCase();
-      if (textCase === 'capitalize') {
-        return rawText.replace(/\b\w/g, (c) => c.toUpperCase());
-      }
+      if (textCase === 'capitalize') return rawText.replace(/\b\w/g, c => c.toUpperCase());
       return rawText;
+    }
+
+    function getTransitionCssClass() {
+      const map = {
+        fade: 'trans-slide-fade',
+        lateral: 'trans-slide-lateral',
+        zoom: 'trans-slide-zoom',
+        blur: 'trans-slide-blur',
+        cut: 'trans-slide-cut'
+      };
+      return map[state.slideTransition] || 'trans-slide-fade';
+    }
+
+    function getLyricAnimationCssClass() {
+      const map = {
+        reveal: 'anim-lyric-reveal',
+        zoom: 'anim-lyric-zoom',
+        tracking: 'anim-lyric-tracking',
+        fade: 'anim-lyric-fade',
+        none: 'anim-lyric-none'
+      };
+      return map[state.lyricAnimation] || 'anim-lyric-reveal';
     }
 
     function buildStageHTML(isLive = false) {
@@ -2491,13 +2820,15 @@ Minha vida é tua, Senhor</textarea>
       const accent = theme.accent;
       const is43 = state.aspectRatio === '4:3';
       const ratioScale = is43 ? 0.88 : 1;
+      const slideTransClass = getTransitionCssClass();
+      const lyricAnimClass = getLyricAnimationCssClass();
 
-      // Atalho rápido de Vinheta (Tecla L) ou Tela de Vinheta do Culto
+      // 1. Vinheta Rápida (Tecla L) ou Tela de Vinheta
       if (state.quickVinheta || (state.mainMode === 'screens' && state.worshipScreen === 'vinheta')) {
         const v = state.worshipData.vinheta;
         const logoH = Math.round((isLive ? 110 : 54) * ratioScale);
         return `
-          <div class="animate-lyric flex flex-col items-center justify-center max-w-3xl">
+          <div class="${slideTransClass} flex flex-col items-center justify-center max-w-3xl pointer-events-none">
             <div class="animate-pulse-slow mb-4" style="filter: drop-shadow(0 8px 28px ${hexToRgba(accent, 0.45)});">
               ${getIpcvtLogoMarkup(textColor, logoH)}
             </div>
@@ -2509,7 +2840,63 @@ Minha vida é tua, Senhor</textarea>
         `;
       }
 
-      // Modo Lyrics Animados
+      // 2. Modo Apresentações (PowerPoint / PDF / Imagens / Google Slides)
+      if (state.mainMode === 'slides') {
+        if (state.presentation.sourceType === 'google') {
+          const embedSrc = getGoogleSlidesSrcWithPage();
+          if (!embedSrc) {
+            return `
+              <div class="flex flex-col items-center justify-center max-w-md text-center pointer-events-none">
+                <div class="w-12 h-12 rounded-2xl bg-[#FF6B00]/15 text-[#FF6B00] flex items-center justify-center mb-3">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+                </div>
+                <h3 style="color:${textColor};" class="text-sm sm:text-base font-bold">Google Apresentações</h3>
+                <p style="color:${textColor};" class="text-xs opacity-70 mt-1">Cole o link do Google Slides na coluna à esquerda para projetar na 2ª Tela.</p>
+              </div>
+            `;
+          }
+          return `
+            <div class="${slideTransClass} absolute inset-0 w-full h-full bg-black">
+              <iframe src="${escapeHtml(embedSrc)}" class="w-full h-full border-0" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true"></iframe>
+            </div>
+          `;
+        }
+
+        const slides = state.presentation.slides;
+        if (!slides || slides.length === 0) {
+          return `
+            <div class="flex flex-col items-center justify-center max-w-md text-center pointer-events-none">
+              <div class="w-12 h-12 rounded-2xl bg-[#FF6B00]/15 text-[#FF6B00] flex items-center justify-center mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+              </div>
+              <h3 style="color:${textColor};" class="text-sm sm:text-base font-bold">Nenhuma apresentação carregada</h3>
+              <p style="color:${textColor};" class="text-xs opacity-70 mt-1">Envie um arquivo <strong>.pptx</strong> (PowerPoint), <strong>.pdf</strong> ou imagens na coluna à esquerda.</p>
+            </div>
+          `;
+        }
+
+        const curSlide = slides[state.presentation.currentSlideIndex] || slides[0];
+        if (curSlide.type === 'image') {
+          return `
+            <div class="${slideTransClass} absolute inset-0 w-full h-full flex items-center justify-center bg-black pointer-events-none">
+              <img src="${curSlide.src}" alt="${escapeHtml(curSlide.title)}" class="w-full h-full object-contain" />
+            </div>
+          `;
+        }
+
+        // Card formatado extraído de .PPTX
+        return `
+          <div class="${slideTransClass} w-full max-w-5xl px-6 flex flex-col items-center justify-center text-center pointer-events-none">
+            ${curSlide.src ? `<img src="${curSlide.src}" alt="" class="max-h-36 md:max-h-56 rounded-xl shadow-xl mb-4 object-contain" />` : ''}
+            <h2 style="color:${textColor};" class="${isLive ? 'text-4xl md:text-5xl' : 'text-xl sm:text-2xl'} font-extrabold leading-tight">
+              ${escapeHtml(curSlide.title)}
+            </h2>
+            ${curSlide.body ? `<p style="color:${textColor};" class="${isLive ? 'text-xl md:text-2xl mt-4' : 'text-xs sm:text-sm mt-2'} opacity-90 whitespace-pre-line leading-relaxed max-w-3xl">${escapeHtml(curSlide.body)}</p>` : ''}
+          </div>
+        `;
+      }
+
+      // 3. Modo Lyrics Animados
       if (state.mainMode === 'lyrics') {
         const rawText = state.scenes[state.currentIndex] || 'IPCVT';
         const displayText = formatTextByCase(rawText, theme.textCase || 'normal');
@@ -2525,7 +2912,6 @@ Minha vida é tua, Senhor</textarea>
 
         if (hlIdx !== undefined && hlIdx >= 0 && hlIdx < words.length) {
           const hStyle = state.highlightStyle || 'stage';
-
           if (hStyle === 'stage') {
             const beforeText = words.slice(0, hlIdx).join(' ');
             const focusWord = words[hlIdx];
@@ -2534,9 +2920,9 @@ Minha vida é tua, Senhor</textarea>
             const focusRem = (Number(scaledRem) * 1.48).toFixed(2);
 
             return `
-              <div class="animate-lyric w-full max-w-5xl px-4 flex flex-col ${alignFlex} justify-center" style="${alignCss}">
+              <div class="${slideTransClass} w-full max-w-5xl px-4 flex flex-col ${alignFlex} justify-center pointer-events-none" style="${alignCss}">
                 ${beforeText ? `<div style="color:${textColor}; font-size:${supportRem}rem; letter-spacing:0.16em;" class="uppercase font-sans font-semibold opacity-80 mb-1">${escapeHtml(beforeText)}</div>` : ''}
-                <div style="color:${textColor}; font-size:${focusRem}rem; line-height:1.05; ${customFontCss} ${letterSpacingCss} text-shadow: 0 6px 32px ${hexToRgba(accent, 0.55)};" class="${theme.font} font-extrabold tracking-tight my-0.5">
+                <div style="color:${textColor}; font-size:${focusRem}rem; line-height:1.05; ${customFontCss} ${letterSpacingCss} text-shadow: 0 6px 32px ${hexToRgba(accent, 0.55)};" class="${lyricAnimClass} ${theme.font} font-extrabold tracking-tight my-0.5">
                   ${escapeHtml(focusWord)}
                 </div>
                 ${afterText ? `<div style="color:${accent}; font-size:${supportRem}rem; letter-spacing:0.16em;" class="uppercase font-sans font-bold mt-1.5">${escapeHtml(afterText)}</div>` : ''}
@@ -2560,8 +2946,8 @@ Minha vida é tua, Senhor</textarea>
           }).join('<br/>');
 
           return `
-            <div class="animate-lyric w-full max-w-4xl px-4" style="${alignCss}">
-              <div style="color:${textColor}; font-size:${scaledRem}rem; line-height:1.26; ${customFontCss} ${letterSpacingCss} ${shadowCss}" class="${theme.font} font-bold tracking-tight">
+            <div class="${slideTransClass} w-full max-w-4xl px-4 pointer-events-none" style="${alignCss}">
+              <div style="color:${textColor}; font-size:${scaledRem}rem; line-height:1.26; ${customFontCss} ${letterSpacingCss} ${shadowCss}" class="${lyricAnimClass} ${theme.font} font-bold tracking-tight">
                 ${linesHtml}
               </div>
             </div>
@@ -2569,17 +2955,16 @@ Minha vida é tua, Senhor</textarea>
         }
 
         return `
-          <div class="animate-lyric w-full max-w-4xl px-4" style="${alignCss}">
-            <div style="color:${textColor}; font-size:${scaledRem}rem; line-height:1.22; ${customFontCss} ${letterSpacingCss} ${shadowCss}" class="${theme.font} font-bold whitespace-pre-line tracking-tight">
+          <div class="${slideTransClass} w-full max-w-4xl px-4 pointer-events-none" style="${alignCss}">
+            <div style="color:${textColor}; font-size:${scaledRem}rem; line-height:1.22; ${customFontCss} ${letterSpacingCss} ${shadowCss}" class="${lyricAnimClass} ${theme.font} font-bold whitespace-pre-line tracking-tight">
               ${escapeHtml(displayText)}
             </div>
           </div>
         `;
       }
 
-      // Modo Telas do Culto
+      // 4. Modo Telas do Culto
       const screen = state.worshipScreen;
-
       if (screen === 'countdown') {
         const cd = state.worshipData.countdown;
         const timeStr = formatMMSS(cd.remainingSeconds);
@@ -2592,7 +2977,7 @@ Minha vida é tua, Senhor</textarea>
         if (cd.style === 'ring') {
           const svgBox = (radius + 16) * 2;
           return `
-            <div class="animate-lyric flex flex-col items-center justify-center">
+            <div class="${slideTransClass} flex flex-col items-center justify-center pointer-events-none">
               <div class="relative flex items-center justify-center">
                 <svg width="${svgBox}" height="${svgBox}" class="-rotate-90">
                   <circle cx="${svgBox / 2}" cy="${svgBox / 2}" r="${radius}" stroke="${hexToRgba(textColor, 0.15)}" stroke-width="${isLive ? 8 : 4}" fill="transparent" />
@@ -2610,7 +2995,7 @@ Minha vida é tua, Senhor</textarea>
 
         if (cd.style === 'editorial') {
           return `
-            <div class="animate-lyric flex flex-col items-center justify-center w-full max-w-3xl">
+            <div class="${slideTransClass} flex flex-col items-center justify-center w-full max-w-3xl pointer-events-none">
               <span style="color:${accent};" class="${isLive ? 'text-lg' : 'text-[10px]'} font-bold uppercase tracking-[0.25em] mb-2">${escapeHtml(cd.title)}</span>
               <div style="border-color:${hexToRgba(textColor, 0.25)}; background:${hexToRgba('#000000', 0.35)};" class="border-y py-4 px-8 my-1">
                 <span style="color:${textColor};" class="${isLive ? (is43 ? 'text-7xl' : 'text-8xl') : 'text-4xl'} font-extrabold font-mono tracking-wider ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</span>
@@ -2621,7 +3006,7 @@ Minha vida é tua, Senhor</textarea>
         }
 
         return `
-          <div class="animate-lyric flex flex-col items-center justify-center">
+          <div class="${slideTransClass} flex flex-col items-center justify-center pointer-events-none">
             <span style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs'} opacity-80 mb-1">${escapeHtml(cd.title)}</span>
             <div style="color:${textColor};" class="${isLive ? (is43 ? 'text-8xl' : 'text-9xl') : 'text-5xl'} font-black font-mono tracking-tight ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</div>
             <p style="color:${accent};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} font-semibold">${escapeHtml(cd.subtitle)}</p>
@@ -2632,13 +3017,9 @@ Minha vida é tua, Senhor</textarea>
       if (screen === 'announcements') {
         const av = state.worshipData.announcements;
         return `
-          <div class="animate-lyric flex flex-col items-center justify-center max-w-4xl px-4">
-            <span style="background:${accent};" class="text-white font-bold uppercase tracking-widest ${isLive ? 'text-sm px-4 py-1.5 mb-4' : 'text-[9px] px-2.5 py-0.5 mb-2'} rounded-full">
-              ${escapeHtml(av.tag || 'AGENDA • IPCVT')}
-            </span>
-            <h1 style="color:${textColor};" class="${isLive ? (is43 ? 'text-5xl md:text-6xl' : 'text-6xl md:text-7xl') : 'text-2xl sm:text-3xl'} font-stage-condensed font-bold uppercase tracking-wide leading-tight">
-              ${escapeHtml(av.title)}
-            </h1>
+          <div class="${slideTransClass} flex flex-col items-center justify-center max-w-4xl px-4 pointer-events-none">
+            <span style="background:${accent};" class="text-white font-bold uppercase tracking-widest ${isLive ? 'text-sm px-4 py-1.5 mb-4' : 'text-[9px] px-2.5 py-0.5 mb-2'} rounded-full">${escapeHtml(av.tag)}</span>
+            <h1 style="color:${textColor};" class="${isLive ? (is43 ? 'text-5xl md:text-6xl' : 'text-6xl md:text-7xl') : 'text-2xl sm:text-3xl'} font-stage-condensed font-bold uppercase tracking-wide leading-tight">${escapeHtml(av.title)}</h1>
             <div class="mt-2.5 flex flex-col items-center">
               <p style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs sm:text-sm'} font-medium opacity-95">${escapeHtml(av.date)}</p>
               <span style="color:${accent};" class="${isLive ? 'text-4xl mt-1' : 'text-lg mt-0.5'} font-extrabold">${escapeHtml(av.time)}</span>
@@ -2655,22 +3036,14 @@ Minha vida é tua, Senhor</textarea>
         const px = state.worshipData.pix;
         const qrId = isLive ? 'qrcode-live' : 'qrcode-stage';
         return `
-          <div class="animate-lyric flex ${is43 ? 'flex-col text-center gap-4' : 'items-center text-left gap-6 md:gap-12'} justify-center max-w-4xl w-full px-4">
+          <div class="${slideTransClass} flex ${is43 ? 'flex-col text-center gap-4' : 'items-center text-left gap-6 md:gap-12'} justify-center max-w-4xl w-full px-4 pointer-events-none">
             <div class="${is43 ? 'max-w-lg' : 'flex-1'}">
               <span style="color:${accent};" class="${isLive ? 'text-sm' : 'text-[10px]'} font-bold uppercase tracking-widest">Contribuição</span>
-              <h2 style="color:${textColor};" class="${isLive ? (is43 ? 'text-4xl' : 'text-5xl') : 'text-xl sm:text-2xl'} font-extrabold leading-tight mt-0.5">
-                ${escapeHtml(px.title)}
-              </h2>
-              <p style="color:${textColor};" class="${isLive ? 'text-lg mt-1.5' : 'text-[11px] mt-0.5'} opacity-80">
-                ${escapeHtml(px.subtitle)}
-              </p>
+              <h2 style="color:${textColor};" class="${isLive ? (is43 ? 'text-4xl' : 'text-5xl') : 'text-xl sm:text-2xl'} font-extrabold leading-tight mt-0.5">${escapeHtml(px.title)}</h2>
+              <p style="color:${textColor};" class="${isLive ? 'text-lg mt-1.5' : 'text-[11px] mt-0.5'} opacity-80">${escapeHtml(px.subtitle)}</p>
               <div style="background:${hexToRgba('#000000', 0.35)}; border-color:${hexToRgba(textColor, 0.2)};" class="${is43 ? 'mt-2.5 p-2.5' : 'mt-4 p-3'} rounded-xl border">
-                <div style="color:${accent};" class="${isLive ? 'text-base' : 'text-[11px]'} font-bold break-all">
-                  Chave PIX: ${escapeHtml(px.key)}
-                </div>
-                <div style="color:${textColor};" class="${isLive ? 'text-sm mt-1' : 'text-[10px] mt-0.5'} opacity-85">
-                  Recebedor: <strong>${escapeHtml(px.merchant)}</strong> • ${escapeHtml(px.city)}
-                </div>
+                <div style="color:${accent};" class="${isLive ? 'text-base' : 'text-[11px]'} font-bold break-all">Chave PIX: ${escapeHtml(px.key)}</div>
+                <div style="color:${textColor};" class="${isLive ? 'text-sm mt-1' : 'text-[10px] mt-0.5'} opacity-85">Recebedor: <strong>${escapeHtml(px.merchant)}</strong> • ${escapeHtml(px.city)}</div>
               </div>
             </div>
             <div class="bg-white ${is43 ? 'p-2.5 md:p-3.5' : 'p-3 md:p-4'} rounded-2xl shadow-2xl shrink-0 flex flex-col items-center">
@@ -2688,83 +3061,87 @@ Minha vida é tua, Senhor</textarea>
       const el = document.getElementById(containerId);
       if (!el || typeof QRCode === 'undefined') return;
       el.innerHTML = '';
-      const payload = buildPixPayload(
-        state.worshipData.pix.key,
-        state.worshipData.pix.merchant,
-        state.worshipData.pix.city,
-        state.worshipData.pix.amount
-      );
-      new QRCode(el, {
-        text: payload,
-        width: sizePx,
-        height: sizePx,
-        colorDark: '#0D0D0D',
-        colorLight: '#FFFFFF',
-        correctLevel: QRCode.CorrectLevel.M
-      });
+      const payload = buildPixPayload(state.worshipData.pix.key, state.worshipData.pix.merchant, state.worshipData.pix.city, state.worshipData.pix.amount);
+      new QRCode(el, { text: payload, width: sizePx, height: sizePx, colorDark: '#0D0D0D', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+    }
+
+    async function applyCustomBgMediaElements(theme) {
+      const stageVid = document.getElementById('stage-bg-video');
+      const liveVid = document.getElementById('live-bg-video');
+      const stageImg = document.getElementById('stage-bg-image');
+      const liveImg = document.getElementById('live-bg-image');
+
+      if (!stageVid || !liveVid || !stageImg || !liveImg) return;
+
+      if (theme.anim === 'custom-media' && theme.bgMediaId) {
+        const resolved = await resolveMediaObjectUrl(theme.bgMediaId);
+        if (resolved && resolved.type === 'video') {
+          if (stageVid.src !== resolved.url) stageVid.src = resolved.url;
+          if (liveVid.src !== resolved.url) liveVid.src = resolved.url;
+          stageVid.classList.remove('hidden');
+          liveVid.classList.remove('hidden');
+          stageImg.classList.add('hidden');
+          liveImg.classList.add('hidden');
+          stageVid.play().catch(() => {});
+          liveVid.play().catch(() => {});
+          return;
+        } else if (resolved && resolved.type === 'image') {
+          stageImg.src = resolved.url;
+          liveImg.src = resolved.url;
+          stageImg.classList.remove('hidden');
+          liveImg.classList.remove('hidden');
+          stageVid.classList.add('hidden');
+          liveVid.classList.add('hidden');
+          return;
+        }
+      }
+
+      stageVid.classList.add('hidden');
+      liveVid.classList.add('hidden');
+      stageImg.classList.add('hidden');
+      liveImg.classList.add('hidden');
     }
 
     function renderAll() {
       const theme = getActiveVisual();
 
-      // Determina cor da marca d'água IPCVT
+      // Detecta troca de cena/slide para disparar reação do fundo animado
+      const currentKey = `${state.mainMode}_${state.currentIndex}_${state.presentation.currentSlideIndex}_${state.presentation.googleSlidePage}`;
+      if (lastRenderedSlideKey && lastRenderedSlideKey !== currentKey) {
+        triggerBackgroundReaction();
+      }
+      lastRenderedSlideKey = currentKey;
+
+      // Marca d'água IPCVT fixa no canto superior esquerdo
       let logoColor = theme.isLight ? '#0D0D0D' : '#FFFFFF';
       if (state.brand.colorMode === 'white') logoColor = '#FFFFFF';
       else if (state.brand.colorMode === 'black') logoColor = '#0D0D0D';
 
       const stageLogoPx = Math.round(22 * (state.brand.size / 100));
       const liveLogoPx = Math.round(38 * (state.brand.size / 100));
-      const logoOpacity = state.brand.visible ? state.brand.opacity / 100 : 0;
+      const hideOnSlides = state.mainMode === 'slides' && !state.presentation.showWatermark && !state.quickVinheta;
+      const logoOpacity = (state.brand.visible && !hideOnSlides) ? state.brand.opacity / 100 : 0;
 
-      // 1. Marca d'água fixa no Canto Superior Esquerdo
       const stageWm = document.getElementById('stage-watermark');
       const liveWm = document.getElementById('live-watermark');
-      if (stageWm) {
-        stageWm.innerHTML = getIpcvtLogoMarkup(logoColor, stageLogoPx);
-        stageWm.style.opacity = logoOpacity;
-      }
-      if (liveWm) {
-        liveWm.innerHTML = getIpcvtLogoMarkup(logoColor, liveLogoPx);
-        liveWm.style.opacity = logoOpacity;
-      }
+      if (stageWm) { stageWm.innerHTML = getIpcvtLogoMarkup(logoColor, stageLogoPx); stageWm.style.opacity = logoOpacity; }
+      if (liveWm) { liveWm.innerHTML = getIpcvtLogoMarkup(logoColor, liveLogoPx); liveWm.style.opacity = logoOpacity; }
 
-      // 1.5 Imagem de fundo e Camada de Escurecimento (Dimmer)
-      const stageBgImg = document.getElementById('stage-bg-image');
-      const liveBgImg = document.getElementById('live-bg-image');
-      const stageDimmer = document.getElementById('stage-bg-dimmer');
-      const liveDimmer = document.getElementById('live-bg-dimmer');
+      applyCustomBgMediaElements(theme);
+      document.getElementById('stage-bg-dimmer').style.opacity = (theme.bgDimmer || 0) / 100;
+      document.getElementById('live-bg-dimmer').style.opacity = (theme.bgDimmer || 0) / 100;
 
-      if (stageBgImg && liveBgImg) {
-        if (theme.anim === 'image' && theme.bgImage) {
-          stageBgImg.src = theme.bgImage;
-          liveBgImg.src = theme.bgImage;
-          stageBgImg.classList.remove('hidden');
-          liveBgImg.classList.remove('hidden');
-        } else {
-          stageBgImg.classList.add('hidden');
-          liveBgImg.classList.add('hidden');
-        }
-      }
-      if (stageDimmer) stageDimmer.style.opacity = (theme.bgDimmer || 0) / 100;
-      if (liveDimmer) liveDimmer.style.opacity = (theme.bgDimmer || 0) / 100;
-
-      // 2. Proporção do Palco Central e da Projeção Ao Vivo (16:9 vs 4:3)
       applyAspectRatioLayout();
 
-      // 3. Conteúdo Central do Palco e do Modo Ao Vivo
-      const stageContent = document.getElementById('stage-content');
-      const liveContent = document.getElementById('live-stage-content');
-      if (stageContent) stageContent.innerHTML = buildStageHTML(false);
-      if (liveContent) liveContent.innerHTML = buildStageHTML(true);
+      document.getElementById('stage-content').innerHTML = buildStageHTML(false);
+      document.getElementById('live-stage-content').innerHTML = buildStageHTML(true);
 
-      // Renderiza QR Code real se estiver na tela PIX
       if (state.mainMode === 'screens' && state.worshipScreen === 'pix' && !state.quickVinheta) {
         const is43 = state.aspectRatio === '4:3';
         renderQRCodeInto('qrcode-stage', is43 ? 92 : 105);
         renderQRCodeInto('qrcode-live', is43 ? 185 : 210);
       }
 
-      // 4. Blackout e Vinheta estados visuais
       document.getElementById('stage-blackout-overlay').style.display = state.blackout ? 'flex' : 'none';
       document.getElementById('live-blackout-layer').style.display = state.blackout ? 'flex' : 'none';
 
@@ -2773,16 +3150,26 @@ Minha vida é tua, Senhor</textarea>
       document.getElementById('btn-stage-blackout').className = state.blackout ? activeBtnClass : inactiveBtnClass;
       document.getElementById('btn-stage-vinheta').className = state.quickVinheta ? activeBtnClass : inactiveBtnClass;
 
-      // 5. Contador e Miniaturas
-      const total = state.scenes.length || 1;
-      const cur = state.currentIndex + 1;
-      document.getElementById('scene-counter-text').textContent = `Cena ${cur} de ${total}`;
-      document.getElementById('live-scene-badge').textContent = `Cena ${cur}/${total}`;
+      // Contador e Miniaturas
+      if (state.mainMode === 'slides') {
+        const total = state.presentation.slides.length || 1;
+        const cur = state.presentation.currentSlideIndex + 1;
+        document.getElementById('scene-counter-text').textContent = `Slide ${cur} de ${total}`;
+        document.getElementById('live-scene-badge').textContent = state.presentation.sourceType === 'google'
+          ? `Google Slide ${state.presentation.googleSlidePage}`
+          : `Slide ${cur}/${total}`;
+      } else {
+        const total = state.scenes.length || 1;
+        const cur = state.currentIndex + 1;
+        document.getElementById('scene-counter-text').textContent = `Cena ${cur} de ${total}`;
+        document.getElementById('live-scene-badge').textContent = `Cena ${cur}/${total}`;
+      }
 
       renderWordHighlightChips();
       renderThumbnailsStrip();
       renderThemesGrid();
       renderBgStylesGrid();
+      renderSavedBgMediaGrid();
       renderFontOptionsList();
       syncRightPanelInputs();
       broadcastStateSync();
@@ -2795,59 +3182,33 @@ Minha vida é tua, Senhor</textarea>
 
     function applyAspectRatioLayout() {
       const is43 = state.aspectRatio === '4:3';
-
       const s16 = document.getElementById('stage-aspect-16-9');
       const s43 = document.getElementById('stage-aspect-4-3');
       const b16 = document.getElementById('brand-aspect-16-9');
       const b43 = document.getElementById('brand-aspect-4-3');
 
       if (s16 && s43) {
-        s16.className = !is43
-          ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer'
-          : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer';
-        s43.className = is43
-          ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer'
-          : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+        s16.className = !is43 ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer' : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+        s43.className = is43 ? 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer' : 'px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer';
       }
-
       if (b16 && b43) {
-        b16.className = !is43
-          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer'
-          : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition cursor-pointer';
-        b43.className = is43
-          ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer'
-          : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition cursor-pointer';
+        b16.className = !is43 ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer' : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition cursor-pointer';
+        b43.className = is43 ? 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer' : 'py-1.5 px-2 rounded-lg text-xs font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white border border-[#2E2E2E] transition cursor-pointer';
       }
 
-      const headerLabel = document.getElementById('stage-header-label');
-      if (headerLabel) headerLabel.textContent = `Palco / Saída Telão (${state.aspectRatio})`;
-
-      const brandBadge = document.getElementById('brand-aspect-badge');
-      if (brandBadge) brandBadge.textContent = is43 ? '4:3 Clássico' : '16:9 Widescreen';
-
-      const liveAspectBadge = document.getElementById('live-aspect-badge');
-      if (liveAspectBadge) liveAspectBadge.textContent = state.aspectRatio;
+      document.getElementById('stage-header-label').textContent = `Palco / Saída Telão (${state.aspectRatio})`;
+      document.getElementById('brand-aspect-badge').textContent = is43 ? '4:3 Clássico' : '16:9 Widescreen';
+      document.getElementById('live-aspect-badge').textContent = state.aspectRatio;
 
       const viewport = document.getElementById('stage-viewport');
       if (viewport) {
-        if (is43) {
-          viewport.style.aspectRatio = '4 / 3';
-          viewport.style.maxWidth = '78%';
-        } else {
-          viewport.style.aspectRatio = '16 / 9';
-          viewport.style.maxWidth = '100%';
-        }
+        viewport.style.aspectRatio = is43 ? '4 / 3' : '16 / 9';
+        viewport.style.maxWidth = is43 ? '78%' : '100%';
       }
-
       const liveFrame = document.getElementById('live-projection-frame');
       if (liveFrame) {
-        if (is43) {
-          liveFrame.style.width = 'min(100vw, calc(100vh * 4 / 3))';
-          liveFrame.style.height = 'min(100vh, calc(100vw * 3 / 4))';
-        } else {
-          liveFrame.style.width = '100vw';
-          liveFrame.style.height = '100vh';
-        }
+        liveFrame.style.width = is43 ? 'min(100vw, calc(100vh * 4 / 3))' : '100vw';
+        liveFrame.style.height = is43 ? 'min(100vh, calc(100vw * 3 / 4))' : '100vh';
       }
     }
 
@@ -2855,27 +3216,36 @@ Minha vida é tua, Senhor</textarea>
       const strip = document.getElementById('scenes-thumbnails-strip');
       if (!strip) return;
 
+      if (state.mainMode === 'slides') {
+        const slides = state.presentation.slides;
+        if (!slides.length) { strip.innerHTML = ''; return; }
+        strip.innerHTML = slides.map((sl, idx) => {
+          const isCur = idx === state.presentation.currentSlideIndex;
+          return `
+            <button type="button" onclick="goToScene(${idx})" class="shrink-0 w-32 h-20 rounded-xl overflow-hidden border transition relative bg-black cursor-pointer ${isCur ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/40 scale-[1.02]' : 'border-[#2E2E2E] opacity-75 hover:opacity-100'}">
+              <span class="absolute top-1 left-1 z-10 text-[9px] font-bold px-1.5 rounded bg-black/75 text-white">${idx + 1}</span>
+              ${sl.type === 'image'
+                ? `<img src="${sl.src}" alt="" class="w-full h-full object-cover pointer-events-none" />`
+                : `<div class="w-full h-full p-2 flex items-center justify-center text-center bg-[#181818] text-white text-[10px] font-bold line-clamp-2 pointer-events-none">${escapeHtml(sl.title)}</div>`
+              }
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
       strip.innerHTML = state.scenes.map((line, idx) => {
         const isCurrent = idx === state.currentIndex;
         const t = getActiveVisual(idx);
-        const hasOverride = !!state.sceneOverrides[idx] && Object.keys(state.sceneOverrides[idx]).length > 0;
         const hlIdx = state.highlightedWords[idx];
         const words = extractWordsFromScene(line);
         const formattedMini = words.map((w, wI) =>
-          wI === hlIdx
-            ? `<span style="color:${t.accent};" class="font-extrabold underline">${escapeHtml(w)}</span>`
-            : escapeHtml(w)
+          wI === hlIdx ? `<span style="color:${t.accent};" class="font-extrabold underline">${escapeHtml(w)}</span>` : escapeHtml(w)
         ).join(' ');
 
         return `
           <button type="button" onclick="goToScene(${idx})" class="shrink-0 w-32 h-20 rounded-xl p-2 flex flex-col justify-between text-left border transition relative overflow-hidden cursor-pointer ${isCurrent ? 'border-[#FF6B00] ring-2 ring-[#FF6B00]/40 scale-[1.02]' : 'border-[#2E2E2E] opacity-75 hover:opacity-100'}" style="background: linear-gradient(135deg, ${t.bg1}, ${t.bg2}); color: ${t.text};">
-            <div class="flex items-center justify-between w-full pointer-events-none">
-              <span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-black/40 text-white w-fit">${idx + 1}</span>
-              <div class="flex items-center gap-1">
-                ${hasOverride ? `<span class="w-1.5 h-1.5 rounded-full bg-sky-400" title="Visual personalizado nesta cena"></span>` : ''}
-                ${hlIdx !== undefined ? `<span class="w-1.5 h-1.5 rounded-full bg-[#FF6B00]" title="Palavra destacada"></span>` : ''}
-              </div>
-            </div>
+            <span class="text-[9px] font-bold px-1.5 rounded bg-black/40 text-white w-fit pointer-events-none">${idx + 1}</span>
             <p class="text-[10px] font-semibold line-clamp-2 leading-tight pointer-events-none">${formattedMini}</p>
           </button>
         `;
@@ -2883,44 +3253,59 @@ Minha vida é tua, Senhor</textarea>
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     // =========================================================================
-    // 10. NAVEGAÇÃO DE CENAS, AUTOPLAY, TELA CHEIA E 2ª TELA
+    // 12. NAVEGAÇÃO DE CENAS/SLIDES, AUTOPLAY, TELA CHEIA E 2ª TELA
     // =========================================================================
     function goToScene(index) {
-      if (state.scenes.length === 0) return;
       state.quickVinheta = false;
+      if (state.mainMode === 'slides') {
+        if (state.presentation.sourceType === 'google') {
+          jumpToGoogleSlide(index + 1);
+          return;
+        }
+        const len = state.presentation.slides.length;
+        if (!len) return;
+        state.presentation.currentSlideIndex = (index + len) % len;
+        renderAll();
+        return;
+      }
+
+      if (!state.scenes.length) return;
       state.currentIndex = (index + state.scenes.length) % state.scenes.length;
       renderAll();
     }
 
     function nextScene() {
-      goToScene(state.currentIndex + 1);
+      if (state.mainMode === 'slides') {
+        if (state.presentation.sourceType === 'google') changeGoogleSlideStep(1);
+        else goToScene(state.presentation.currentSlideIndex + 1);
+      } else {
+        goToScene(state.currentIndex + 1);
+      }
     }
 
     function prevScene() {
-      goToScene(state.currentIndex - 1);
+      if (state.mainMode === 'slides') {
+        if (state.presentation.sourceType === 'google') changeGoogleSlideStep(-1);
+        else goToScene(state.presentation.currentSlideIndex - 1);
+      } else {
+        goToScene(state.currentIndex - 1);
+      }
     }
 
     function toggleAutoPlay(forceVal) {
       const nextVal = typeof forceVal === 'boolean' ? forceVal : !state.autoPlay;
       state.autoPlay = nextVal;
       document.getElementById('autoplay-switch').checked = nextVal;
-
       document.getElementById('icon-play').classList.toggle('hidden', nextVal);
       document.getElementById('icon-pause').classList.toggle('hidden', !nextVal);
 
       clearInterval(autoPlayTimer);
       if (nextVal) {
-        autoPlayTimer = setInterval(() => {
-          nextScene();
-        }, state.autoPlayInterval);
+        autoPlayTimer = setInterval(() => nextScene(), state.autoPlayInterval);
       }
     }
 
@@ -2945,10 +3330,7 @@ Minha vida é tua, Senhor</textarea>
       overlay.classList.remove('hidden');
       overlay.classList.add('flex');
       renderAll();
-
-      if (overlay.requestFullscreen) {
-        overlay.requestFullscreen().catch(() => {});
-      }
+      if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
     }
 
     function exitLiveMode() {
@@ -2956,9 +3338,7 @@ Minha vida é tua, Senhor</textarea>
       const overlay = document.getElementById('live-presentation-overlay');
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
-      if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     }
 
     function openSecondScreenWindow() {
@@ -2977,9 +3357,13 @@ Minha vida é tua, Senhor</textarea>
         currentIndex: state.currentIndex,
         highlightedWords: state.highlightedWords,
         highlightStyle: state.highlightStyle,
+        lyricAnimation: state.lyricAnimation,
+        slideTransition: state.slideTransition,
+        bgReaction: state.bgReaction,
         globalVisual: state.globalVisual,
         sceneOverrides: state.sceneOverrides,
         customFonts: state.customFonts,
+        presentation: state.presentation,
         blackout: state.blackout,
         quickVinheta: state.quickVinheta,
         brand: state.brand,
@@ -2997,17 +3381,13 @@ Minha vida é tua, Senhor</textarea>
       Object.assign(state, data);
       if (JSON.stringify(state.customFonts || []) !== hadFonts) {
         rebuildCustomFontsStylesheet();
-        for (const f of state.customFonts) {
-          await registerCustomFontFace(f);
-        }
+        for (const f of state.customFonts) await registerCustomFontFace(f);
       }
       renderAll();
     }
 
     if (syncChannel) {
-      syncChannel.onmessage = (e) => {
-        if (isProjectorWindow) applySyncedState(e.data);
-      };
+      syncChannel.onmessage = (e) => { if (isProjectorWindow) applySyncedState(e.data); };
     }
     window.addEventListener('storage', (e) => {
       if (isProjectorWindow && e.key === 'ipcvt_studio_live_state' && e.newValue) {
@@ -3015,24 +3395,14 @@ Minha vida é tua, Senhor</textarea>
       }
     });
 
-    // Atalhos de Teclado para Operação Ao Vivo
     window.addEventListener('keydown', (e) => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-
-      if (e.key === 'ArrowRight' || e.key === ' ') {
-        e.preventDefault();
-        nextScene();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        prevScene();
-      } else if (e.key.toLowerCase() === 'b') {
-        toggleBlackout();
-      } else if (e.key.toLowerCase() === 'l') {
-        toggleQuickVinheta();
-      } else if (e.key === 'Escape') {
-        exitLiveMode();
-      }
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextScene(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevScene(); }
+      else if (e.key.toLowerCase() === 'b') toggleBlackout();
+      else if (e.key.toLowerCase() === 'l') toggleQuickVinheta();
+      else if (e.key === 'Escape') exitLiveMode();
     });
 
     document.addEventListener('fullscreenchange', () => {
@@ -3048,17 +3418,14 @@ Minha vida é tua, Senhor</textarea>
       const bar = document.getElementById('live-floating-controls');
       bar.style.opacity = '1';
       clearTimeout(mouseHideTimer);
-      mouseHideTimer = setTimeout(() => {
-        bar.style.opacity = '0';
-      }, 2400);
+      mouseHideTimer = setTimeout(() => { bar.style.opacity = '0'; }, 2400);
     });
 
-    // =========================================================================
-    // 11. INICIALIZAÇÃO DO SISTEMA
-    // =========================================================================
     window.onload = async function () {
       document.getElementById('header-logo-container').innerHTML = getIpcvtLogoMarkup('#FFFFFF', 24);
+      loadSavedCustomThemes();
       await loadSavedCustomFonts();
+      await loadSavedBgMediaList();
       renderQuickSongChips();
       startBackgroundRenderer('stage-bg-canvas');
       startBackgroundRenderer('live-bg-canvas');
