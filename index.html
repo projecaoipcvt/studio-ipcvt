@@ -114,11 +114,10 @@
     }
     .animate-pulse-slow { animation: pulseGlow 4s ease-in-out infinite; }
 
-    @keyframes urgencyPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.09); }
+    .tabular-timer {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
     }
-    .animate-urgency { animation: urgencyPulse 1s ease-in-out infinite; }
 
     .studio-switch {
       appearance: none;
@@ -480,9 +479,95 @@ Minha vida é tua, Senhor</textarea>
 
         <!-- FORMULÁRIO 3: PIX -->
         <div id="form-screen-pix" class="hidden flex-col gap-2.5">
-          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-2.5 text-[11px] text-emerald-300">
-            <strong>QR Code PIX Real (EMV):</strong> Reconhecido diretamente pelo app do banco ao apontar a câmera para o telão.
+          <!-- Editor de Layout e Estilo do QR Code -->
+          <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-white">Layout da Tela PIX</span>
+              <span class="text-[10px] text-[#FF6B00] font-semibold">Editável</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1">
+              <button type="button" id="pix-layout-side" onclick="setPixLayout('side')" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer">
+                Texto Esq / QR Dir
+              </button>
+              <button type="button" id="pix-layout-hero" onclick="setPixLayout('hero')" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white transition cursor-pointer">
+                QR Gigante
+              </button>
+              <button type="button" id="pix-layout-center" onclick="setPixLayout('center')" class="py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white transition cursor-pointer">
+                Centralizado
+              </button>
+            </div>
+
+            <div>
+              <span class="text-[10px] text-[#A3A3A3] block mb-1">Fundo do QR Code</span>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" id="pix-qrbg-transparent" onclick="setPixQrBgStyle('transparent')" class="py-1 px-1 rounded-lg text-[10px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer">
+                  Sem fundo
+                </button>
+                <button type="button" id="pix-qrbg-glass" onclick="setPixQrBgStyle('glass')" class="py-1 px-1 rounded-lg text-[10px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white transition cursor-pointer">
+                  Moldura sutil
+                </button>
+                <button type="button" id="pix-qrbg-white" onclick="setPixQrBgStyle('white')" class="py-1 px-1 rounded-lg text-[10px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white transition cursor-pointer">
+                  Cartão branco
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] text-[#A3A3A3] mb-0.5">
+                <span>Tamanho do QR Code</span>
+                <span id="pix-qr-scale-label" class="text-white font-semibold">120%</span>
+              </div>
+              <input id="pix-qr-scale-slider" type="range" min="80" max="155" value="120" oninput="setPixQrScale(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
+            </div>
           </div>
+
+          <!-- Seletor de Modo do QR Code -->
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Origem do QR Code</label>
+            <div class="grid grid-cols-2 gap-1.5 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
+              <button type="button" id="pix-mode-photo-btn" onclick="setPixQrMode('photo')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
+                Foto do QR Code (Upload)
+              </button>
+              <button type="button" id="pix-mode-key-btn" onclick="setPixQrMode('key')" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer">
+                Gerar por Chave PIX
+              </button>
+            </div>
+          </div>
+
+          <!-- Box de Upload da Foto Real do QR Code -->
+          <div id="pix-photo-upload-box"
+               ondragover="handlePixQrDragOver(event)"
+               ondragleave="handlePixQrDragLeave(event)"
+               ondrop="handlePixQrDrop(event)"
+               class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3 transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-bold text-white block">Foto do QR Code do Banco</span>
+                <span class="text-[10px] text-[#888888] block">Arraste ou envie PNG, JPG ou WEBP</span>
+              </div>
+              <label for="pix-qr-file-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition shrink-0">
+                Enviar Foto
+              </label>
+              <input id="pix-qr-file-input" type="file" accept="image/png,image/jpeg,image/webp" onchange="handlePixQrFileChange(event)" class="hidden" />
+            </div>
+
+            <!-- Preview da Foto do QR Code Enviada -->
+            <div id="pix-photo-preview-row" class="hidden mt-2.5 pt-2.5 border-t border-[#2A2A2A] items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-12 h-12 rounded-lg bg-white p-1 shrink-0 flex items-center justify-center overflow-hidden border border-[#2E2E2E]">
+                  <img id="pix-photo-thumb" src="" alt="QR Code PIX" class="w-full h-full object-contain" />
+                </div>
+                <div class="min-w-0">
+                  <span class="text-[11px] font-bold text-emerald-400 block truncate">✓ QR Code real carregado</span>
+                  <span class="text-[10px] text-[#A3A3A3] block truncate">Pronto para projeção no telão</span>
+                </div>
+              </div>
+              <button type="button" onclick="removeUploadedPixQr()" class="px-2 py-1 rounded-lg bg-[#252525] hover:bg-red-600/80 text-[10px] font-semibold text-[#D4D4D4] hover:text-white transition cursor-pointer shrink-0">
+                Remover
+              </button>
+            </div>
+          </div>
+
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Título na tela</label>
             <input id="pix-title-input" type="text" value="Dízimos e Ofertas" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
@@ -515,6 +600,10 @@ Minha vida é tua, Senhor</textarea>
               <label class="text-xs text-[#A3A3A3] block mb-1">Cidade</label>
               <input id="pix-city-input" type="text" maxlength="15" value="RIO DE JANEIRO" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
             </div>
+          </div>
+          <div>
+            <label class="text-xs text-[#A3A3A3] block mb-1">Banco / Instituição</label>
+            <input id="pix-bank-input" type="text" value="Banco do Brasil • Igreja IPCVT" oninput="updateWorshipData()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-3 py-1.5 text-xs text-white" />
           </div>
           <div>
             <label class="text-xs text-[#A3A3A3] block mb-1">Texto de apoio</label>
@@ -574,6 +663,11 @@ Minha vida é tua, Senhor</textarea>
 
           <div id="slides-import-status" class="hidden bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 text-xs text-[#D4D4D4]"></div>
 
+          <button type="button" id="btn-clear-presentation" onclick="clearCurrentPresentation()" class="hidden w-full py-2 px-3 rounded-xl bg-red-500/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            <span>Apagar Apresentação Atual</span>
+          </button>
+
           <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 text-[11px] text-[#A3A3A3] leading-relaxed">
             <strong class="text-white">Dica de fidelidade:</strong> Para manter 100% das fontes e gráficos exatos do PowerPoint, salve como <strong class="text-[#FF6B00]">.PDF</strong> no PowerPoint ou envie o <strong class="text-[#FF6B00]">.PPTX</strong> diretamente.
           </div>
@@ -587,29 +681,13 @@ Minha vida é tua, Senhor</textarea>
               No Google Slides, clique em <strong class="text-white">Compartilhar → Qualquer pessoa com o link</strong> (ou <strong class="text-white">Arquivo → Compartilhar → Publicar na web</strong>) e cole o link abaixo:
             </p>
             <input id="google-slides-url-input" type="url" placeholder="https://docs.google.com/presentation/d/..." class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-2 text-xs text-white placeholder-[#555]" />
-            <button type="button" onclick="loadGoogleSlidesUrl()" class="w-full py-2 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-bold transition cursor-pointer">
-              Carregar no Telão
-            </button>
-          </div>
-
-          <!-- Controles de Navegação Sincronizados do Google Slides -->
-          <div id="google-slides-nav-box" class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white">Controle da 2ª Tela</span>
-              <span id="gslides-current-badge" class="text-[11px] font-bold text-[#FF6B00] bg-[#111111] px-2 py-0.5 rounded border border-[#2E2E2E]">Slide 1</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="changeGoogleSlideStep(-1)" class="py-2 px-3 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-white text-xs font-semibold transition cursor-pointer">
-                ← Slide Anterior
+            <div class="flex gap-1.5">
+              <button type="button" onclick="loadGoogleSlidesUrl()" class="flex-1 py-2 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-bold transition cursor-pointer">
+                Carregar no Telão
               </button>
-              <button type="button" onclick="changeGoogleSlideStep(1)" class="py-2 px-3 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-white text-xs font-semibold transition cursor-pointer">
-                Próximo Slide →
+              <button type="button" id="btn-clear-google-slides" onclick="clearGoogleSlidesUrl()" title="Apagar apresentação do Google Slides" class="hidden px-3 py-2 rounded-lg bg-red-500/15 hover:bg-red-600 text-red-400 hover:text-white border border-red-500/30 text-xs font-bold transition cursor-pointer">
+                Apagar
               </button>
-            </div>
-            <div class="flex items-center gap-2 pt-1 border-t border-[#2A2A2A]">
-              <span class="text-[11px] text-[#A3A3A3]">Ir para slide Nº:</span>
-              <input id="gslides-jump-input" type="number" min="1" value="1" onchange="jumpToGoogleSlide(this.value)" class="w-16 bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2 py-1 text-xs text-white text-center" />
-              <button type="button" onclick="jumpToGoogleSlide(document.getElementById('gslides-jump-input').value)" class="px-2.5 py-1 rounded-lg bg-[#262626] hover:bg-[#333] text-white text-[11px] font-semibold cursor-pointer">Ir</button>
             </div>
           </div>
         </div>
@@ -1270,12 +1348,20 @@ Minha vida é tua, Senhor</textarea>
           note: 'Traga um amigo e venha viver algo novo!'
         },
         pix: {
+          layout: 'side', // 'side' | 'hero' | 'center'
+          qrBgStyle: 'transparent', // 'transparent' | 'glass' | 'white'
+          qrScale: 120,
+          qrMode: 'key', // 'photo' | 'key'
+          uploadedQrDataUrl: '',
+          uploadedQrTransparentLightUrl: '',
+          uploadedQrTransparentDarkUrl: '',
           title: 'Dízimos e Ofertas',
           type: 'email',
           amount: '',
           key: 'financeiro@ipcvt.com.br',
           merchant: 'IPCVT',
           city: 'RIO DE JANEIRO',
+          bank: 'Banco do Brasil • Igreja IPCVT',
           subtitle: 'Aponte a câmera do app do seu banco'
         },
         vinheta: {
@@ -1288,6 +1374,7 @@ Minha vida é tua, Senhor</textarea>
     let autoPlayTimer = null;
     let countdownInterval = null;
     let lastRenderedSlideKey = '';
+    let lastStageStructureSignature = '';
     const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('ipcvt_studio_sync') : null;
     const isProjectorWindow = new URLSearchParams(window.location.search).get('projector') === '1';
 
@@ -1975,10 +2062,25 @@ Minha vida é tua, Senhor</textarea>
         state.presentation.slides = extractedSlides;
         state.presentation.currentSlideIndex = 0;
         statusEl.innerHTML = `<span class="text-emerald-400 font-bold">✓ ${extractedSlides.length} slides carregados!</span> Use as setas ou clique abaixo.`;
+        document.getElementById('btn-clear-presentation')?.classList.remove('hidden');
         renderAll();
       } else {
         statusEl.innerHTML = `<span class="text-red-400">Não foi possível extrair slides deste arquivo. Tente salvar como .PDF ou .PPTX.</span>`;
       }
+    }
+
+    function clearCurrentPresentation() {
+      state.presentation.slides = [];
+      state.presentation.currentSlideIndex = 0;
+      const inputEl = document.getElementById('slides-file-input');
+      if (inputEl) inputEl.value = '';
+      const statusEl = document.getElementById('slides-import-status');
+      if (statusEl) {
+        statusEl.innerHTML = '';
+        statusEl.classList.add('hidden');
+      }
+      document.getElementById('btn-clear-presentation')?.classList.add('hidden');
+      renderAll(true);
     }
 
     function loadGoogleSlidesUrl() {
@@ -2000,7 +2102,19 @@ Minha vida é tua, Senhor</textarea>
       state.presentation.googleSlidePage = 1;
       document.getElementById('gslides-jump-input').value = 1;
       document.getElementById('gslides-current-badge').textContent = 'Slide 1';
-      renderAll();
+      document.getElementById('btn-clear-google-slides')?.classList.remove('hidden');
+      renderAll(true);
+    }
+
+    function clearGoogleSlidesUrl() {
+      state.presentation.googleEmbedUrl = '';
+      state.presentation.googleSlidePage = 1;
+      const urlInput = document.getElementById('google-slides-url-input');
+      if (urlInput) urlInput.value = '';
+      document.getElementById('gslides-jump-input').value = 1;
+      document.getElementById('gslides-current-badge').textContent = 'Slide 1';
+      document.getElementById('btn-clear-google-slides')?.classList.add('hidden');
+      renderAll(true);
     }
 
     function changeGoogleSlideStep(delta) {
@@ -2084,6 +2198,76 @@ Minha vida é tua, Senhor</textarea>
         '6304';
 
       return rawPayload + computeCRC16(rawPayload);
+    }
+
+    function renderQRCodeInto(containerId, size) {
+      const container = document.getElementById(containerId);
+      if (!container || typeof QRCode === 'undefined') return;
+      container.innerHTML = '';
+      const px = state.worshipData.pix;
+      const theme = getActiveVisual();
+      const isWhiteCard = px.qrBgStyle === 'white';
+      const darkColor = isWhiteCard ? '#0D0D0D' : (theme.isLight ? '#0D0D0D' : '#FFFFFF');
+      const lightColor = isWhiteCard ? '#FFFFFF' : 'rgba(0,0,0,0)';
+      const payload = buildPixPayload(px.key, px.merchant, px.city, px.amount);
+      try {
+        new QRCode(container, {
+          text: payload,
+          width: size,
+          height: size,
+          colorDark: darkColor,
+          colorLight: lightColor,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (err) {
+        console.error('Erro ao gerar QR Code PIX:', err);
+      }
+    }
+
+    async function applyCustomBgMediaElements(theme) {
+      const pairs = [
+        { videoId: 'stage-bg-video', imgId: 'stage-bg-image' },
+        { videoId: 'live-bg-video', imgId: 'live-bg-image' }
+      ];
+
+      let media = null;
+      if (theme && theme.anim === 'custom-media' && theme.bgMediaId) {
+        media = await resolveMediaObjectUrl(theme.bgMediaId);
+      }
+
+      pairs.forEach(({ videoId, imgId }) => {
+        const videoEl = document.getElementById(videoId);
+        const imgEl = document.getElementById(imgId);
+        if (!videoEl || !imgEl) return;
+
+        if (media && media.type === 'video') {
+          if (videoEl.dataset.mediaId !== theme.bgMediaId) {
+            videoEl.src = media.url;
+            videoEl.dataset.mediaId = theme.bgMediaId;
+          }
+          videoEl.classList.remove('hidden');
+          videoEl.play().catch(() => {});
+
+          imgEl.classList.add('hidden');
+          imgEl.removeAttribute('src');
+        } else if (media && media.type === 'image') {
+          imgEl.src = media.url;
+          imgEl.classList.remove('hidden');
+
+          videoEl.classList.add('hidden');
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          delete videoEl.dataset.mediaId;
+        } else {
+          videoEl.classList.add('hidden');
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          delete videoEl.dataset.mediaId;
+
+          imgEl.classList.add('hidden');
+          imgEl.removeAttribute('src');
+        }
+      });
     }
 
     // =========================================================================
@@ -2675,43 +2859,200 @@ Minha vida é tua, Senhor</textarea>
         const btn = document.getElementById(`subtab-${s}`);
         const form = document.getElementById(`form-screen-${s}`);
         if (s === screen) {
-          btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer';
-          form.classList.remove('hidden');
-          form.classList.add('flex');
-        } else {
-          btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
-          form.classList.add('hidden');
-          form.classList.remove('flex');
-        }
-      });
-      renderAll();
+    // --- CONTROLES DE UPLOAD DA FOTO DO QR CODE REAL E LAYOUT (PIX) ---
+    function setPixLayout(layout) {
+      state.worshipData.pix.layout = layout;
+      syncPixControlsUI();
+      renderAll(true);
     }
 
-    function updateWorshipData() {
-      state.worshipData.countdown.title = document.getElementById('cd-title-input').value;
-      state.worshipData.countdown.subtitle = document.getElementById('cd-subtitle-input').value;
-      state.worshipData.announcements = {
-        tag: document.getElementById('av-tag-input').value,
-        title: document.getElementById('av-title-input').value,
-        date: document.getElementById('av-date-input').value,
-        time: document.getElementById('av-time-input').value,
-        location: document.getElementById('av-location-input').value,
-        note: document.getElementById('av-note-input').value
+    function setPixQrBgStyle(style) {
+      state.worshipData.pix.qrBgStyle = style;
+      syncPixControlsUI();
+      renderAll(true);
+    }
+
+    function setPixQrScale(val) {
+      state.worshipData.pix.qrScale = Number(val) || 120;
+      const label = document.getElementById('pix-qr-scale-label');
+      if (label) label.textContent = `${state.worshipData.pix.qrScale}%`;
+      renderAll(true);
+    }
+
+    function setPixQrMode(mode) {
+      state.worshipData.pix.qrMode = mode === 'photo' ? 'photo' : 'key';
+      syncPixControlsUI();
+      renderAll(true);
+    }
+
+    function syncPixControlsUI() {
+      const px = state.worshipData.pix;
+      ['side', 'hero', 'center'].forEach((ly) => {
+        const btn = document.getElementById(`pix-layout-${ly}`);
+        if (!btn) return;
+        btn.className = (px.layout || 'side') === ly
+          ? 'py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer'
+          : 'py-1.5 px-1 rounded-lg text-[10px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white transition cursor-pointer';
+      });
+
+      ['transparent', 'glass', 'white'].forEach((bgSt) => {
+        const btn = document.getElementById(`pix-qrbg-${bgSt}`);
+        if (!btn) return;
+        btn.className = (px.qrBgStyle || 'transparent') === bgSt
+          ? 'py-1 px-1 rounded-lg text-[10px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer'
+          : 'py-1 px-1 rounded-lg text-[10px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white transition cursor-pointer';
+      });
+
+      const scaleSlider = document.getElementById('pix-qr-scale-slider');
+      const scaleLabel = document.getElementById('pix-qr-scale-label');
+      if (scaleSlider && scaleLabel) {
+        scaleSlider.value = px.qrScale || 120;
+        scaleLabel.textContent = `${px.qrScale || 120}%`;
+      }
+
+      const photoBtn = document.getElementById('pix-mode-photo-btn');
+      const keyBtn = document.getElementById('pix-mode-key-btn');
+      const previewRow = document.getElementById('pix-photo-preview-row');
+      const thumbImg = document.getElementById('pix-photo-thumb');
+
+      if (photoBtn && keyBtn) {
+        if (px.qrMode === 'photo') {
+          photoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer';
+          keyBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+        } else {
+          keyBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white transition cursor-pointer';
+          photoBtn.className = 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+        }
+      }
+
+      if (previewRow && thumbImg) {
+        if (px.uploadedQrDataUrl) {
+          thumbImg.src = px.uploadedQrDataUrl;
+          previewRow.classList.remove('hidden');
+          previewRow.classList.add('flex');
+        } else {
+          previewRow.classList.add('hidden');
+          previewRow.classList.remove('flex');
+        }
+      }
+    }
+
+    function handlePixQrDragOver(e) {
+      e.preventDefault();
+      document.getElementById('pix-photo-upload-box')?.classList.add('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handlePixQrDragLeave(e) {
+      e.preventDefault();
+      document.getElementById('pix-photo-upload-box')?.classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+    }
+
+    function handlePixQrDrop(e) {
+      e.preventDefault();
+      document.getElementById('pix-photo-upload-box')?.classList.remove('border-[#FF6B00]', 'bg-[#221A14]');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processPixQrImageFile(file);
+    }
+
+    function handlePixQrFileChange(e) {
+      const file = e.target?.files?.[0];
+      if (file) {
+        processPixQrImageFile(file);
+        e.target.value = '';
+      }
+    }
+
+    function processPixQrImageFile(file) {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 640;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          const rawDataUrl = canvas.toDataURL('image/png');
+
+          // Gera versões sem fundo branco (transparente) para contraste alto em temas escuros e claros
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const lightPixels = new Uint8ClampedArray(imgData.data);
+          const darkPixels = new Uint8ClampedArray(imgData.data);
+          for (let i = 0; i < imgData.data.length; i += 4) {
+            const r = imgData.data[i];
+            const g = imgData.data[i + 1];
+            const b = imgData.data[i + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lum > 195) {
+              lightPixels[i + 3] = 0;
+              darkPixels[i + 3] = 0;
+            } else {
+              lightPixels[i] = 255; lightPixels[i + 1] = 255; lightPixels[i + 2] = 255; lightPixels[i + 3] = 255;
+              darkPixels[i] = 13; darkPixels[i + 1] = 13; darkPixels[i + 2] = 13; darkPixels[i + 3] = 255;
+            }
+          }
+
+          ctx.putImageData(new ImageData(lightPixels, w, h), 0, 0);
+          const transparentLightUrl = canvas.toDataURL('image/png');
+
+          ctx.putImageData(new ImageData(darkPixels, w, h), 0, 0);
+          const transparentDarkUrl = canvas.toDataURL('image/png');
+
+          state.worshipData.pix.uploadedQrDataUrl = rawDataUrl;
+          state.worshipData.pix.uploadedQrTransparentLightUrl = transparentLightUrl;
+          state.worshipData.pix.uploadedQrTransparentDarkUrl = transparentDarkUrl;
+          state.worshipData.pix.qrMode = 'photo';
+          try {
+            localStorage.setItem('ipcvt_studio_pix_qr_photo', rawDataUrl);
+            localStorage.setItem('ipcvt_studio_pix_qr_trans_light', transparentLightUrl);
+            localStorage.setItem('ipcvt_studio_pix_qr_trans_dark', transparentDarkUrl);
+          } catch (err) {}
+          syncPixControlsUI();
+          renderAll(true);
+        };
+        img.src = ev.target.result;
       };
-      state.worshipData.pix = {
-        title: document.getElementById('pix-title-input').value,
-        type: document.getElementById('pix-type-select').value,
-        amount: document.getElementById('pix-amount-input').value,
-        key: document.getElementById('pix-key-input').value,
-        merchant: document.getElementById('pix-merchant-input').value,
-        city: document.getElementById('pix-city-input').value,
-        subtitle: document.getElementById('pix-subtitle-input').value
-      };
-      state.worshipData.vinheta = {
-        phrase: document.getElementById('vinheta-phrase-input').value,
-        sub: document.getElementById('vinheta-sub-input').value
-      };
-      renderAll();
+      reader.readAsDataURL(file);
+    }
+
+    function removeUploadedPixQr() {
+      state.worshipData.pix.uploadedQrDataUrl = '';
+      state.worshipData.pix.uploadedQrTransparentLightUrl = '';
+      state.worshipData.pix.uploadedQrTransparentDarkUrl = '';
+      state.worshipData.pix.qrMode = 'key';
+      try {
+        localStorage.removeItem('ipcvt_studio_pix_qr_photo');
+        localStorage.removeItem('ipcvt_studio_pix_qr_trans_light');
+        localStorage.removeItem('ipcvt_studio_pix_qr_trans_dark');
+      } catch (err) {}
+      syncPixControlsUI();
+      renderAll(true);
+    }
+
+    function loadSavedPixQrPhoto() {
+      try {
+        const saved = localStorage.getItem('ipcvt_studio_pix_qr_photo');
+        const savedTransLight = localStorage.getItem('ipcvt_studio_pix_qr_trans_light');
+        const savedTransDark = localStorage.getItem('ipcvt_studio_pix_qr_trans_dark');
+        if (saved) {
+          state.worshipData.pix.uploadedQrDataUrl = saved;
+          state.worshipData.pix.uploadedQrTransparentLightUrl = savedTransLight || saved;
+          state.worshipData.pix.uploadedQrTransparentDarkUrl = savedTransDark || saved;
+          state.worshipData.pix.qrMode = 'photo';
+          syncPixControlsUI();
+        }
+      } catch (err) {}
     }
 
     function applyAnnouncementPreset(tag, title, date, time, location, note) {
@@ -2739,7 +3080,12 @@ Minha vida é tua, Senhor</textarea>
       document.getElementById('cd-custom-min').value = Math.floor(sec / 60);
       state.worshipData.countdown.totalSeconds = sec;
       state.worshipData.countdown.remainingSeconds = sec;
-      renderAll();
+      if (state.mainMode === 'screens' && state.worshipScreen === 'countdown' && !state.quickVinheta) {
+        updateCountdownDisplayInPlace();
+        broadcastStateSync();
+      } else {
+        renderAll();
+      }
     }
 
     function toggleCountdownTimer() {
@@ -2754,18 +3100,24 @@ Minha vida é tua, Senhor</textarea>
         cd.running = true;
         btn.textContent = 'Pausar';
         btn.className = 'px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold h-[30px] cursor-pointer';
+        clearInterval(countdownInterval);
         countdownInterval = setInterval(() => {
           if (cd.remainingSeconds > 0) {
             cd.remainingSeconds -= 1;
-            renderAll();
+            updateCountdownDisplayInPlace();
+            broadcastStateSync();
           } else {
             cd.running = false;
             clearInterval(countdownInterval);
             btn.textContent = 'Iniciar';
+            btn.className = 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px] cursor-pointer';
+            updateCountdownDisplayInPlace();
+            broadcastStateSync();
           }
         }, 1000);
       }
-      renderAll();
+      updateCountdownDisplayInPlace();
+      broadcastStateSync();
     }
 
     function resetCountdownTimer() {
@@ -2776,7 +3128,25 @@ Minha vida é tua, Senhor</textarea>
       const btn = document.getElementById('cd-toggle-btn');
       btn.textContent = 'Iniciar';
       btn.className = 'px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold h-[30px] cursor-pointer';
-      renderAll();
+      updateCountdownDisplayInPlace();
+      broadcastStateSync();
+    }
+
+    function updateCountdownDisplayInPlace() {
+      const cd = state.worshipData.countdown;
+      const timeStr = formatMMSS(cd.remainingSeconds);
+      const progress = cd.totalSeconds > 0 ? cd.remainingSeconds / cd.totalSeconds : 0;
+
+      document.querySelectorAll('[data-cd-digits]').forEach((el) => {
+        if (el.textContent !== timeStr) el.textContent = timeStr;
+      });
+
+      document.querySelectorAll('[data-cd-ring-progress]').forEach((circle) => {
+        const radius = Number(circle.getAttribute('r')) || 64;
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference * (1 - progress);
+        circle.setAttribute('stroke-dashoffset', String(dashOffset));
+      });
     }
 
     function formatMMSS(totalSec) {
@@ -2968,7 +3338,6 @@ Minha vida é tua, Senhor</textarea>
       if (screen === 'countdown') {
         const cd = state.worshipData.countdown;
         const timeStr = formatMMSS(cd.remainingSeconds);
-        const isUrgent = cd.remainingSeconds > 0 && cd.remainingSeconds <= 10;
         const progress = cd.totalSeconds > 0 ? cd.remainingSeconds / cd.totalSeconds : 0;
         const radius = Math.round((isLive ? 135 : 64) * ratioScale);
         const circumference = 2 * Math.PI * radius;
@@ -2981,11 +3350,11 @@ Minha vida é tua, Senhor</textarea>
               <div class="relative flex items-center justify-center">
                 <svg width="${svgBox}" height="${svgBox}" class="-rotate-90">
                   <circle cx="${svgBox / 2}" cy="${svgBox / 2}" r="${radius}" stroke="${hexToRgba(textColor, 0.15)}" stroke-width="${isLive ? 8 : 4}" fill="transparent" />
-                  <circle cx="${svgBox / 2}" cy="${svgBox / 2}" r="${radius}" stroke="${accent}" stroke-width="${isLive ? 8 : 4}" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" fill="transparent" />
+                  <circle data-cd-ring-progress cx="${svgBox / 2}" cy="${svgBox / 2}" r="${radius}" stroke="${accent}" stroke-width="${isLive ? 8 : 4}" stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" fill="transparent" style="transition: stroke-dashoffset 0.85s linear;" />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
                   <span style="color:${textColor};" class="${isLive ? 'text-xl' : 'text-[11px]'} opacity-80 mb-1">${escapeHtml(cd.title)}</span>
-                  <span style="color:${textColor};" class="${isLive ? (is43 ? 'text-6xl' : 'text-7xl') : 'text-3xl'} font-extrabold tracking-tight font-mono ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</span>
+                  <span data-cd-digits style="color:${textColor};" class="${isLive ? (is43 ? 'text-6xl' : 'text-7xl') : 'text-3xl'} font-extrabold tracking-tight font-mono tabular-timer">${timeStr}</span>
                 </div>
               </div>
               <p style="color:${textColor};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} opacity-80">${escapeHtml(cd.subtitle)}</p>
@@ -2998,7 +3367,7 @@ Minha vida é tua, Senhor</textarea>
             <div class="${slideTransClass} flex flex-col items-center justify-center w-full max-w-3xl pointer-events-none">
               <span style="color:${accent};" class="${isLive ? 'text-lg' : 'text-[10px]'} font-bold uppercase tracking-[0.25em] mb-2">${escapeHtml(cd.title)}</span>
               <div style="border-color:${hexToRgba(textColor, 0.25)}; background:${hexToRgba('#000000', 0.35)};" class="border-y py-4 px-8 my-1">
-                <span style="color:${textColor};" class="${isLive ? (is43 ? 'text-7xl' : 'text-8xl') : 'text-4xl'} font-extrabold font-mono tracking-wider ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</span>
+                <span data-cd-digits style="color:${textColor};" class="${isLive ? (is43 ? 'text-7xl' : 'text-8xl') : 'text-4xl'} font-extrabold font-mono tracking-wider tabular-timer">${timeStr}</span>
               </div>
               <p style="color:${textColor};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} opacity-85">${escapeHtml(cd.subtitle)}</p>
             </div>
@@ -3008,7 +3377,7 @@ Minha vida é tua, Senhor</textarea>
         return `
           <div class="${slideTransClass} flex flex-col items-center justify-center pointer-events-none">
             <span style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs'} opacity-80 mb-1">${escapeHtml(cd.title)}</span>
-            <div style="color:${textColor};" class="${isLive ? (is43 ? 'text-8xl' : 'text-9xl') : 'text-5xl'} font-black font-mono tracking-tight ${isUrgent ? 'animate-urgency' : ''}">${timeStr}</div>
+            <div data-cd-digits style="color:${textColor};" class="${isLive ? (is43 ? 'text-8xl' : 'text-9xl') : 'text-5xl'} font-black font-mono tracking-tight tabular-timer">${timeStr}</div>
             <p style="color:${accent};" class="mt-3 ${isLive ? 'text-lg' : 'text-xs'} font-semibold">${escapeHtml(cd.subtitle)}</p>
           </div>
         `;
@@ -3035,74 +3404,123 @@ Minha vida é tua, Senhor</textarea>
       if (screen === 'pix') {
         const px = state.worshipData.pix;
         const qrId = isLive ? 'qrcode-live' : 'qrcode-stage';
+        const useUploadedPhoto = px.qrMode === 'photo' && Boolean(px.uploadedQrDataUrl);
+        const layout = px.layout || 'side';
+        const qrBgStyle = px.qrBgStyle || 'transparent';
+        const scaleMult = (px.qrScale || 120) / 100;
+
+        const basePx = isLive
+          ? (is43 ? 250 : (layout === 'hero' ? 320 : 285))
+          : (is43 ? 124 : (layout === 'hero' ? 156 : 142));
+        const finalQrPx = Math.round(basePx * scaleMult);
+
+        let qrContainerStyle = '';
+        let qrContainerClass = 'shrink-0 flex flex-col items-center justify-center transition-all';
+        if (qrBgStyle === 'white') {
+          qrContainerClass += isLive ? ' bg-white p-4 rounded-2xl shadow-2xl' : ' bg-white p-2.5 rounded-xl shadow-xl';
+        } else if (qrBgStyle === 'glass') {
+          qrContainerClass += isLive ? ' p-4 rounded-3xl border backdrop-blur-md shadow-2xl' : ' p-2.5 rounded-2xl border backdrop-blur-sm shadow-xl';
+          qrContainerStyle = `background:${hexToRgba(theme.isLight ? '#FFFFFF' : '#000000', 0.28)}; border-color:${hexToRgba(textColor, 0.22)};`;
+        } else {
+          // Sem fundo (transparente), com leve sombra para destaque no telão
+          qrContainerStyle = `filter: drop-shadow(0 8px 26px ${hexToRgba('#000000', 0.55)});`;
+        }
+
+        let photoSrc = px.uploadedQrDataUrl;
+        if (useUploadedPhoto && qrBgStyle !== 'white') {
+          photoSrc = theme.isLight
+            ? (px.uploadedQrTransparentDarkUrl || px.uploadedQrDataUrl)
+            : (px.uploadedQrTransparentLightUrl || px.uploadedQrDataUrl);
+        }
+
+        const qrVisualHtml = `
+          <div class="${qrContainerClass}" style="${qrContainerStyle}">
+            ${useUploadedPhoto
+              ? `<div style="width:${finalQrPx}px; height:${finalQrPx}px;" class="flex items-center justify-center overflow-hidden">
+                   <img src="${photoSrc}" alt="QR Code PIX Oficial" class="w-full h-full object-contain" />
+                 </div>`
+              : `<div id="${qrId}"></div>`
+            }
+          </div>
+        `;
+
+        const isCentered = layout === 'center';
+        const textAlignClass = isCentered ? 'text-center items-center' : 'text-left items-start';
+        const wrapperLayoutClass = isCentered
+          ? 'flex flex-col items-center justify-center gap-4 max-w-4xl w-full px-4 pointer-events-none'
+          : 'flex flex-row items-center justify-between gap-6 md:gap-12 max-w-5xl w-full px-4 md:px-8 pointer-events-none';
+
         return `
-          <div class="${slideTransClass} flex ${is43 ? 'flex-col text-center gap-4' : 'items-center text-left gap-6 md:gap-12'} justify-center max-w-4xl w-full px-4 pointer-events-none">
-            <div class="${is43 ? 'max-w-lg' : 'flex-1'}">
-              <span style="color:${accent};" class="${isLive ? 'text-sm' : 'text-[10px]'} font-bold uppercase tracking-widest">Contribuição</span>
-              <h2 style="color:${textColor};" class="${isLive ? (is43 ? 'text-4xl' : 'text-5xl') : 'text-xl sm:text-2xl'} font-extrabold leading-tight mt-0.5">${escapeHtml(px.title)}</h2>
-              <p style="color:${textColor};" class="${isLive ? 'text-lg mt-1.5' : 'text-[11px] mt-0.5'} opacity-80">${escapeHtml(px.subtitle)}</p>
-              <div style="background:${hexToRgba('#000000', 0.35)}; border-color:${hexToRgba(textColor, 0.2)};" class="${is43 ? 'mt-2.5 p-2.5' : 'mt-4 p-3'} rounded-xl border">
-                <div style="color:${accent};" class="${isLive ? 'text-base' : 'text-[11px]'} font-bold break-all">Chave PIX: ${escapeHtml(px.key)}</div>
-                <div style="color:${textColor};" class="${isLive ? 'text-sm mt-1' : 'text-[10px] mt-0.5'} opacity-85">Recebedor: <strong>${escapeHtml(px.merchant)}</strong> • ${escapeHtml(px.city)}</div>
+          <div class="${slideTransClass} ${wrapperLayoutClass}">
+            <div class="flex-1 flex flex-col ${textAlignClass} min-w-0">
+              <span style="color:${accent};" class="${isLive ? 'text-sm md:text-base' : 'text-[10px]'} font-bold uppercase tracking-[0.22em]">Contribuição • ${escapeHtml(px.merchant || 'IPCVT')}</span>
+              <h2 style="color:${textColor};" class="${isLive ? (is43 ? 'text-4xl md:text-5xl' : 'text-5xl md:text-6xl') : 'text-xl sm:text-3xl'} font-extrabold leading-tight mt-1">${escapeHtml(px.title)}</h2>
+              <p style="color:${textColor};" class="${isLive ? 'text-lg md:text-xl mt-2' : 'text-[11px] sm:text-xs mt-1'} opacity-85">${escapeHtml(px.subtitle)}</p>
+              <div style="background:${hexToRgba('#000000', 0.32)}; border-color:${hexToRgba(textColor, 0.2)};" class="${isLive ? 'mt-5 p-4 md:p-5' : 'mt-3 p-2.5 sm:p-3'} rounded-2xl border w-full max-w-md ${isCentered ? 'text-center' : 'text-left'}">
+                <div class="${isLive ? 'text-xs' : 'text-[9px]'} uppercase tracking-wider opacity-70" style="color:${textColor};">Chave PIX</div>
+                <div style="color:${accent};" class="${isLive ? 'text-xl md:text-2xl mt-0.5' : 'text-xs sm:text-sm mt-0.5'} font-extrabold font-mono break-all">${escapeHtml(px.key)}</div>
+                <div style="color:${textColor};" class="${isLive ? 'text-base mt-2.5 pt-2 border-t' : 'text-[10px] mt-1.5 pt-1.5 border-t'} opacity-90" style="border-color:${hexToRgba(textColor, 0.15)};">
+                  Recebedor: <strong>${escapeHtml(px.merchant)}</strong> • ${escapeHtml(px.city)}
+                </div>
+                ${px.bank ? `<div style="color:${textColor};" class="${isLive ? 'text-sm mt-0.5' : 'text-[9px] mt-0.5'} opacity-75">${escapeHtml(px.bank)}</div>` : ''}
               </div>
             </div>
-            <div class="bg-white ${is43 ? 'p-2.5 md:p-3.5' : 'p-3 md:p-4'} rounded-2xl shadow-2xl shrink-0 flex flex-col items-center">
-              <div id="${qrId}"></div>
-              <span class="text-[9px] font-bold text-neutral-700 uppercase tracking-wider mt-1.5">PIX Banco Central</span>
-            </div>
+            ${qrVisualHtml}
           </div>
         `;
       }
 
       return '';
     }
+    function computeStageStructureSignature() {
+      const theme = getActiveVisual();
+      const nonTimerWorship = {
+        countdown: {
+          style: state.worshipData.countdown.style,
+          title: state.worshipData.countdown.title,
+          subtitle: state.worshipData.countdown.subtitle
+        },
+        announcements: state.worshipData.announcements,
+        pix: state.worshipData.pix,
+        vinheta: state.worshipData.vinheta
+      };
 
-    function renderQRCodeInto(containerId, sizePx) {
-      const el = document.getElementById(containerId);
-      if (!el || typeof QRCode === 'undefined') return;
-      el.innerHTML = '';
-      const payload = buildPixPayload(state.worshipData.pix.key, state.worshipData.pix.merchant, state.worshipData.pix.city, state.worshipData.pix.amount);
-      new QRCode(el, { text: payload, width: sizePx, height: sizePx, colorDark: '#0D0D0D', colorLight: '#FFFFFF', correctLevel: QRCode.CorrectLevel.M });
+      return JSON.stringify({
+        mainMode: state.mainMode,
+        worshipScreen: state.worshipScreen,
+        aspectRatio: state.aspectRatio,
+        currentIndex: state.currentIndex,
+        sceneText: state.scenes[state.currentIndex] || '',
+        hlWord: state.highlightedWords[state.currentIndex],
+        hlStyle: state.highlightStyle,
+        lyricAnimation: state.lyricAnimation,
+        slideTransition: state.slideTransition,
+        quickVinheta: state.quickVinheta,
+        presentation: {
+          sourceType: state.presentation.sourceType,
+          currentSlideIndex: state.presentation.currentSlideIndex,
+          slidesCount: state.presentation.slides.length,
+          googleEmbedUrl: state.presentation.googleEmbedUrl,
+          googleSlidePage: state.presentation.googleSlidePage
+        },
+        visual: {
+          bg1: theme.bg1,
+          bg2: theme.bg2,
+          accent: theme.accent,
+          text: theme.text,
+          font: theme.font,
+          customFontFamily: theme.customFontFamily,
+          fontScale: theme.fontScale,
+          letterSpacing: theme.letterSpacing,
+          textAlign: theme.textAlign,
+          textCase: theme.textCase,
+          textShadow: theme.textShadow
+        },
+        worship: nonTimerWorship
+      });
     }
 
-    async function applyCustomBgMediaElements(theme) {
-      const stageVid = document.getElementById('stage-bg-video');
-      const liveVid = document.getElementById('live-bg-video');
-      const stageImg = document.getElementById('stage-bg-image');
-      const liveImg = document.getElementById('live-bg-image');
-
-      if (!stageVid || !liveVid || !stageImg || !liveImg) return;
-
-      if (theme.anim === 'custom-media' && theme.bgMediaId) {
-        const resolved = await resolveMediaObjectUrl(theme.bgMediaId);
-        if (resolved && resolved.type === 'video') {
-          if (stageVid.src !== resolved.url) stageVid.src = resolved.url;
-          if (liveVid.src !== resolved.url) liveVid.src = resolved.url;
-          stageVid.classList.remove('hidden');
-          liveVid.classList.remove('hidden');
-          stageImg.classList.add('hidden');
-          liveImg.classList.add('hidden');
-          stageVid.play().catch(() => {});
-          liveVid.play().catch(() => {});
-          return;
-        } else if (resolved && resolved.type === 'image') {
-          stageImg.src = resolved.url;
-          liveImg.src = resolved.url;
-          stageImg.classList.remove('hidden');
-          liveImg.classList.remove('hidden');
-          stageVid.classList.add('hidden');
-          liveVid.classList.add('hidden');
-          return;
-        }
-      }
-
-      stageVid.classList.add('hidden');
-      liveVid.classList.add('hidden');
-      stageImg.classList.add('hidden');
-      liveImg.classList.add('hidden');
-    }
-
-    function renderAll() {
+    function renderAll(forceStageRebuild = false) {
       const theme = getActiveVisual();
 
       // Detecta troca de cena/slide para disparar reação do fundo animado
@@ -3133,13 +3551,36 @@ Minha vida é tua, Senhor</textarea>
 
       applyAspectRatioLayout();
 
-      document.getElementById('stage-content').innerHTML = buildStageHTML(false);
-      document.getElementById('live-stage-content').innerHTML = buildStageHTML(true);
+      // Só reconstrói o HTML interno do palco se a estrutura mudar (evita piscar durante contagem regressiva)
+      const nextSignature = computeStageStructureSignature();
+      if (forceStageRebuild || nextSignature !== lastStageStructureSignature) {
+        lastStageStructureSignature = nextSignature;
+        document.getElementById('stage-content').innerHTML = buildStageHTML(false);
+        document.getElementById('live-stage-content').innerHTML = buildStageHTML(true);
 
-      if (state.mainMode === 'screens' && state.worshipScreen === 'pix' && !state.quickVinheta) {
-        const is43 = state.aspectRatio === '4:3';
-        renderQRCodeInto('qrcode-stage', is43 ? 92 : 105);
-        renderQRCodeInto('qrcode-live', is43 ? 185 : 210);
+        if (state.mainMode === 'screens' && state.worshipScreen === 'pix' && !state.quickVinheta) {
+          const px = state.worshipData.pix;
+          if (!(px.qrMode === 'photo' && px.uploadedQrDataUrl)) {
+            const is43 = state.aspectRatio === '4:3';
+            const layout = px.layout || 'side';
+            const scaleMult = (px.qrScale || 120) / 100;
+            const stageBase = is43 ? 124 : (layout === 'hero' ? 156 : 142);
+            const liveBase = is43 ? 250 : (layout === 'hero' ? 320 : 285);
+            renderQRCodeInto('qrcode-stage', Math.round(stageBase * scaleMult));
+            renderQRCodeInto('qrcode-live', Math.round(liveBase * scaleMult));
+          }
+        }
+      } else if (state.mainMode === 'screens' && state.worshipScreen === 'countdown' && !state.quickVinheta) {
+        updateCountdownDisplayInPlace();
+      }
+
+      const clearPresBtn = document.getElementById('btn-clear-presentation');
+      if (clearPresBtn) {
+        clearPresBtn.classList.toggle('hidden', !state.presentation.slides || state.presentation.slides.length === 0);
+      }
+      const clearGoogleBtn = document.getElementById('btn-clear-google-slides');
+      if (clearGoogleBtn) {
+        clearGoogleBtn.classList.toggle('hidden', !state.presentation.googleEmbedUrl);
       }
 
       document.getElementById('stage-blackout-overlay').style.display = state.blackout ? 'flex' : 'none';
@@ -3378,7 +3819,26 @@ Minha vida é tua, Senhor</textarea>
     async function applySyncedState(data) {
       if (!data) return;
       const hadFonts = JSON.stringify(state.customFonts || []);
+      const isOnlyCountdownTick =
+        data.mainMode === 'screens' &&
+        data.worshipScreen === 'countdown' &&
+        !data.quickVinheta &&
+        state.mainMode === 'screens' &&
+        state.worshipScreen === 'countdown' &&
+        !state.quickVinheta &&
+        state.worshipData.countdown.style === data.worshipData?.countdown?.style &&
+        state.worshipData.countdown.title === data.worshipData?.countdown?.title &&
+        state.worshipData.countdown.subtitle === data.worshipData?.countdown?.subtitle &&
+        state.aspectRatio === data.aspectRatio &&
+        state.blackout === data.blackout;
+
       Object.assign(state, data);
+
+      if (isOnlyCountdownTick) {
+        updateCountdownDisplayInPlace();
+        return;
+      }
+
       if (JSON.stringify(state.customFonts || []) !== hadFonts) {
         rebuildCustomFontsStylesheet();
         for (const f of state.customFonts) await registerCustomFontFace(f);
@@ -3424,6 +3884,7 @@ Minha vida é tua, Senhor</textarea>
     window.onload = async function () {
       document.getElementById('header-logo-container').innerHTML = getIpcvtLogoMarkup('#FFFFFF', 24);
       loadSavedCustomThemes();
+      loadSavedPixQrPhoto();
       await loadSavedCustomFonts();
       await loadSavedBgMediaList();
       renderQuickSongChips();
