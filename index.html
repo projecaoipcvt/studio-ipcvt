@@ -689,336 +689,309 @@ Minha vida é tua, Senhor</textarea>
                 Apagar
               </button>
             </div>
+            <!-- Controles remotos de navegação do Google Slides -->
+            <div id="gslides-remote-controls" class="hidden mt-1 pt-2 border-t border-[#2A2A2A] flex-col gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-[#A3A3A3]">Controle de Slide:</span>
+                <span id="gslides-current-badge" class="text-[11px] font-bold text-[#FF6B00]">Slide 1</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeGoogleSlideStep(-1)" class="flex-1 py-1.5 px-2 rounded-lg bg-[#242424] hover:bg-[#2E2E2E] text-white text-xs font-semibold transition cursor-pointer">
+                  ← Anterior
+                </button>
+                <input id="gslides-jump-input" type="number" min="1" value="1" onchange="jumpToGoogleSlide(this.value)" title="Ir para o slide" class="w-14 bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2 py-1 text-xs text-center text-white" />
+                <button type="button" onclick="changeGoogleSlideStep(1)" class="flex-1 py-1.5 px-2 rounded-lg bg-[#242424] hover:bg-[#FF6B00] text-white text-xs font-semibold transition cursor-pointer">
+                  Próximo →
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- Opções Gerais de Exibição de Slides -->
-        <div class="mt-auto bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="text-xs font-medium text-white">Manter logo IPCVT nos slides</span>
-            <input id="slides-watermark-switch" type="checkbox" checked onchange="toggleSlidesWatermark(this.checked)" class="studio-switch" />
-          </label>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] text-[#A3A3A3]">Transição do slide:</span>
-            <select id="slides-transition-quick" onchange="setSlideTransition(this.value)" class="bg-[#111111] border border-[#2E2E2E] rounded-lg px-2 py-1 text-[11px] text-white cursor-pointer">
-              <option value="fade">Fade Suave</option>
-              <option value="lateral">Deslizar Lateral</option>
-              <option value="zoom">Zoom In</option>
-              <option value="blur">Desfoque (Blur)</option>
-              <option value="cut">Corte Direto</option>
-            </select>
-          </div>
-        </div>
+        <label class="flex items-center justify-between bg-[#1B1B1B] px-3 py-2.5 rounded-xl border border-[#2E2E2E] cursor-pointer">
+          <span class="text-xs font-medium text-white">Exibir logo IPCVT nos slides</span>
+          <input type="checkbox" checked onchange="toggleSlidesWatermark(this.checked)" class="studio-switch" />
+        </label>
       </div>
 
     </section>
 
     <!-- =======================================================
-         PARTE 2 — MEIO: O PALCO (PREVIEW AO VIVO + SLIDES)
+         PARTE 2 — MEIO: O PALCO (PREVIEW AO VIVO + CONTROLES)
          ======================================================= -->
-    <section class="lg:col-span-6 bg-[#0D0D0D] flex flex-col justify-between p-4 lg:p-6 h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto relative z-10">
+    <section class="lg:col-span-6 bg-[#0D0D0D] flex flex-col justify-between h-auto lg:h-[calc(100vh-4rem)] p-4 lg:p-5 overflow-y-auto relative z-10">
 
-      <!-- Barra superior do Palco -->
+      <!-- Barra superior do palco -->
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
-          <span id="stage-header-label" class="text-xs font-semibold text-[#A3A3A3]">Palco / Saída Telão (16:9)</span>
-          <span id="stage-mode-indicator" class="text-[11px] font-semibold bg-[#FF6B00]/15 text-[#FF6B00] px-2.5 py-0.5 rounded-full">
-            Lyrics Animados
-          </span>
+          <span class="w-2 h-2 rounded-full bg-[#FF6B00]"></span>
+          <span id="stage-header-label" class="text-xs font-semibold text-[#D4D4D4]">Palco / Saída Telão (16:9)</span>
+          <span id="stage-mode-indicator" class="text-[11px] bg-[#1C1C1C] text-[#A3A3A3] px-2.5 py-0.5 rounded-full border border-[#2E2E2E]">Lyrics Animados</span>
         </div>
+
         <div class="flex items-center gap-1.5">
-          <div class="flex items-center bg-[#171717] p-0.5 rounded-lg border border-[#2E2E2E] mr-1" title="Proporção de apresentação do telão">
+          <!-- Proporção 16:9 / 4:3 -->
+          <div class="flex items-center bg-[#171717] p-0.5 rounded-lg border border-[#2E2E2E]">
             <button type="button" id="stage-aspect-16-9" onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#FF6B00] text-white transition cursor-pointer">16:9</button>
             <button type="button" id="stage-aspect-4-3" onclick="setAspectRatio('4:3')" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer">4:3</button>
           </div>
           <button type="button" id="btn-stage-vinheta" onclick="toggleQuickVinheta()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition cursor-pointer">
-            Vinheta (L)
+            ✨ Vinheta (L)
           </button>
           <button type="button" id="btn-stage-blackout" onclick="toggleBlackout()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition cursor-pointer">
-            Blackout (B)
+            ⬛ Blackout (B)
           </button>
         </div>
       </div>
 
-      <!-- PLAYER CENTRAL (O PALCO) -->
-      <div class="w-full my-auto flex flex-col items-center">
-        <div id="stage-viewport" class="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl bg-black flex items-center justify-center group">
-          <!-- Camada de Fundo Animado / Vídeo Loop / Imagem -->
+      <!-- QUADRO DO PALCO (PREVIEW EM TEMPO REAL) -->
+      <div class="w-full flex items-center justify-center my-auto">
+        <div id="stage-viewport" class="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl bg-black flex items-center justify-center">
           <div id="stage-bg-wrapper" class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
             <video id="stage-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
             <img id="stage-bg-image" alt="" class="hidden absolute inset-0 w-full h-full object-cover" />
             <canvas id="stage-bg-canvas" class="absolute inset-0 w-full h-full"></canvas>
           </div>
-          <!-- Camada de Escurecimento / Contraste -->
           <div id="stage-bg-dimmer" class="absolute inset-0 bg-black pointer-events-none" style="opacity: 0;"></div>
+
+          <!-- Conteúdo da Cena / Tela -->
+          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center"></div>
 
           <!-- Logo IPCVT Fixa no Canto Superior Esquerdo -->
           <div id="stage-watermark" class="absolute top-4 left-5 z-20 pointer-events-none transition-all duration-300"></div>
 
-          <!-- Conteúdo Central da Cena -->
-          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-5 sm:p-8 text-center"></div>
-
-          <!-- Blackout Overlay no Preview -->
+          <!-- Aviso de Blackout ativo no Preview -->
           <div id="stage-blackout-overlay" class="absolute inset-0 z-30 bg-black/95 hidden flex-col items-center justify-center text-center p-4 pointer-events-none">
-            <span class="text-xs uppercase tracking-widest text-[#FF6B00] font-bold mb-1">Modo Blackout Ativo</span>
-            <p class="text-xs text-[#A3A3A3]">Tela escura no telão (pressione B para voltar)</p>
-          </div>
-        </div>
-
-        <!-- BARRA DE CONTROLES DO PLAYER -->
-        <div id="lyrics-player-controls" class="mt-3 w-full bg-[#161616] border border-[#2E2E2E] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="prevScene()" title="Cena / Slide Anterior" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-            </button>
-
-            <button type="button" id="btn-play-pause" onclick="toggleAutoPlay()" title="Reproduzir / Pausar passagem automática" class="w-9 h-9 rounded-full bg-[#FF6B00] hover:bg-[#E55A00] text-white flex items-center justify-center shadow transition cursor-pointer">
-              <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-            </button>
-
-            <button type="button" onclick="nextScene()" title="Próxima Cena / Slide" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-            </button>
-
-            <span id="scene-counter-text" class="text-xs font-semibold text-[#D4D4D4] ml-2">Cena 1 de 5</span>
-          </div>
-
-          <!-- Passar sozinho -->
-          <div class="flex items-center gap-2.5">
-            <select id="autoplay-interval-select" onchange="updateAutoPlayInterval()" class="bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2 py-1 text-xs text-[#D4D4D4] focus:outline-none cursor-pointer">
-              <option value="3000">3s</option>
-              <option value="5000" selected>5s</option>
-              <option value="8000">8s</option>
-              <option value="12000">12s</option>
-            </select>
-            <label class="flex items-center gap-2 cursor-pointer text-xs text-[#A3A3A3]">
-              <span>Passar sozinho</span>
-              <input id="autoplay-switch" type="checkbox" onchange="toggleAutoPlay(this.checked)" class="studio-switch" />
-            </label>
+            <span class="text-xs font-bold uppercase tracking-widest text-[#FF6B00] mb-1">Blackout Ativo</span>
+            <p class="text-xs text-[#A3A3A3]">O telão está escuro. Pressione <strong class="text-white">B</strong> para voltar.</p>
           </div>
         </div>
       </div>
 
-      <!-- TIRA DE MINIATURAS DAS CENAS / SLIDES -->
-      <div id="scenes-timeline-wrapper" class="mt-4">
+      <!-- Barra de Controles de Reprodução -->
+      <div id="lyrics-player-controls" class="mt-3 bg-[#161616] border border-[#2E2E2E] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="prevScene()" title="Anterior" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" id="btn-play-pause" onclick="toggleAutoPlay()" title="Play / Pause automático" class="w-9 h-9 rounded-full bg-[#FF6B00] hover:bg-[#E55A00] text-white flex items-center justify-center shadow transition cursor-pointer">
+            <svg id="icon-play" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button type="button" onclick="nextScene()" title="Próxima" class="p-2 rounded-xl bg-[#222222] hover:bg-[#2E2E2E] text-white transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <span id="scene-counter-text" class="text-xs font-semibold text-white ml-1">Cena 1 de 5</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs text-[#A3A3A3]">Passar sozinho</span>
+          <input id="autoplay-switch" type="checkbox" onchange="toggleAutoPlay(this.checked)" class="studio-switch" />
+          <select id="autoplay-interval-select" onchange="updateAutoPlayInterval()" class="bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2 py-1 text-xs text-white focus:outline-none cursor-pointer">
+            <option value="3000">3s</option>
+            <option value="5000" selected>5s</option>
+            <option value="8000">8s</option>
+            <option value="12000">12s</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Miniaturas Horizontais das Cenas / Slides -->
+      <div id="scenes-timeline-wrapper" class="mt-3">
         <div class="flex items-center justify-between mb-1.5">
           <span id="timeline-strip-title" class="text-[11px] font-semibold text-[#A3A3A3]">Cenas da música (clique para projetar)</span>
-          <span class="text-[11px] text-[#666666]">Atalhos: ← → Espaço</span>
+          <span class="text-[10px] text-[#666666]">Atalhos: ← → Espaço</span>
         </div>
-        <div id="scenes-thumbnails-strip" class="flex gap-2.5 overflow-x-auto pb-2"></div>
+        <div id="scenes-thumbnails-strip" class="flex gap-2 overflow-x-auto pb-1.5"></div>
       </div>
-
     </section>
 
     <!-- =======================================================
-         PARTE 3 — DIREITA: O VISUAL / TEMAS / FUNDOS / TEXTO / MARCA
+         PARTE 3 — DIREITA: O VISUAL (TEMA, FUNDOS, TEXTO, MARCA)
          ======================================================= -->
-    <section class="lg:col-span-3 bg-[#141414] border-t lg:border-t-0 lg:border-l border-[#2E2E2E] flex flex-col h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto p-4 gap-3.5 relative z-20">
+    <section class="lg:col-span-3 bg-[#141414] border-t lg:border-t-0 lg:border-l border-[#2E2E2E] flex flex-col h-auto lg:h-[calc(100vh-4rem)] overflow-y-auto p-4 relative z-20">
 
-      <!-- Escopo de aplicação -->
-      <div class="flex flex-col gap-1.5">
-        <div class="grid grid-cols-2 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
-          <button type="button" id="scope-all-btn" onclick="setStyleScope('all')" class="py-1.5 rounded-lg text-xs font-semibold bg-[#FFFFFF] text-[#0D0D0D] transition cursor-pointer">
-            Todas as cenas
-          </button>
-          <button type="button" id="scope-current-btn" onclick="setStyleScope('current')" class="py-1.5 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
-            Só a cena atual
-          </button>
-        </div>
-
-        <button type="button" id="btn-apply-scene-to-all" onclick="applyCurrentSceneVisualToAll()" class="hidden w-full py-1.5 px-3 rounded-lg bg-[#FF6B00]/15 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white border border-[#FF6B00]/40 text-[11px] font-semibold transition cursor-pointer">
-          Aplicar visual desta cena em todas
+      <!-- Escopo de Aplicação -->
+      <div class="grid grid-cols-2 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E] mb-2">
+        <button type="button" id="scope-all-btn" onclick="setStyleScope('all')" class="py-1.5 rounded-lg text-xs font-semibold bg-[#FFFFFF] text-[#0D0D0D] transition cursor-pointer">
+          Todas as cenas
+        </button>
+        <button type="button" id="scope-current-btn" onclick="setStyleScope('current')" class="py-1.5 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer">
+          Só a cena atual
         </button>
       </div>
 
-      <!-- Abas de Edição Visual -->
-      <div class="grid grid-cols-4 gap-1 border-b border-[#2E2E2E] pb-2">
-        <button type="button" id="vtab-theme" onclick="switchVisualTab('theme')" class="py-1.5 px-1 rounded-lg text-xs font-semibold bg-[#222222] text-white border border-[#FF6B00] cursor-pointer transition">
-          Tema
-        </button>
-        <button type="button" id="vtab-bg" onclick="switchVisualTab('bg')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white border border-transparent cursor-pointer transition">
-          Fundos
-        </button>
-        <button type="button" id="vtab-text" onclick="switchVisualTab('text')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white border border-transparent cursor-pointer transition">
-          Texto
-        </button>
-        <button type="button" id="vtab-brand" onclick="switchVisualTab('brand')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white border border-transparent cursor-pointer transition">
-          Marca
-        </button>
+      <button type="button" id="btn-apply-scene-to-all" onclick="applyCurrentSceneVisualToAll()" class="hidden w-full mb-2.5 py-1.5 px-2.5 rounded-lg bg-[#222222] hover:bg-[#FF6B00] text-[11px] font-semibold text-[#D4D4D4] hover:text-white border border-[#2E2E2E] transition cursor-pointer">
+        Copiar visual desta cena para todas
+      </button>
+
+      <!-- Abas de Customização -->
+      <div class="grid grid-cols-4 gap-1 bg-[#111111] p-1 rounded-xl border border-[#2E2E2E] mb-3">
+        <button type="button" id="vtab-theme" onclick="switchVisualTab('theme')" class="py-1.5 px-1 rounded-lg text-xs font-semibold bg-[#222222] text-white border border-[#FF6B00] cursor-pointer transition">Tema</button>
+        <button type="button" id="vtab-bg" onclick="switchVisualTab('bg')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white border border-transparent cursor-pointer transition">Fundos</button>
+        <button type="button" id="vtab-text" onclick="switchVisualTab('text')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white border border-transparent cursor-pointer transition">Texto</button>
+        <button type="button" id="vtab-brand" onclick="switchVisualTab('brand')" class="py-1.5 px-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white border border-transparent cursor-pointer transition">Marca</button>
       </div>
 
-      <!-- SUB-PAINEL 1: TEMAS PRONTOS + SALVAR TEMA PERSONALIZADO -->
+      <!-- SUB-PAINEL 1: TEMAS PRONTOS & SALVAR NOVO TEMA -->
       <div id="visual-panel-theme" class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <p class="text-[11px] text-[#A3A3A3]">Clicou num tema, muda na hora.</p>
-          <button type="button" onclick="openSaveThemeBox()" class="px-2.5 py-1 rounded-lg bg-[#FF6B00]/20 hover:bg-[#FF6B00] text-[#FF6B00] hover:text-white border border-[#FF6B00]/40 text-[11px] font-bold transition cursor-pointer shrink-0">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-[#D4D4D4]">Temas visuais</span>
+          <button type="button" onclick="openSaveThemeBox()" class="px-2.5 py-1 rounded-lg bg-[#222222] hover:bg-[#FF6B00] text-[11px] font-semibold text-white border border-[#2E2E2E] transition cursor-pointer">
             + Salvar Tema
           </button>
         </div>
 
-        <!-- Mini-formulário para nomear tema personalizado -->
-        <div id="save-theme-box" class="hidden bg-[#1B1B1B] border border-[#FF6B00]/50 rounded-xl p-2.5 flex-col gap-2">
-          <span class="text-[11px] font-bold text-white">Salvar combinação atual como tema:</span>
+        <div id="save-theme-box" class="hidden flex-col gap-2 bg-[#1B1B1B] border border-[#FF6B00]/60 rounded-xl p-2.5">
+          <input id="new-theme-name-input" type="text" placeholder="Nome do tema (ex: Culto Domingo)" onkeydown="if(event.key==='Enter') saveCurrentAsCustomTheme()" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
           <div class="flex gap-1.5">
-            <input id="new-theme-name-input" type="text" placeholder="Ex: Santa Ceia IPCVT..." onkeydown="if(event.key==='Enter') saveCurrentAsCustomTheme()" class="flex-1 min-w-0 bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            <button type="button" onclick="saveCurrentAsCustomTheme()" class="px-3 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-bold cursor-pointer">Salvar</button>
+            <button type="button" onclick="saveCurrentAsCustomTheme()" class="flex-1 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-xs font-bold cursor-pointer">Salvar</button>
+            <button type="button" onclick="openSaveThemeBox()" class="px-2.5 py-1.5 rounded-lg bg-[#242424] text-[#A3A3A3] text-xs cursor-pointer">Cancelar</button>
           </div>
         </div>
 
         <div id="themes-grid" class="grid grid-cols-2 gap-2.5"></div>
       </div>
 
-      <!-- SUB-PAINEL 2: FUNDOS ANIMADOS + UPLOAD DE VÍDEO LOOP / GIF / IMAGEM -->
+      <!-- SUB-PAINEL 2: FUNDOS ANIMADOS & UPLOAD -->
       <div id="visual-panel-bg" class="hidden flex-col gap-3">
-        <!-- Upload de Vídeo em Loop (.mp4, .webm), GIF ou Imagem -->
+        <!-- Upload de Vídeo Loop / GIF / Imagem -->
         <div id="bg-media-dropzone"
              ondragover="handleBgMediaDragOver(event)"
              ondragleave="handleBgMediaDragLeave(event)"
              ondrop="handleBgMediaDrop(event)"
-             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3 flex flex-col gap-2 transition-colors">
+             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-2.5 transition-colors">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <span class="text-xs font-bold text-white block">Novo Fundo Animado / Vídeo</span>
-              <span class="text-[10px] text-[#888888]">.mp4, .webm (loop), .gif ou .jpg/.png</span>
+              <span class="text-xs font-bold text-white block">Fundo Animado / Vídeo</span>
+              <span class="text-[10px] text-[#888888]">.mp4, .webm, .gif ou imagem</span>
             </div>
-            <label for="bg-media-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition shrink-0">
+            <label for="bg-media-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition">
               + Enviar
             </label>
-            <input id="bg-media-input" type="file" accept="video/mp4,video/webm,image/gif,image/png,image/jpeg,image/webp" onchange="handleBgMediaUpload(event)" class="hidden" />
+            <input id="bg-media-input" type="file" accept="video/mp4,video/webm,image/*" multiple onchange="handleBgMediaUpload(event)" class="hidden" />
           </div>
-
-          <!-- Lista de Fundos Enviados Salvos (IndexedDB) -->
-          <div id="saved-bg-media-wrapper" class="hidden flex-col gap-1.5 pt-2 border-t border-[#2A2A2A]">
-            <span class="text-[10px] font-semibold text-[#A3A3A3]">Meus fundos enviados (clique para usar):</span>
-            <div id="saved-bg-media-grid" class="grid grid-cols-3 gap-1.5"></div>
+          <div id="saved-bg-media-wrapper" class="hidden flex-col gap-1.5 mt-2 pt-2 border-t border-[#2A2A2A]">
+            <span class="text-[10px] font-semibold text-[#A3A3A3]">Seus fundos enviados:</span>
+            <div id="saved-bg-media-grid" class="grid grid-cols-3 gap-1.5 max-h-28 overflow-y-auto"></div>
           </div>
         </div>
 
-        <!-- Reação do fundo ao trocar de slide/cena -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5">
-          <label class="text-[11px] font-bold text-white block mb-1.5">Reação do fundo ao passar slide</label>
-          <div class="grid grid-cols-3 gap-1">
-            <button type="button" id="bg-react-none" onclick="setBgReaction('none')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Contínuo</button>
-            <button type="button" id="bg-react-pulse" onclick="setBgReaction('pulse')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white cursor-pointer transition">Pulso Luz</button>
-            <button type="button" id="bg-react-zoom" onclick="setBgReaction('zoom')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] hover:text-white cursor-pointer transition">Zoom</button>
+        <!-- Efeitos Gerados em Tempo Real -->
+        <div>
+          <label class="text-xs text-[#A3A3A3] block mb-1.5">Fundo animado em tempo real</label>
+          <div id="bg-styles-grid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Reação ao trocar slide -->
+        <div>
+          <label class="text-xs text-[#A3A3A3] block mb-1">Reação do fundo ao passar slide</label>
+          <div class="grid grid-cols-3 gap-1 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
+            <button type="button" id="bg-react-none" onclick="setBgReaction('none')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Normal</button>
+            <button type="button" id="bg-react-pulse" onclick="setBgReaction('pulse')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] cursor-pointer transition">Pulso Luz</button>
+            <button type="button" id="bg-react-zoom" onclick="setBgReaction('zoom')" class="py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-[#111111] text-[#A3A3A3] cursor-pointer transition">Zoom</button>
+          </div>
+        </div>
+
+        <!-- Paletas Rápidas e Seletores de Cor -->
+        <div>
+          <label class="text-xs text-[#A3A3A3] block mb-1.5">Paletas rápidas</label>
+          <div id="bg-swatches-row" class="flex items-center gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 bg-[#1B1B1B] p-2.5 rounded-xl border border-[#2E2E2E]">
+          <div class="flex flex-col items-center gap-1">
+            <input id="bg-color-1" type="color" value="#1c0a03" oninput="updateVisual({ bg1: this.value })" class="w-full h-7" />
+            <span class="text-[10px] text-[#A3A3A3]">Base 1</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <input id="bg-color-2" type="color" value="#5c2208" oninput="updateVisual({ bg2: this.value })" class="w-full h-7" />
+            <span class="text-[10px] text-[#A3A3A3]">Base 2</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            <input id="bg-color-accent" type="color" value="#FF6B00" oninput="updateVisual({ accent: this.value })" class="w-full h-7" />
+            <span class="text-[10px] text-[#A3A3A3]">Brilho</span>
           </div>
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-[#D4D4D4] block mb-1.5">Fundos gerados em tempo real</label>
-          <div id="bg-styles-grid" class="grid grid-cols-2 gap-1.5"></div>
+          <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
+            <span>Velocidade da animação</span>
+            <span id="anim-speed-label" class="text-white font-semibold">1.0x</span>
+          </div>
+          <input id="anim-speed-slider" type="range" min="2" max="25" value="10" oninput="setAnimationSpeed(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
         </div>
 
-        <!-- Seletores de Cor -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
-          <span class="text-xs font-semibold text-white">Paleta do Fundo</span>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="flex flex-col gap-1 cursor-pointer">
-              <span class="text-[10px] text-[#A3A3A3]">Primária</span>
-              <input id="bg-color-1" type="color" value="#1c0a03" oninput="updateVisual({ bg1: this.value })" class="w-full h-8 rounded-lg" />
-            </label>
-            <label class="flex flex-col gap-1 cursor-pointer">
-              <span class="text-[10px] text-[#A3A3A3]">Secundária</span>
-              <input id="bg-color-2" type="color" value="#5c2208" oninput="updateVisual({ bg2: this.value })" class="w-full h-8 rounded-lg" />
-            </label>
-            <label class="flex flex-col gap-1 cursor-pointer">
-              <span class="text-[10px] text-[#A3A3A3]">Brilho / Luz</span>
-              <input id="bg-color-accent" type="color" value="#FF6B00" oninput="updateVisual({ accent: this.value })" class="w-full h-8 rounded-lg" />
-            </label>
+        <div>
+          <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
+            <span>Escurecer fundo (contraste)</span>
+            <span id="bg-dimmer-label" class="text-white font-semibold">0%</span>
           </div>
-          <div>
-            <span class="text-[10px] text-[#888888] block mb-1">Combinações rápidas:</span>
-            <div id="bg-swatches-row" class="flex flex-wrap gap-1.5"></div>
-          </div>
-        </div>
-
-        <!-- Sliders: Velocidade e Escurecimento -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-3">
-          <div>
-            <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
-              <span>Velocidade da animação</span>
-              <span id="anim-speed-label" class="text-white font-semibold">1.0x</span>
-            </div>
-            <input id="anim-speed-slider" type="range" min="0" max="30" value="10" oninput="setAnimationSpeed(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
-          </div>
-          <div>
-            <div class="flex justify-between text-xs text-[#A3A3A3] mb-1">
-              <span>Escurecimento / Contraste</span>
-              <span id="bg-dimmer-label" class="text-white font-semibold">0%</span>
-            </div>
-            <input id="bg-dimmer-slider" type="range" min="0" max="85" value="0" oninput="setBgDimmer(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
-          </div>
+          <input id="bg-dimmer-slider" type="range" min="0" max="75" value="0" oninput="setBgDimmer(this.value)" class="w-full accent-[#FF6B00] cursor-pointer" />
         </div>
       </div>
 
-      <!-- SUB-PAINEL 3: TEXTO, ANIMAÇÕES (LETRAS & SLIDES) E IMPORTAÇÃO DE FONTES -->
+      <!-- SUB-PAINEL 3: TEXTO, TIPOGRAFIAS & ANIMAÇÕES -->
       <div id="visual-panel-text" class="hidden flex-col gap-3">
-        <!-- Animação das Letras & Transição entre Slides -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2.5">
-          <div>
-            <label class="text-[11px] font-bold text-white block mb-1">Animação das Letras (Entrada)</label>
-            <select id="lyric-anim-select" onchange="setLyricAnimation(this.value)" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white cursor-pointer">
-              <option value="reveal">Subir Suave (Reveal)</option>
-              <option value="zoom">Zoom Cinematográfico</option>
-              <option value="tracking">Expansão de Letras (Tracking)</option>
-              <option value="fade">Fade Suave</option>
-              <option value="none">Sem animação (Instantâneo)</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-bold text-white block mb-1">Transição entre Slides / Cenas</label>
-            <select id="slide-trans-select" onchange="setSlideTransition(this.value)" class="w-full bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#FF6B00] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white cursor-pointer">
-              <option value="fade">Fade Suave</option>
-              <option value="lateral">Deslizar Lateral</option>
-              <option value="zoom">Zoom In</option>
-              <option value="blur">Desfoque (Blur)</option>
-              <option value="cut">Corte Direto</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Importação de Fontes (.ttf, .otf, .woff, .woff2) -->
+        <!-- Importar Tipografia -->
         <div id="font-dropzone"
              ondragover="handleFontDragOver(event)"
              ondragleave="handleFontDragLeave(event)"
              ondrop="handleFontDrop(event)"
-             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-3 transition-colors">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="text-xs font-bold text-white">Importar Tipografia</span>
+             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#FF6B00] rounded-xl p-2.5 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-white block">Importar Tipografia</span>
+              <span class="text-[10px] text-[#888888]">.ttf, .otf, .woff, .woff2</span>
+            </div>
             <label for="font-file-input" class="cursor-pointer px-2.5 py-1 rounded-lg bg-[#FF6B00] hover:bg-[#E55A00] text-white text-[11px] font-semibold transition">
               + Fonte
             </label>
             <input id="font-file-input" type="file" accept=".ttf,.otf,.woff,.woff2" multiple onchange="handleFontInputChange(event)" class="hidden" />
           </div>
-          <p class="text-[10px] text-[#888888] leading-snug">
-            Envie <strong class="text-[#CCCCCC]">.ttf, .otf, .woff, .woff2</strong> para adicionar novas fontes.
-          </p>
-          <div id="font-import-feedback" class="hidden mt-1.5 text-[10px] font-semibold text-emerald-400"></div>
+          <p id="font-import-feedback" class="hidden text-[10px] text-emerald-400 font-semibold mt-1.5"></p>
         </div>
 
         <div>
-          <label class="text-xs font-semibold text-[#D4D4D4] block mb-1.5">Fonte da projeção</label>
+          <label class="text-xs text-[#A3A3A3] block mb-1">Tipografia do Palco</label>
           <div id="font-options-list" class="flex flex-col gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <!-- Animação das Letras & Transição de Slides -->
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[11px] text-[#A3A3A3] block mb-1">Animação das Letras</label>
+            <select id="lyric-anim-select" onchange="setLyricAnimation(this.value)" class="w-full bg-[#111111] border border-[#2E2E2E] rounded-lg px-2 py-1.5 text-xs text-white cursor-pointer">
+              <option value="reveal">Subir Suave</option>
+              <option value="zoom">Zoom Cine</option>
+              <option value="tracking">Expansão</option>
+              <option value="fade">Fade</option>
+              <option value="none">Sem animação</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-[#A3A3A3] block mb-1">Transição Slides</label>
+            <select id="slide-trans-select" onchange="setSlideTransition(this.value)" class="w-full bg-[#111111] border border-[#2E2E2E] rounded-lg px-2 py-1.5 text-xs text-white cursor-pointer">
+              <option value="fade">Fade Suave</option>
+              <option value="lateral">Deslizar</option>
+              <option value="zoom">Zoom In</option>
+              <option value="blur">Desfoque</option>
+              <option value="cut">Corte Direto</option>
+            </select>
+          </div>
         </div>
 
         <!-- Alinhamento e Caixa -->
         <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="text-[11px] text-[#A3A3A3] block mb-1">Alinhamento</label>
-            <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
-              <button type="button" id="align-left-btn" onclick="updateVisual({ textAlign: 'left' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Esq</button>
-              <button type="button" id="align-center-btn" onclick="updateVisual({ textAlign: 'center' })" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Cen</button>
-              <button type="button" id="align-right-btn" onclick="updateVisual({ textAlign: 'right' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Dir</button>
-            </div>
+          <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
+            <button type="button" id="align-left-btn" onclick="updateVisual({ textAlign: 'left' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] cursor-pointer">Esq</button>
+            <button type="button" id="align-center-btn" onclick="updateVisual({ textAlign: 'center' })" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer">Centro</button>
+            <button type="button" id="align-right-btn" onclick="updateVisual({ textAlign: 'right' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] cursor-pointer">Dir</button>
           </div>
-          <div>
-            <label class="text-[11px] text-[#A3A3A3] block mb-1">Caixa</label>
-            <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
-              <button type="button" id="case-normal-btn" onclick="updateVisual({ textCase: 'normal' })" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer transition">Aa</button>
-              <button type="button" id="case-upper-btn" onclick="updateVisual({ textCase: 'uppercase' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">AA</button>
-              <button type="button" id="case-cap-btn" onclick="updateVisual({ textCase: 'capitalize' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white cursor-pointer transition">Ab</button>
-            </div>
+          <div class="grid grid-cols-3 bg-[#1B1B1B] p-1 rounded-xl border border-[#2E2E2E]">
+            <button type="button" id="case-normal-btn" onclick="updateVisual({ textCase: 'normal' })" class="py-1 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white cursor-pointer">Aa</button>
+            <button type="button" id="case-upper-btn" onclick="updateVisual({ textCase: 'uppercase' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] cursor-pointer">AA</button>
+            <button type="button" id="case-cap-btn" onclick="updateVisual({ textCase: 'capitalize' })" class="py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] cursor-pointer">Ab</button>
           </div>
         </div>
 
@@ -2855,10 +2828,71 @@ Minha vida é tua, Senhor</textarea>
 
     function switchWorshipScreen(screen) {
       state.worshipScreen = screen;
+      state.quickVinheta = false;
       ['countdown', 'announcements', 'pix', 'vinheta'].forEach((s) => {
         const btn = document.getElementById(`subtab-${s}`);
         const form = document.getElementById(`form-screen-${s}`);
+        if (!btn || !form) return;
         if (s === screen) {
+          btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold bg-[#FF6B00] text-white transition cursor-pointer';
+          form.classList.remove('hidden');
+          form.classList.add('flex');
+        } else {
+          btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+          form.classList.add('hidden');
+          form.classList.remove('flex');
+        }
+      });
+      if (screen === 'pix') {
+        syncPixControlsUI();
+      }
+      renderAll(true);
+    }
+
+    function updateWorshipData() {
+      const cdTitle = document.getElementById('cd-title-input');
+      const cdSub = document.getElementById('cd-subtitle-input');
+      if (cdTitle) state.worshipData.countdown.title = cdTitle.value;
+      if (cdSub) state.worshipData.countdown.subtitle = cdSub.value;
+
+      const avTag = document.getElementById('av-tag-input');
+      const avTitle = document.getElementById('av-title-input');
+      const avDate = document.getElementById('av-date-input');
+      const avTime = document.getElementById('av-time-input');
+      const avLoc = document.getElementById('av-location-input');
+      const avNote = document.getElementById('av-note-input');
+      if (avTag) state.worshipData.announcements.tag = avTag.value;
+      if (avTitle) state.worshipData.announcements.title = avTitle.value;
+      if (avDate) state.worshipData.announcements.date = avDate.value;
+      if (avTime) state.worshipData.announcements.time = avTime.value;
+      if (avLoc) state.worshipData.announcements.location = avLoc.value;
+      if (avNote) state.worshipData.announcements.note = avNote.value;
+
+      const pxTitle = document.getElementById('pix-title-input');
+      const pxType = document.getElementById('pix-type-select');
+      const pxAmount = document.getElementById('pix-amount-input');
+      const pxKey = document.getElementById('pix-key-input');
+      const pxMerchant = document.getElementById('pix-merchant-input');
+      const pxCity = document.getElementById('pix-city-input');
+      const pxBank = document.getElementById('pix-bank-input');
+      const pxSub = document.getElementById('pix-subtitle-input');
+      if (pxTitle) state.worshipData.pix.title = pxTitle.value;
+      if (pxType) state.worshipData.pix.type = pxType.value;
+      if (pxAmount) state.worshipData.pix.amount = pxAmount.value;
+      if (pxKey) state.worshipData.pix.key = pxKey.value;
+      if (pxMerchant) state.worshipData.pix.merchant = pxMerchant.value;
+      if (pxCity) state.worshipData.pix.city = pxCity.value;
+      if (pxBank) state.worshipData.pix.bank = pxBank.value;
+      if (pxSub) state.worshipData.pix.subtitle = pxSub.value;
+
+      const vinPhrase = document.getElementById('vinheta-phrase-input');
+      const vinSub = document.getElementById('vinheta-sub-input');
+      if (vinPhrase) state.worshipData.vinheta.phrase = vinPhrase.value;
+      if (vinSub) state.worshipData.vinheta.sub = vinSub.value;
+
+      renderAll(true);
+    }
+
     // --- CONTROLES DE UPLOAD DA FOTO DO QR CODE REAL E LAYOUT (PIX) ---
     function setPixLayout(layout) {
       state.worshipData.pix.layout = layout;
@@ -3581,6 +3615,11 @@ Minha vida é tua, Senhor</textarea>
       const clearGoogleBtn = document.getElementById('btn-clear-google-slides');
       if (clearGoogleBtn) {
         clearGoogleBtn.classList.toggle('hidden', !state.presentation.googleEmbedUrl);
+      }
+      const gslidesControls = document.getElementById('gslides-remote-controls');
+      if (gslidesControls) {
+        gslidesControls.classList.toggle('hidden', !state.presentation.googleEmbedUrl);
+        gslidesControls.classList.toggle('flex', Boolean(state.presentation.googleEmbedUrl));
       }
 
       document.getElementById('stage-blackout-overlay').style.display = state.blackout ? 'flex' : 'none';
