@@ -2667,57 +2667,139 @@
       const first = files[0];
       const lower = first.name.toLowerCase();
 
-      if (lower.endsWith('.pdf') && typeof pdfjsLib !== 'undefined') {
-        showToast('Renderizando páginas do PDF...');
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const buf = await first.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
-        const rendered = [];
-        for (let p = 1; p <= pdf.numPages; p++) {
-          const page = await pdf.getPage(p);
-          const vp = page.getViewport({ scale: 1.5 });
-          const canvas = document.createElement('canvas');
-          canvas.width = vp.width;
-          canvas.height = vp.height;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          rendered.push({ type: 'image', src: canvas.toDataURL('image/jpeg', 0.88), title: `Página ${p}` });
+      try {
+        if (lower.endsWith('.ppt') && !lower.endsWith('.pptx')) {
+          showToast('Formato .ppt antigo não suportado. Salve no PowerPoint como .pptx ou .pdf.');
+          return;
         }
-        state.presentation.slides = rendered;
-        state.presentation.currentSlideIndex = 0;
-        updateSlidesStatusUI(first.name, rendered.length);
-        renderAll(true);
-      } else if (lower.endsWith('.pptx') && typeof JSZip !== 'undefined') {
-        showToast('Lendo slides do PowerPoint (.pptx)...');
-        const zip = await JSZip.loadAsync(await first.arrayBuffer());
-        const slideKeys = Object.keys(zip.files)
-          .filter(k => /^ppt\/slides\/slide\d+\.xml$/.test(k))
-          .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
-        const extracted = [];
-        for (const key of slideKeys) {
-          const xml = await zip.files[key].async('text');
-          const matches = [...xml.matchAll(/<a:t[^>]*>(.*?)<\/a:t>/g)].map(m => m[1]);
-          extracted.push({
-            type: 'pptx-card',
-            title: matches[0] || `Slide ${extracted.length + 1}`,
-            body: matches.slice(1).join(' ')
-          });
-        }
-        state.presentation.slides = extracted;
-        state.presentation.currentSlideIndex = 0;
-        updateSlidesStatusUI(first.name, extracted.length);
-        renderAll(true);
-      } else {
-        const imgSlides = [];
-        for (const f of files.filter(x => x.type.startsWith('image/'))) {
-          const url = await blobToDataURL(f);
-          imgSlides.push({ type: 'image', src: url, title: f.name });
-        }
-        if (imgSlides.length) {
-          state.presentation.slides = imgSlides;
+
+        if (lower.endsWith('.pdf')) {
+          if (typeof pdfjsLib === 'undefined') {
+            showToast('Biblioteca de PDF ainda carregando. Tente novamente em 2 segundos.');
+            return;
+          }
+          showToast('Renderizando páginas do PDF...');
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const buf = await first.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          const rendered = [];
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const vp = page.getViewport({ scale: 1.5 });
+            const canvas = document.createElement('canvas');
+            canvas.width = vp.width;
+            canvas.height = vp.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+            rendered.push({ type: 'image', src: canvas.toDataURL('image/jpeg', 0.88), title: `Página ${p}` });
+          }
+          state.presentation.sourceType = 'file';
+          state.presentation.slides = rendered;
           state.presentation.currentSlideIndex = 0;
-          updateSlidesStatusUI(imgSlides.length > 1 ? `${imgSlides.length} imagens` : first.name, imgSlides.length);
-          renderAll(true);
+          updateSlidesStatusUI(first.name, rendered.length);
+          switchMainMode('slides');
+          showToast(`${rendered.length} páginas carregadas!`);
+        } else if (lower.endsWith('.pptx')) {
+          if (typeof JSZip === 'undefined') {
+            showToast('Leitor de PowerPoint carregando. Tente novamente em 2 segundos.');
+            return;
+          }
+          showToast('Lendo slides do PowerPoint (.pptx)...');
+          const zip = await JSZip.loadAsync(await first.arrayBuffer());
+          const slideKeys = Object.keys(zip.files)
+            .filter(k => /^ppt\/slides\/slide\d+\.xml$/.test(k))
+            .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
+
+          if (!slideKeys.length) {
+            showToast('Nenhum slide encontrado dentro deste arquivo .pptx.');
+            return;
+          }
+
+          const parser = new DOMParser();
+          const extracted = [];
+
+          for (let idx = 0; idx < slideKeys.length; idx++) {
+            const key = slideKeys[idx];
+            const slideNum = key.match(/\d+/)[0];
+            const xml = await zip.files[key].async('text');
+            const doc = parser.parseFromString(xml, 'application/xml');
+
+            const paragraphs = [];
+            const pNodes = doc.getElementsByTagNameNS('*', 'p');
+            for (let i = 0; i < pNodes.length; i++) {
+              const tNodes = pNodes[i].getElementsByTagNameNS('*', 't');
+              let line = '';
+              for (let j = 0; j < tNodes.length; j++) {
+                line += tNodes[j].textContent || '';
+              }
+              if (line.trim()) paragraphs.push(line.trim());
+            }
+
+            // Verifica se o slide possui imagem vinculada
+            let embeddedImgSrc = null;
+            const relPath = `ppt/slides/_rels/slide${slideNum}.xml.rels`;
+            if (zip.files[relPath]) {
+              const relXml = await zip.files[relPath].async('text');
+              const relDoc = parser.parseFromString(relXml, 'application/xml');
+              const rels = relDoc.getElementsByTagName('Relationship');
+              for (let r = 0; r < rels.length; r++) {
+                const target = rels[r].getAttribute('Target') || '';
+                const typeAttr = rels[r].getAttribute('Type') || '';
+                if (typeAttr.includes('/image') && target) {
+                  const cleanTarget = target.replace(/^\.\.\//, 'ppt/');
+                  const mediaFile = zip.files[cleanTarget] || zip.files[`ppt/${target.replace(/^\/+/, '')}`];
+                  if (mediaFile) {
+                    const ext = cleanTarget.split('.').pop().toLowerCase();
+                    const mime = ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
+                    const b64 = await mediaFile.async('base64');
+                    embeddedImgSrc = `data:${mime};base64,${b64}`;
+                    break;
+                  }
+                }
+              }
+            }
+
+            if (embeddedImgSrc && paragraphs.length === 0) {
+              extracted.push({
+                type: 'image',
+                src: embeddedImgSrc,
+                title: `Slide ${idx + 1}`
+              });
+            } else {
+              extracted.push({
+                type: 'pptx-card',
+                title: paragraphs[0] || `Slide ${idx + 1}`,
+                body: paragraphs.slice(1).join('\n'),
+                imageSrc: embeddedImgSrc
+              });
+            }
+          }
+
+          state.presentation.sourceType = 'file';
+          state.presentation.slides = extracted;
+          state.presentation.currentSlideIndex = 0;
+          updateSlidesStatusUI(first.name, extracted.length);
+          switchMainMode('slides');
+          showToast(`${extracted.length} slides carregados com sucesso!`);
+        } else {
+          const imgSlides = [];
+          for (const f of files.filter(x => x.type.startsWith('image/'))) {
+            const url = await blobToDataURL(f);
+            imgSlides.push({ type: 'image', src: url, title: f.name });
+          }
+          if (imgSlides.length) {
+            state.presentation.sourceType = 'file';
+            state.presentation.slides = imgSlides;
+            state.presentation.currentSlideIndex = 0;
+            updateSlidesStatusUI(imgSlides.length > 1 ? `${imgSlides.length} imagens` : first.name, imgSlides.length);
+            switchMainMode('slides');
+            showToast(`${imgSlides.length} ${imgSlides.length === 1 ? 'imagem carregada' : 'imagens carregadas'}!`);
+          } else {
+            showToast('Formato não suportado. Use .pptx, .pdf ou imagens (.png/.jpg).');
+          }
         }
+      } catch (err) {
+        console.error('Erro ao processar apresentação:', err);
+        showToast('Erro ao abrir a apresentação. Tente exportar o arquivo em .pdf ou .pptx.');
       }
     }
 
@@ -3618,10 +3700,23 @@
         if (slide.type === 'image') {
           return `<div class="${slideTransClass} absolute inset-0 w-full h-full bg-black flex items-center justify-center"><img src="${slide.src}" class="w-full h-full object-contain" /></div>`;
         }
+        if (slide.imageSrc) {
+          return `
+            <div class="${slideTransClass} w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-6 px-6">
+              <div class="flex-1 text-left">
+                <h2 style="color:${textColor}; font-family:${fontFam}; ${shadowCss}" class="${isLive ? 'text-4xl' : 'text-lg'} font-extrabold mb-3">${escapeHtml(slide.title)}</h2>
+                <p style="color:${textColor}; ${shadowCss}" class="${isLive ? 'text-xl' : 'text-xs'} opacity-90 leading-relaxed whitespace-pre-line">${escapeHtml(slide.body)}</p>
+              </div>
+              <div class="shrink-0">
+                <img src="${slide.imageSrc}" alt="" class="${isLive ? 'max-h-[55vh]' : 'max-h-36'} w-auto rounded-xl object-contain shadow-lg" />
+              </div>
+            </div>
+          `;
+        }
         return `
           <div class="${slideTransClass} max-w-3xl px-6">
-            <h2 style="color:${textColor}; font-family:${fontFam};" class="${isLive ? 'text-4xl' : 'text-xl'} font-extrabold mb-3">${escapeHtml(slide.title)}</h2>
-            <p style="color:${textColor};" class="${isLive ? 'text-xl' : 'text-xs'} opacity-85 leading-relaxed">${escapeHtml(slide.body)}</p>
+            <h2 style="color:${textColor}; font-family:${fontFam}; ${shadowCss}" class="${isLive ? 'text-4xl' : 'text-xl'} font-extrabold mb-3">${escapeHtml(slide.title)}</h2>
+            <p style="color:${textColor}; ${shadowCss}" class="${isLive ? 'text-xl' : 'text-xs'} opacity-85 leading-relaxed whitespace-pre-line">${escapeHtml(slide.body)}</p>
           </div>
         `;
       }
