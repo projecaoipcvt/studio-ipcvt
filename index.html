@@ -131,16 +131,26 @@
     <!-- Esquerda: Logo IPCVT -->
     <div class="flex items-center gap-2.5 shrink-0">
       <div class="bg-[#0F7A4A]/20 border border-[#0F7A4A]/50 px-2.5 py-1.5 rounded-lg flex items-center justify-center">
-        <svg class="h-5 w-auto text-white" viewBox="0 0 360 155" fill="currentColor" aria-label="Logo IPCVT">
-          <path d="M12 52 H44 V94 H31 V65 H12 Z" />
-          <path d="M62 12 H76 V34 H96 V48 H76 V84 H62 V48 H42 V34 H62 Z" />
-          <circle cx="114" cy="48" r="9.5" />
-          <rect x="106" y="65" width="16" height="58" rx="3" />
-          <path d="M138 65 H153 V73 C158 67 166 63 176 63 C194 63 206 76 206 94 C206 112 194 125 176 125 C166 125 158 121 154 115 V146 H138 Z M172 77 C161 77 153 84 153 94 C153 104 161 111 172 111 C183 111 190 104 190 94 C190 84 183 77 172 77 Z" />
-          <path d="M254 84 C251 79 246 76 239 76 C228 76 221 84 221 94 C221 104 228 112 239 112 C246 112 251 109 254 104 L267 112 C261 120 251 125 239 125 C219 125 205 112 205 94 C205 76 219 63 239 63 C251 63 261 68 267 76 Z" />
-          <path d="M266 65 H283 L296 105 L309 65 H325 L304 123 H288 Z" />
-          <path d="M326 48 H341 V65 H354 V78 H341 V103 C341 108 344 110 349 110 H354 V123 H346 C332 123 326 116 326 103 V78 H318 V65 H326 Z" />
-          <circle cx="348" cy="54" r="6.5" />
+        <svg class="h-5 w-auto text-white" viewBox="0 0 385 170" fill="currentColor" aria-label="Logo IPCVT">
+          <!-- Canto geométrico esquerdo -->
+          <rect x="12" y="58" width="38" height="14" rx="4.5" />
+          <rect x="36" y="58" width="14" height="44" rx="4.5" />
+          <!-- Cruz arredondada -->
+          <rect x="74" y="14" width="15" height="76" rx="5" />
+          <rect x="55" y="34" width="53" height="15" rx="5" />
+          <!-- Letra i -->
+          <circle cx="118" cy="54" r="9.5" />
+          <rect x="109.5" y="71" width="17" height="62" rx="4.5" />
+          <!-- Letra p -->
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M142 71 H158 V78 C163 72 171 69 180 69 C199 69 212 83 212 102 C212 121 199 135 180 135 C171 135 163 132 159 126 V154 C159 156.5 157 158 154.5 158 H146.5 C144 158 142 156.5 142 154 Z M177 83 C166 83 158 91 158 102 C158 113 166 121 177 121 C188 121 195 113 195 102 C195 91 188 83 177 83 Z" />
+          <!-- Letra c -->
+          <path d="M264 89 C261 84 256 82 249 82 C238 82 231 90 231 102 C231 114 238 122 249 122 C256 122 261 120 264 115 C265.5 113 268 112.5 270 113.8 L275 117 C277 118.3 277.5 121 276 123 C270 131 260 135 249 135 C228 135 214 121 214 102 C214 83 228 69 249 69 C260 69 270 73 276 81 C277.5 83 277 85.7 275 87 L270 90.2 C268 91.5 265.5 91 264 89 Z" />
+          <!-- Letra v -->
+          <path d="M277 75 C276 72.5 277.8 71 280.5 71 H291 C293 71 294.5 72.2 295.2 74 L308 112 L320.8 74 C321.5 72.2 323 71 325 71 H335.5 C338.2 71 340 72.5 339 75 L317 130 C316.2 132 314.5 133 312.5 133 H303.5 C301.5 133 299.8 132 299 130 Z" />
+          <!-- Letra t -->
+          <path d="M342 54 C342 51.8 343.8 50 346 50 H354 C356.2 50 358 51.8 358 54 V71 H367 C369.2 71 371 72.8 371 75 V81 C371 83.2 369.2 85 367 85 H358 V112 C358 117.5 360.5 119.5 366 119.5 H367.5 C369.5 119.5 371 121 371 123 V129 C371 131.2 369.2 133 367 133 H362 C348 133 342 126 342 112 V85 H335 C332.8 85 331 83.2 331 81 V75 C331 72.8 332.8 71 335 71 H342 Z" />
+          <!-- Ponto final -->
+          <circle cx="375" cy="59" r="7" />
         </svg>
       </div>
       <div class="hidden xl:flex flex-col">
@@ -360,15 +370,46 @@
         <div id="liturgy-form-moment" class="hidden bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 flex-col gap-2">
           <span class="text-xs font-bold text-white">Adicionar Momento da Liturgia</span>
           <div class="flex flex-wrap gap-1">
-            <button type="button" onclick="quickFillLiturgyMoment('Oração Inicial', 'Adoração e Louvor')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Oração Inicial</button>
-            <button type="button" onclick="quickFillLiturgyMoment('Confissão de Pecados', 'Leitura Responsiva')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Confissão</button>
-            <button type="button" onclick="quickFillLiturgyMoment('Dízimos e Ofertas', 'Gratidão ao Senhor')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Ofertório</button>
-            <button type="button" onclick="quickFillLiturgyMoment('Pregação da Palavra', 'Exposição Bíblica')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Pregação</button>
-            <button type="button" onclick="quickFillLiturgyMoment('Santa Ceia do Senhor', 'Comunhão')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Santa Ceia</button>
+            <button type="button" onclick="quickFillLiturgyMoment('Acolhida', 'Sejam todos bem-vindos à casa do Senhor!')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Acolhida</button>
+            <button type="button" onclick="quickFillLiturgyMoment('Oração Inicial', 'Oremos ao Senhor nosso Deus')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Oração Inicial</button>
+            <button type="button" onclick="quickFillLiturgyMoment('Confissão de Pecados', 'Senhor, tem misericórdia de nós')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Confissão</button>
+            <button type="button" onclick="quickFillLiturgyMoment('Dízimos e Ofertas', 'Cada um contribua segundo propôs no coração')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Ofertório</button>
+            <button type="button" onclick="quickFillLiturgyMoment('Santa Ceia do Senhor', 'Fazei isto em memória de mim')" class="px-2 py-0.5 rounded bg-[#242424] hover:bg-[#0F7A4A] text-[10px] text-white cursor-pointer">Santa Ceia</button>
           </div>
-          <input id="lit-moment-title" type="text" placeholder="Título do momento" class="bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <input id="lit-moment-sub" type="text" placeholder="Subtítulo ou responsável (opcional)" class="bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <div>
+            <label class="text-[10px] text-[#A3A3A3] block mb-1">Nome do Momento (identificação na lista)</label>
+            <input id="lit-moment-title" type="text" placeholder="Ex: Acolhida, Oração, Santa Ceia..." class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-[10px] text-[#A3A3A3] block mb-1">Texto para Projetar no Telão (cada linha vira um slide)</label>
+            <textarea id="lit-moment-text" rows="3" placeholder="Digite exatamente o texto que vai aparecer no telão..." class="w-full bg-[#0F0F0F] border border-[#2E2E2E] rounded-lg p-2 text-xs text-white resize-none"></textarea>
+          </div>
           <button type="button" onclick="addLiturgyMomentItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-bold cursor-pointer">Adicionar Momento</button>
+        </div>
+
+        <!-- Painel de Edição de Item Existente da Ordem do Culto -->
+        <div id="liturgy-edit-box" class="hidden bg-[#16261E] border border-[#0F7A4A] rounded-xl p-2.5 flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span id="lit-edit-header" class="text-xs font-bold text-[#22C55E]">Editando Item</span>
+            <button type="button" onclick="closeLiturgyEditor()" class="text-[11px] text-[#A3A3A3] hover:text-white cursor-pointer">Cancelar</button>
+          </div>
+          <div>
+            <label id="lit-edit-title-label" class="text-[10px] text-[#A3A3A3] block mb-1">Nome / Título na Ordem do Culto</label>
+            <div class="flex gap-1.5">
+              <input id="lit-edit-title" type="text" placeholder="Nome do momento ou título" class="flex-1 min-w-0 bg-[#0D0D0D] border border-[#2E2E2E] focus:border-[#22C55E] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white" />
+              <select id="lit-edit-version" class="hidden bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2 py-1.5 text-xs text-white">
+                <option value="ARA">ARA</option>
+                <option value="NVI">NVI</option>
+                <option value="ACF">ACF</option>
+                <option value="NVT">NVT</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label id="lit-edit-lines-label" class="text-[10px] text-[#A3A3A3] block mb-1">Texto que será projetado no telão (1 slide por linha)</label>
+            <textarea id="lit-edit-lines" rows="4" placeholder="Digite o texto que aparecerá no telão..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] focus:border-[#22C55E] focus:outline-none rounded-lg p-2 text-xs text-white resize-none"></textarea>
+          </div>
+          <button type="button" onclick="saveEditedLiturgyItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-bold cursor-pointer">Salvar Alterações</button>
         </div>
 
         <!-- Lista Ordenada do Culto do Dia -->
@@ -1386,16 +1427,18 @@
         return `<img src="${state.brand.customLogoDataUrl}" alt="Logo" style="height:${heightPx}px; width:auto; object-fit:contain;" />`;
       }
       return `
-        <svg style="height:${heightPx}px; width:auto; color:${color};" viewBox="0 0 360 155" fill="currentColor" aria-label="IPCVT">
-          <path d="M12 52 H44 V94 H31 V65 H12 Z" />
-          <path d="M62 12 H76 V34 H96 V48 H76 V84 H62 V48 H42 V34 H62 Z" />
-          <circle cx="114" cy="48" r="9.5" />
-          <rect x="106" y="65" width="16" height="58" rx="3" />
-          <path d="M138 65 H153 V73 C158 67 166 63 176 63 C194 63 206 76 206 94 C206 112 194 125 176 125 C166 125 158 121 154 115 V146 H138 Z M172 77 C161 77 153 84 153 94 C153 104 161 111 172 111 C183 111 190 104 190 94 C190 84 183 77 172 77 Z" />
-          <path d="M254 84 C251 79 246 76 239 76 C228 76 221 84 221 94 C221 104 228 112 239 112 C246 112 251 109 254 104 L267 112 C261 120 251 125 239 125 C219 125 205 112 205 94 C205 76 219 63 239 63 C251 63 261 68 267 76 Z" />
-          <path d="M266 65 H283 L296 105 L309 65 H325 L304 123 H288 Z" />
-          <path d="M326 48 H341 V65 H354 V78 H341 V103 C341 108 344 110 349 110 H354 V123 H346 C332 123 326 116 326 103 V78 H318 V65 H326 Z" />
-          <circle cx="348" cy="54" r="6.5" />
+        <svg style="height:${heightPx}px; width:auto; color:${color}; shape-rendering:geometricPrecision;" viewBox="0 0 385 170" fill="currentColor" aria-label="IPCVT">
+          <rect x="12" y="58" width="38" height="14" rx="4.5" />
+          <rect x="36" y="58" width="14" height="44" rx="4.5" />
+          <rect x="74" y="14" width="15" height="76" rx="5" />
+          <rect x="55" y="34" width="53" height="15" rx="5" />
+          <circle cx="118" cy="54" r="9.5" />
+          <rect x="109.5" y="71" width="17" height="62" rx="4.5" />
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M142 71 H158 V78 C163 72 171 69 180 69 C199 69 212 83 212 102 C212 121 199 135 180 135 C171 135 163 132 159 126 V154 C159 156.5 157 158 154.5 158 H146.5 C144 158 142 156.5 142 154 Z M177 83 C166 83 158 91 158 102 C158 113 166 121 177 121 C188 121 195 113 195 102 C195 91 188 83 177 83 Z" />
+          <path d="M264 89 C261 84 256 82 249 82 C238 82 231 90 231 102 C231 114 238 122 249 122 C256 122 261 120 264 115 C265.5 113 268 112.5 270 113.8 L275 117 C277 118.3 277.5 121 276 123 C270 131 260 135 249 135 C228 135 214 121 214 102 C214 83 228 69 249 69 C260 69 270 73 276 81 C277.5 83 277 85.7 275 87 L270 90.2 C268 91.5 265.5 91 264 89 Z" />
+          <path d="M277 75 C276 72.5 277.8 71 280.5 71 H291 C293 71 294.5 72.2 295.2 74 L308 112 L320.8 74 C321.5 72.2 323 71 325 71 H335.5 C338.2 71 340 72.5 339 75 L317 130 C316.2 132 314.5 133 312.5 133 H303.5 C301.5 133 299.8 132 299 130 Z" />
+          <path d="M342 54 C342 51.8 343.8 50 346 50 H354 C356.2 50 358 51.8 358 54 V71 H367 C369.2 71 371 72.8 371 75 V81 C371 83.2 369.2 85 367 85 H358 V112 C358 117.5 360.5 119.5 366 119.5 H367.5 C369.5 119.5 371 121 371 123 V129 C371 131.2 369.2 133 367 133 H362 C348 133 342 126 342 112 V85 H335 C332.8 85 331 83.2 331 81 V75 C331 72.8 332.8 71 335 71 H342 Z" />
+          <circle cx="375" cy="59" r="7" />
         </svg>
       `;
     }
@@ -2041,21 +2084,29 @@
       switchMainMode('liturgy');
     }
 
-    function quickFillLiturgyMoment(title, sub) {
+    function quickFillLiturgyMoment(title, text) {
       document.getElementById('lit-moment-title').value = title;
-      document.getElementById('lit-moment-sub').value = sub;
+      document.getElementById('lit-moment-text').value = text;
     }
 
     function addLiturgyMomentItem() {
       const title = document.getElementById('lit-moment-title')?.value.trim();
-      const sub = document.getElementById('lit-moment-sub')?.value.trim();
-      if (!title) return;
-      const item = { id: `lit_${Date.now()}`, type: 'moment', title, subtitle: sub, lines: [title] };
+      const rawText = document.getElementById('lit-moment-text')?.value.trim();
+      if (!title && !rawText) return;
+      const lines = rawText
+        ? rawText.split('\n').map(l => l.trim()).filter(Boolean)
+        : [title];
+      const item = {
+        id: `lit_${Date.now()}`,
+        type: 'moment',
+        title: title || lines[0],
+        lines
+      };
       state.liturgy.items.push(item);
       state.liturgy.activeItemId = item.id;
       state.liturgy.sceneIndex = 0;
       document.getElementById('lit-moment-title').value = '';
-      document.getElementById('lit-moment-sub').value = '';
+      document.getElementById('lit-moment-text').value = '';
       persistLiturgyItems();
       switchMainMode('liturgy');
     }
@@ -2084,6 +2135,7 @@
 
     function deleteLiturgyItem(id, e) {
       if (e) e.stopPropagation();
+      if (editingLiturgyItemId === id) closeLiturgyEditor();
       state.liturgy.items = state.liturgy.items.filter(i => i.id !== id);
       if (state.liturgy.activeItemId === id) {
         state.liturgy.activeItemId = state.liturgy.items[0]?.id || null;
@@ -2094,12 +2146,115 @@
       renderAll(true);
     }
 
+    let editingLiturgyItemId = null;
+
+    function openLiturgyEditor(id, e) {
+      if (e) e.stopPropagation();
+      const item = state.liturgy.items.find(i => i.id === id);
+      if (!item) return;
+
+      editingLiturgyItemId = id;
+      const box = document.getElementById('liturgy-edit-box');
+      const header = document.getElementById('lit-edit-header');
+      const titleLabel = document.getElementById('lit-edit-title-label');
+      const titleInput = document.getElementById('lit-edit-title');
+      const versionSel = document.getElementById('lit-edit-version');
+      const linesLabel = document.getElementById('lit-edit-lines-label');
+      const linesTa = document.getElementById('lit-edit-lines');
+
+      if (!box) return;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+
+      if (item.type === 'song') {
+        header.textContent = 'Editando Canção';
+        titleLabel.textContent = 'Título da Canção';
+        titleInput.value = item.title || '';
+        versionSel.classList.add('hidden');
+        linesLabel.textContent = 'Versos da Canção (1 slide por linha)';
+        linesTa.value = (item.lines || []).join('\n');
+      } else if (item.type === 'bible') {
+        header.textContent = 'Editando Leitura Bíblica';
+        titleLabel.textContent = 'Referência Bíblica';
+        titleInput.value = item.ref || item.title.replace(/\s*\([^)]*\)$/, '');
+        versionSel.classList.remove('hidden');
+        versionSel.value = item.version || 'ARA';
+        linesLabel.textContent = 'Versículos (1 slide por linha)';
+        linesTa.value = (item.lines || []).join('\n');
+      } else {
+        header.textContent = 'Editando Momento da Liturgia';
+        titleLabel.textContent = 'Nome do Momento (identificação no computador)';
+        titleInput.value = item.title || '';
+        versionSel.classList.add('hidden');
+        linesLabel.textContent = 'Texto para Projetar no Telão (1 slide por linha)';
+        const existingLines = (item.lines && item.lines.length)
+          ? item.lines
+          : (item.subtitle ? [item.subtitle] : [item.title]);
+        linesTa.value = existingLines.join('\n');
+      }
+
+      renderLiturgyList();
+      titleInput.focus();
+    }
+
+    function closeLiturgyEditor() {
+      editingLiturgyItemId = null;
+      const box = document.getElementById('liturgy-edit-box');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+      renderLiturgyList();
+    }
+
+    function saveEditedLiturgyItem() {
+      if (!editingLiturgyItemId) return;
+      const item = state.liturgy.items.find(i => i.id === editingLiturgyItemId);
+      if (!item) return;
+
+      const rawTitle = document.getElementById('lit-edit-title')?.value.trim();
+      if (!rawTitle) {
+        showToast('Preencha o nome/título antes de salvar.');
+        return;
+      }
+
+      const lines = (document.getElementById('lit-edit-lines')?.value || '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (item.type === 'song') {
+        item.title = rawTitle;
+        item.lines = lines.length ? lines : [rawTitle];
+      } else if (item.type === 'bible') {
+        const version = document.getElementById('lit-edit-version')?.value || 'ARA';
+        item.ref = rawTitle;
+        item.version = version;
+        item.title = `${rawTitle} (${version})`;
+        item.lines = lines.length ? lines : [rawTitle];
+      } else {
+        item.title = rawTitle;
+        delete item.subtitle;
+        item.lines = lines.length ? lines : [rawTitle];
+      }
+
+      if (state.liturgy.activeItemId === item.id && state.liturgy.sceneIndex >= item.lines.length) {
+        state.liturgy.sceneIndex = 0;
+      }
+
+      persistLiturgyItems();
+      closeLiturgyEditor();
+      renderAll(true);
+      showToast('Item da ordem do culto atualizado!');
+    }
+
     function resetDefaultLiturgy() {
+      closeLiturgyEditor();
       state.liturgy.items = [
-        { id: 'lit_def_1', type: 'moment', title: 'Oração Inicial & Prelúdio', subtitle: 'Igreja Presbiteriana • IPCVT', lines: ['Oração Inicial & Prelúdio'] },
+        { id: 'lit_def_1', type: 'moment', title: 'Acolhida', lines: ['Sejam todos muito bem-vindos à Casa do Senhor!'] },
         { id: 'lit_def_2', type: 'bible', title: 'Salmos 23:1-3 (ARA)', ref: 'Salmos 23:1-3', version: 'ARA', lines: ['1 O SENHOR é o meu pastor; nada me faltará.', '2 Ele me faz repousar em pastos verdejantes. Leva-me para junto das águas de descanso;', '3 refrigera-me a alma. Guia-me pelas veredas da justiça por amor do seu nome.'] },
         { id: 'lit_def_3', type: 'song', title: 'Tu és fiel, Senhor', lines: PRESET_SONGS[0].lyrics.split('\n').filter(Boolean) },
-        { id: 'lit_def_4', type: 'moment', title: 'Exposição da Palavra', subtitle: 'Mensagem Bíblica', lines: ['Exposição da Palavra'] }
+        { id: 'lit_def_4', type: 'moment', title: 'Exposição da Palavra', lines: ['Abramos a Palavra de Deus'] }
       ];
       state.liturgy.activeItemId = state.liturgy.items[0].id;
       state.liturgy.sceneIndex = 0;
@@ -2135,19 +2290,24 @@
       const typeIcons = { song: '🎵', bible: '📖', moment: '🕊️' };
       list.innerHTML = state.liturgy.items.map((item, idx) => {
         const active = item.id === state.liturgy.activeItemId;
+        const isEditing = item.id === editingLiturgyItemId;
+        const previewSub = item.type === 'moment'
+          ? (item.lines?.[0] || item.subtitle || 'Sem texto')
+          : `${item.lines.length} slides`;
         return `
-          <div onclick="selectLiturgyItem('${item.id}')" class="p-2 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${active ? 'bg-[#0F7A4A]/20 border-[#0F7A4A] text-white' : 'bg-[#1B1B1B] border-[#2E2E2E] text-[#CCCCCC] hover:border-[#444]'}">
+          <div onclick="selectLiturgyItem('${item.id}')" class="p-2 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2 ${isEditing ? 'bg-[#16261E] border-[#22C55E] ring-1 ring-[#22C55E]/40 text-white' : active ? 'bg-[#0F7A4A]/20 border-[#0F7A4A] text-white' : 'bg-[#1B1B1B] border-[#2E2E2E] text-[#CCCCCC] hover:border-[#444]'}">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-xs">${typeIcons[item.type] || '•'}</span>
                 <span class="text-xs font-bold truncate">${escapeHtml(item.title)}</span>
               </div>
-              <span class="text-[10px] text-[#8E8E8E] block truncate">${item.type === 'moment' ? escapeHtml(item.subtitle || 'Liturgia') : `${item.lines.length} slides`}</span>
+              <span class="text-[10px] text-[#8E8E8E] block truncate">${escapeHtml(previewSub)}</span>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="moveLiturgyItem(${idx}, -1, event)" class="px-1.5 py-0.5 rounded bg-[#252525] hover:bg-[#333] text-[10px] text-white cursor-pointer">↑</button>
-              <button type="button" onclick="moveLiturgyItem(${idx}, 1, event)" class="px-1.5 py-0.5 rounded bg-[#252525] hover:bg-[#333] text-[10px] text-white cursor-pointer">↓</button>
-              <button type="button" onclick="deleteLiturgyItem('${item.id}', event)" class="px-1.5 py-0.5 rounded bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-[10px] cursor-pointer">✕</button>
+              <button type="button" onclick="openLiturgyEditor('${item.id}', event)" title="Editar item" class="px-1.5 py-0.5 rounded bg-[#0F7A4A]/25 hover:bg-[#0F7A4A] text-[#22C55E] hover:text-white text-[10px] font-semibold cursor-pointer">Editar</button>
+              <button type="button" onclick="moveLiturgyItem(${idx}, -1, event)" title="Subir" class="px-1.5 py-0.5 rounded bg-[#252525] hover:bg-[#333] text-[10px] text-white cursor-pointer">↑</button>
+              <button type="button" onclick="moveLiturgyItem(${idx}, 1, event)" title="Descer" class="px-1.5 py-0.5 rounded bg-[#252525] hover:bg-[#333] text-[10px] text-white cursor-pointer">↓</button>
+              <button type="button" onclick="deleteLiturgyItem('${item.id}', event)" title="Excluir" class="px-1.5 py-0.5 rounded bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white text-[10px] cursor-pointer">✕</button>
             </div>
           </div>
         `;
@@ -3269,10 +3429,14 @@
       } else if (mode === 'liturgy') {
         renderLiturgyList();
         const activeItem = getActiveLiturgyItem();
-        const isMultiScene = activeItem && (activeItem.type === 'song' || activeItem.type === 'bible');
-        playerControls.classList.toggle('hidden', !isMultiScene);
-        timeline.classList.toggle('hidden', !isMultiScene);
-        timelineTitle.textContent = activeItem?.type === 'bible' ? 'Versículos da leitura' : 'Cenas da canção do culto';
+        const hasMultipleSlides = activeItem && Array.isArray(activeItem.lines) && activeItem.lines.length > 1;
+        playerControls.classList.toggle('hidden', !hasMultipleSlides);
+        timeline.classList.toggle('hidden', !hasMultipleSlides);
+        timelineTitle.textContent = activeItem?.type === 'bible'
+          ? 'Versículos da leitura'
+          : activeItem?.type === 'moment'
+            ? 'Slides do momento'
+            : 'Cenas da canção do culto';
       } else if (mode === 'slides') {
         const isFileSrc = state.presentation.sourceType === 'file';
         playerControls.classList.toggle('hidden', !isFileSrc);
@@ -3466,15 +3630,14 @@
       if (state.mainMode === 'liturgy') {
         const item = getActiveLiturgyItem();
         if (!item) return `<p style="color:${textColor};" class="text-sm">Adicione itens ao Culto do Dia</p>`;
-        const lineText = item.lines[state.liturgy.sceneIndex] || item.lines[0] || item.title;
+        const lineText = (item.lines && item.lines[state.liturgy.sceneIndex]) || (item.lines && item.lines[0]) || item.subtitle || item.title;
         const basePx = (isLive ? 48 : 24) * (vis.fontScale / 100) * ratioScale;
 
         if (item.type === 'moment') {
           return `
-            <div class="${slideTransClass} flex flex-col items-center max-w-3xl">
-              <span style="background:${accent};" class="text-white text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 rounded-full mb-3">Liturgia IPCVT</span>
-              <h1 style="color:${textColor}; font-family:${fontFam}; font-size:${Math.round(basePx * 1.15)}px; ${shadowCss}" class="font-extrabold leading-tight">${escapeHtml(item.title)}</h1>
-              ${item.subtitle ? `<p style="color:${textColor};" class="mt-2 ${isLive ? 'text-xl' : 'text-xs'} opacity-80">${escapeHtml(item.subtitle)}</p>` : ''}
+            <div class="${slideTransClass} w-full max-w-4xl">
+              <p style="color:${textColor}; font-family:${fontFam}; font-size:${Math.round(basePx)}px; letter-spacing:${vis.letterSpacing}px; text-transform:${vis.textCase}; text-align:${vis.textAlign}; ${shadowCss}"
+                 class="${lyricAnimClass} font-extrabold leading-snug whitespace-pre-line">${escapeHtml(lineText)}</p>
             </div>
           `;
         }
