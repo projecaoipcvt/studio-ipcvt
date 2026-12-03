@@ -132,24 +132,16 @@
     <div class="flex items-center gap-2.5 shrink-0">
       <div class="bg-[#0F7A4A]/20 border border-[#0F7A4A]/50 px-2.5 py-1.5 rounded-lg flex items-center justify-center">
         <svg class="h-5 w-auto text-white" viewBox="0 0 385 170" fill="currentColor" aria-label="Logo IPCVT">
-          <!-- Canto geométrico esquerdo -->
           <rect x="12" y="58" width="38" height="14" rx="4.5" />
           <rect x="36" y="58" width="14" height="44" rx="4.5" />
-          <!-- Cruz arredondada -->
           <rect x="74" y="14" width="15" height="76" rx="5" />
           <rect x="55" y="34" width="53" height="15" rx="5" />
-          <!-- Letra i -->
           <circle cx="118" cy="54" r="9.5" />
           <rect x="109.5" y="71" width="17" height="62" rx="4.5" />
-          <!-- Letra p -->
           <path fill-rule="evenodd" clip-rule="evenodd" d="M142 71 H158 V78 C163 72 171 69 180 69 C199 69 212 83 212 102 C212 121 199 135 180 135 C171 135 163 132 159 126 V154 C159 156.5 157 158 154.5 158 H146.5 C144 158 142 156.5 142 154 Z M177 83 C166 83 158 91 158 102 C158 113 166 121 177 121 C188 121 195 113 195 102 C195 91 188 83 177 83 Z" />
-          <!-- Letra c -->
           <path d="M264 89 C261 84 256 82 249 82 C238 82 231 90 231 102 C231 114 238 122 249 122 C256 122 261 120 264 115 C265.5 113 268 112.5 270 113.8 L275 117 C277 118.3 277.5 121 276 123 C270 131 260 135 249 135 C228 135 214 121 214 102 C214 83 228 69 249 69 C260 69 270 73 276 81 C277.5 83 277 85.7 275 87 L270 90.2 C268 91.5 265.5 91 264 89 Z" />
-          <!-- Letra v -->
           <path d="M277 75 C276 72.5 277.8 71 280.5 71 H291 C293 71 294.5 72.2 295.2 74 L308 112 L320.8 74 C321.5 72.2 323 71 325 71 H335.5 C338.2 71 340 72.5 339 75 L317 130 C316.2 132 314.5 133 312.5 133 H303.5 C301.5 133 299.8 132 299 130 Z" />
-          <!-- Letra t -->
           <path d="M342 54 C342 51.8 343.8 50 346 50 H354 C356.2 50 358 51.8 358 54 V71 H367 C369.2 71 371 72.8 371 75 V81 C371 83.2 369.2 85 367 85 H358 V112 C358 117.5 360.5 119.5 366 119.5 H367.5 C369.5 119.5 371 121 371 123 V129 C371 131.2 369.2 133 367 133 H362 C348 133 342 126 342 112 V85 H335 C332.8 85 331 83.2 331 81 V75 C331 72.8 332.8 71 335 71 H342 Z" />
-          <!-- Ponto final -->
           <circle cx="375" cy="59" r="7" />
         </svg>
       </div>
@@ -159,13 +151,9 @@
       </div>
     </div>
 
-    <!-- Centro: Seletor de Modos -->
+    <!-- Centro: Nova Ordem das Abas (Culto do Dia -> Telas do Culto -> Apresentações -> Wallpapers -> Lyrics) -->
     <nav class="flex items-center bg-[#1A1A1A] p-1 rounded-xl border border-[#2E2E2E] overflow-x-auto">
-      <button type="button" id="tab-mode-lyrics" onclick="switchMainMode('lyrics')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#0F7A4A] text-white shadow cursor-pointer shrink-0">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
-        <span>Lyrics</span>
-      </button>
-      <button type="button" id="tab-mode-liturgy" onclick="switchMainMode('liturgy')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer shrink-0">
+      <button type="button" id="tab-mode-liturgy" onclick="switchMainMode('liturgy')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-[#0F7A4A] text-white shadow cursor-pointer shrink-0">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
         <span>Culto do Dia</span>
       </button>
@@ -181,11 +169,14 @@
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         <span>Wallpapers</span>
       </button>
+      <button type="button" id="tab-mode-lyrics" onclick="switchMainMode('lyrics')" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-[#A3A3A3] hover:text-white cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+        <span>Lyrics</span>
+      </button>
     </nav>
 
     <!-- Direita: Exportar/Importar Pacote + 2ª Tela + Ao Vivo -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <!-- Exportar e Importar Pacote do Culto -->
       <button type="button" onclick="exportWorshipPackage()" title="Exportar toda a programação do culto (letras, wallpapers, vinheta e temas) para abrir no PC da igreja" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1B1B1B] hover:bg-[#262626] border border-[#2E2E2E] text-[#D4D4D4] hover:text-white transition cursor-pointer">
         <svg class="w-3.5 h-3.5 text-[#22C55E]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
         <span class="hidden lg:inline">Exportar</span>
@@ -227,103 +218,8 @@
     <!-- =================================================================== -->
     <section class="w-full lg:w-[330px] xl:w-[355px] bg-[#141414] border-b lg:border-b-0 lg:border-r border-[#2E2E2E] p-3.5 flex flex-col overflow-y-auto shrink-0">
 
-      <!-- MODO 1: LYRICS ANIMADOS -->
-      <div id="left-panel-lyrics" class="flex flex-col h-full gap-3">
-        <!-- Importar .txt -->
-        <div id="txt-dropzone"
-             ondragover="handleTxtDragOver(event)"
-             ondragleave="handleTxtDragLeave(event)"
-             ondrop="handleTxtDrop(event)"
-             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#0F7A4A] rounded-xl p-2.5 transition-colors">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="text-xs font-bold text-white block">Importar Letra (.txt)</span>
-              <span class="text-[10px] text-[#8E8E8E]">Arraste arquivos .txt ou selecione</span>
-            </div>
-            <label for="txt-file-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-[11px] font-semibold transition shrink-0">
-              + Arquivo .txt
-            </label>
-            <input id="txt-file-input" type="file" accept=".txt,text/plain" multiple onchange="handleTxtFileInputChange(event)" class="hidden" />
-          </div>
-          <div class="flex items-center justify-between mt-2 pt-2 border-t border-[#282828] text-[10px]">
-            <span class="text-[#8E8E8E]">Ao importar:</span>
-            <div class="flex items-center gap-1">
-              <button type="button" id="txt-mode-replace" onclick="setTxtImportMode('replace')" class="px-2 py-0.5 rounded bg-[#0F7A4A] text-white font-semibold cursor-pointer">Substituir</button>
-              <button type="button" id="txt-mode-append" onclick="setTxtImportMode('append')" class="px-2 py-0.5 rounded bg-[#252525] text-[#A3A3A3] hover:text-white cursor-pointer">Adicionar</button>
-            </div>
-          </div>
-          <div id="imported-txt-list-box" class="hidden mt-2 pt-2 border-t border-[#282828]">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] font-bold text-[#22C55E]">Músicas importadas:</span>
-              <button type="button" onclick="clearImportedTxtList()" class="text-[10px] text-[#8E8E8E] hover:text-white cursor-pointer">Limpar</button>
-            </div>
-            <div id="imported-txt-pills" class="flex flex-wrap gap-1 max-h-14 overflow-y-auto"></div>
-          </div>
-        </div>
-
-        <!-- Buscar Letra -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5">
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-semibold text-white">Buscar letra por nome</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider bg-[#0F7A4A] text-white px-1.5 py-0.5 rounded">Online + Hinário</span>
-          </div>
-          <div class="flex gap-1.5">
-            <input id="song-search-input" type="text" placeholder="Ex: Tu és fiel, Grande é o Senhor..." onkeydown="if(event.key==='Enter') searchSongLyrics()" class="flex-1 min-w-0 bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#0F7A4A] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#666]" />
-            <button type="button" onclick="searchSongLyrics()" class="bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0">Buscar</button>
-          </div>
-          <div id="search-results-box" class="hidden mt-2 max-h-28 overflow-y-auto space-y-1 border-t border-[#2A2A2A] pt-2"></div>
-          <div class="mt-2 flex flex-wrap gap-1">
-            <button type="button" onclick="loadPresetSong(0)" class="text-[10px] bg-[#242424] hover:bg-[#2F2F2F] text-[#CCCCCC] px-2 py-0.5 rounded-md border border-[#333] cursor-pointer">Tu és fiel</button>
-            <button type="button" onclick="loadPresetSong(1)" class="text-[10px] bg-[#242424] hover:bg-[#2F2F2F] text-[#CCCCCC] px-2 py-0.5 rounded-md border border-[#333] cursor-pointer">Quão grande é o meu Deus</button>
-            <button type="button" onclick="loadPresetSong(2)" class="text-[10px] bg-[#242424] hover:bg-[#2F2F2F] text-[#CCCCCC] px-2 py-0.5 rounded-md border border-[#333] cursor-pointer">Santo Espírito</button>
-          </div>
-        </div>
-
-        <!-- Textarea da Letra -->
-        <div class="flex-1 flex flex-col min-h-[140px]">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-bold text-white">Sua letra</span>
-            <span id="lyrics-line-counter" class="text-[11px] bg-[#222222] text-[#A3A3A3] px-2 py-0.5 rounded-full border border-[#2E2E2E]">0 cenas</span>
-          </div>
-          <textarea id="lyrics-textarea" oninput="handleLyricsInput()" placeholder="Cole ou digite a letra aqui..." class="flex-1 w-full bg-[#0E0E0E] border border-[#2E2E2E] focus:border-[#0F7A4A] focus:outline-none rounded-xl p-2.5 text-xs leading-relaxed text-white resize-none font-normal"></textarea>
-        </div>
-
-        <!-- Palavra em Destaque -->
-        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white">Palavra em Destaque</span>
-            <span id="highlight-scene-badge" class="text-[10px] font-semibold bg-[#0F7A4A]/20 text-[#22C55E] border border-[#0F7A4A]/40 px-2 py-0.5 rounded-full">Cena 1</span>
-          </div>
-          <div id="scene-word-chips" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto p-1.5 bg-[#111111] rounded-lg border border-[#262626]"></div>
-          <div class="grid grid-cols-3 gap-1">
-            <button type="button" id="hl-style-stage" onclick="setHighlightStyle('stage')" class="py-1 px-1.5 rounded-md text-[10px] font-semibold bg-[#0F7A4A] text-white transition cursor-pointer">Palco</button>
-            <button type="button" id="hl-style-glow" onclick="setHighlightStyle('glow')" class="py-1 px-1.5 rounded-md text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] hover:text-white transition cursor-pointer">Cor + Brilho</button>
-            <button type="button" id="hl-style-box" onclick="setHighlightStyle('box')" class="py-1 px-1.5 rounded-md text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] hover:text-white transition cursor-pointer">Faixa</button>
-          </div>
-          <div class="flex items-center justify-between pt-1 border-t border-[#262626]">
-            <button type="button" onclick="autoHighlightAllScenes()" class="text-[10px] font-semibold text-[#22C55E] hover:underline cursor-pointer">Auto-destacar cenas</button>
-            <button type="button" onclick="clearAllHighlights()" class="text-[10px] text-[#8E8E8E] hover:text-white cursor-pointer">Limpar destaques</button>
-          </div>
-        </div>
-
-        <!-- Divisão e Gerar Cenas -->
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between text-xs text-[#A3A3A3]">
-            <span>Dividir por:</span>
-            <select id="split-mode-select" onchange="generateScenesFromLyrics()" class="bg-[#1B1B1B] border border-[#2E2E2E] text-white text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-[#0F7A4A]">
-              <option value="line">1 linha por cena</option>
-              <option value="two-lines">2 linhas por cena</option>
-              <option value="stanza">Estrofes (linha em branco)</option>
-            </select>
-          </div>
-          <button type="button" onclick="generateScenesFromLyrics(true)" class="w-full py-2 rounded-xl bg-[#0F7A4A] hover:bg-[#0A5C36] text-white font-bold text-xs shadow-lg shadow-[#0F7A4A]/20 transition cursor-pointer">
-            Gerar cenas no palco
-          </button>
-        </div>
-      </div>
-
-      <!-- MODO 2: CULTO DO DIA (LITURGIA) -->
-      <div id="left-panel-liturgy" class="hidden flex-col h-full gap-3">
+      <!-- MODO 1: CULTO DO DIA (LITURGIA) -->
+      <div id="left-panel-liturgy" class="flex flex-col h-full gap-3">
         <div class="flex items-center justify-between">
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider bg-[#0F7A4A] text-white px-2 py-0.5 rounded-full">Liturgia</span>
@@ -332,7 +228,6 @@
           <span id="liturgy-count-badge" class="text-[11px] font-semibold bg-[#222222] text-[#22C55E] border border-[#2E2E2E] px-2.5 py-0.5 rounded-full">0 itens</span>
         </div>
 
-        <!-- Botões para adicionar Canção, Versículo ou Momento -->
         <div class="grid grid-cols-3 gap-1.5">
           <button type="button" id="lit-add-tab-song" onclick="toggleLiturgyAdder('song')" class="py-2 px-2 rounded-xl bg-[#0F7A4A] text-white text-[11px] font-bold transition cursor-pointer">+ Canção</button>
           <button type="button" id="lit-add-tab-bible" onclick="toggleLiturgyAdder('bible')" class="py-2 px-2 rounded-xl bg-[#1F1F1F] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] text-[11px] font-bold transition cursor-pointer">+ Versículo</button>
@@ -387,7 +282,7 @@
           <button type="button" onclick="addLiturgyMomentItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-bold cursor-pointer">Adicionar Momento</button>
         </div>
 
-        <!-- Painel de Edição de Item Existente da Ordem do Culto -->
+        <!-- Painel de Edição de Item Existente -->
         <div id="liturgy-edit-box" class="hidden bg-[#16261E] border border-[#0F7A4A] rounded-xl p-2.5 flex-col gap-2">
           <div class="flex items-center justify-between">
             <span id="lit-edit-header" class="text-xs font-bold text-[#22C55E]">Editando Item</span>
@@ -422,7 +317,7 @@
         </div>
       </div>
 
-      <!-- MODO 3: TELAS DO CULTO -->
+      <!-- MODO 2: TELAS DO CULTO -->
       <div id="left-panel-screens" class="hidden flex-col h-full gap-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider bg-[#0F7A4A] text-white px-2 py-0.5 rounded-full">Telas do Culto</span>
@@ -520,7 +415,6 @@
             </div>
           </div>
 
-          <!-- Layout e Estilo do QR -->
           <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 flex flex-col gap-2">
             <div class="flex items-center justify-between">
               <span class="text-xs text-[#A3A3A3]">Layout:</span>
@@ -614,7 +508,7 @@
         </div>
       </div>
 
-      <!-- MODO 4: APRESENTAÇÕES (PPTX / PDF / GOOGLE SLIDES) -->
+      <!-- MODO 3: APRESENTAÇÕES (PPTX / PDF / GOOGLE SLIDES) -->
       <div id="left-panel-slides" class="hidden flex-col h-full gap-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider bg-[#0F7A4A] text-white px-2 py-0.5 rounded-full">Slides na 2ª Tela</span>
@@ -636,6 +530,9 @@
             <label for="slides-file-input" class="mt-2.5 inline-block cursor-pointer px-3.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-semibold transition">Selecionar Arquivo</label>
             <input id="slides-file-input" type="file" accept=".pptx,.pdf,image/*" multiple onchange="handleSlidesFileChange(event)" class="hidden" />
           </div>
+          <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 text-[10px] text-[#A3A3A3] leading-relaxed">
+            💡 <strong class="text-white">Dica de fidelidade:</strong> O leitor preserva o layout original, imagens, cores e fontes do seu <strong class="text-white">.pptx</strong> sem alterar a diagramação. Para manter transições e animações nativas do PowerPoint/Google, use a aba <strong class="text-[#22C55E]">Google Slides</strong> ao lado.
+          </div>
           <div id="slides-file-status" class="hidden bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span id="slides-file-name" class="font-semibold text-white truncate">apresentacao.pptx</span>
@@ -652,7 +549,7 @@
 
         <div id="slides-panel-google" class="hidden flex-col gap-2.5 flex-1">
           <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-3 flex flex-col gap-2">
-            <label class="text-xs font-bold text-white">Link do Google Apresentações</label>
+            <label class="text-xs font-bold text-white">Link do Google Apresentações (com animações)</label>
             <input id="google-slides-url-input" type="url" placeholder="https://docs.google.com/presentation/d/..." class="w-full bg-[#0E0E0E] border border-[#2E2E2E] focus:border-[#0F7A4A] focus:outline-none rounded-lg px-2.5 py-2 text-xs text-white" />
             <div class="flex gap-1.5">
               <button type="button" onclick="loadGoogleSlidesUrl()" class="flex-1 py-2 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white font-bold text-xs transition cursor-pointer">Carregar no Telão</button>
@@ -678,7 +575,7 @@
         </label>
       </div>
 
-      <!-- MODO 5: WALLPAPERS & TELA DE DESCANSO POR EVENTO -->
+      <!-- MODO 4: WALLPAPERS & TELA DE DESCANSO POR EVENTO -->
       <div id="left-panel-wallpapers" class="hidden flex-col h-full gap-3">
         <div class="flex items-center justify-between">
           <div>
@@ -750,25 +647,120 @@
         </div>
       </div>
 
+      <!-- MODO 5: LYRICS ANIMADOS (ÚLTIMA ABA) -->
+      <div id="left-panel-lyrics" class="hidden flex-col h-full gap-3">
+        <!-- Importar .txt -->
+        <div id="txt-dropzone"
+             ondragover="handleTxtDragOver(event)"
+             ondragleave="handleTxtDragLeave(event)"
+             ondrop="handleTxtDrop(event)"
+             class="bg-[#1B1B1B] border border-dashed border-[#3A3A3A] hover:border-[#0F7A4A] rounded-xl p-2.5 transition-colors">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-white block">Importar Letra (.txt)</span>
+              <span class="text-[10px] text-[#8E8E8E]">Arraste arquivos .txt ou selecione</span>
+            </div>
+            <label for="txt-file-input" class="cursor-pointer px-2.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-[11px] font-semibold transition shrink-0">
+              + Arquivo .txt
+            </label>
+            <input id="txt-file-input" type="file" accept=".txt,text/plain" multiple onchange="handleTxtFileInputChange(event)" class="hidden" />
+          </div>
+          <div class="flex items-center justify-between mt-2 pt-2 border-t border-[#282828] text-[10px]">
+            <span class="text-[#8E8E8E]">Ao importar:</span>
+            <div class="flex items-center gap-1">
+              <button type="button" id="txt-mode-replace" onclick="setTxtImportMode('replace')" class="px-2 py-0.5 rounded bg-[#0F7A4A] text-white font-semibold cursor-pointer">Substituir</button>
+              <button type="button" id="txt-mode-append" onclick="setTxtImportMode('append')" class="px-2 py-0.5 rounded bg-[#252525] text-[#A3A3A3] hover:text-white cursor-pointer">Adicionar</button>
+            </div>
+          </div>
+          <div id="imported-txt-list-box" class="hidden mt-2 pt-2 border-t border-[#282828]">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] font-bold text-[#22C55E]">Músicas importadas:</span>
+              <button type="button" onclick="clearImportedTxtList()" class="text-[10px] text-[#8E8E8E] hover:text-white cursor-pointer">Limpar</button>
+            </div>
+            <div id="imported-txt-pills" class="flex flex-wrap gap-1 max-h-14 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Buscar Letra -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-white">Buscar letra por nome</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider bg-[#0F7A4A] text-white px-1.5 py-0.5 rounded">Online + Hinário</span>
+          </div>
+          <div class="flex gap-1.5">
+            <input id="song-search-input" type="text" placeholder="Ex: Tu és fiel, Grande é o Senhor..." onkeydown="if(event.key==='Enter') searchSongLyrics()" class="flex-1 min-w-0 bg-[#0F0F0F] border border-[#2E2E2E] focus:border-[#0F7A4A] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-[#666]" />
+            <button type="button" onclick="searchSongLyrics()" class="bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition cursor-pointer shrink-0">Buscar</button>
+          </div>
+          <div id="search-results-box" class="hidden mt-2 max-h-28 overflow-y-auto space-y-1 border-t border-[#2A2A2A] pt-2"></div>
+          <div class="mt-2 flex flex-wrap gap-1">
+            <button type="button" onclick="loadPresetSong(0)" class="text-[10px] bg-[#242424] hover:bg-[#2F2F2F] text-[#CCCCCC] px-2 py-0.5 rounded-md border border-[#333] cursor-pointer">Tu és fiel</button>
+            <button type="button" onclick="loadPresetSong(1)" class="text-[10px] bg-[#242424] hover:bg-[#2F2F2F] text-[#CCCCCC] px-2 py-0.5 rounded-md border border-[#333] cursor-pointer">Quão grande é o meu Deus</button>
+            <button type="button" onclick="loadPresetSong(2)" class="text-[10px] bg-[#242424] hover:bg-[#2F2F2F] text-[#CCCCCC] px-2 py-0.5 rounded-md border border-[#333] cursor-pointer">Santo Espírito</button>
+          </div>
+        </div>
+
+        <!-- Textarea da Letra -->
+        <div class="flex-1 flex flex-col min-h-[140px]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-bold text-white">Sua letra</span>
+            <span id="lyrics-line-counter" class="text-[11px] bg-[#222222] text-[#A3A3A3] px-2 py-0.5 rounded-full border border-[#2E2E2E]">0 cenas</span>
+          </div>
+          <textarea id="lyrics-textarea" oninput="handleLyricsInput()" placeholder="Cole ou digite a letra aqui..." class="flex-1 w-full bg-[#0E0E0E] border border-[#2E2E2E] focus:border-[#0F7A4A] focus:outline-none rounded-xl p-2.5 text-xs leading-relaxed text-white resize-none font-normal"></textarea>
+        </div>
+
+        <!-- Palavra em Destaque -->
+        <div class="bg-[#1B1B1B] border border-[#2E2E2E] rounded-xl p-2.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white">Palavra em Destaque</span>
+            <span id="highlight-scene-badge" class="text-[10px] font-semibold bg-[#0F7A4A]/20 text-[#22C55E] border border-[#0F7A4A]/40 px-2 py-0.5 rounded-full">Cena 1</span>
+          </div>
+          <div id="scene-word-chips" class="flex flex-wrap gap-1 max-h-20 overflow-y-auto p-1.5 bg-[#111111] rounded-lg border border-[#262626]"></div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" id="hl-style-stage" onclick="setHighlightStyle('stage')" class="py-1 px-1.5 rounded-md text-[10px] font-semibold bg-[#0F7A4A] text-white transition cursor-pointer">Palco</button>
+            <button type="button" id="hl-style-glow" onclick="setHighlightStyle('glow')" class="py-1 px-1.5 rounded-md text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] hover:text-white transition cursor-pointer">Cor + Brilho</button>
+            <button type="button" id="hl-style-box" onclick="setHighlightStyle('box')" class="py-1 px-1.5 rounded-md text-[10px] font-semibold bg-[#242424] text-[#A3A3A3] hover:text-white transition cursor-pointer">Faixa</button>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#262626]">
+            <button type="button" onclick="autoHighlightAllScenes()" class="text-[10px] font-semibold text-[#22C55E] hover:underline cursor-pointer">Auto-destacar cenas</button>
+            <button type="button" onclick="clearAllHighlights()" class="text-[10px] text-[#8E8E8E] hover:text-white cursor-pointer">Limpar destaques</button>
+          </div>
+        </div>
+
+        <!-- Divisão e Gerar Cenas -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between text-xs text-[#A3A3A3]">
+            <span>Dividir por:</span>
+            <select id="split-mode-select" onchange="generateScenesFromLyrics()" class="bg-[#1B1B1B] border border-[#2E2E2E] text-white text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-[#0F7A4A]">
+              <option value="line">1 linha por cena</option>
+              <option value="two-lines">2 linhas por cena</option>
+              <option value="stanza">Estrofes (linha em branco)</option>
+            </select>
+          </div>
+          <button type="button" onclick="generateScenesFromLyrics(true)" class="w-full py-2 rounded-xl bg-[#0F7A4A] hover:bg-[#0A5C36] text-white font-bold text-xs shadow-lg shadow-[#0F7A4A]/20 transition cursor-pointer">
+            Gerar cenas no palco
+          </button>
+        </div>
+      </div>
+
     </section>
 
     <!-- =================================================================== -->
     <!-- COLUNA 2 — MEIO: O PALCO (PREVIEW EM TEMPO REAL)                    -->
     <!-- =================================================================== -->
-    <section class="flex-1 bg-[#0B0B0B] p-3.5 sm:p-5 flex flex-col justify-between overflow-y-auto min-w-0">
+    <section class="flex-1 bg-[#0B0B0B] p-3.5 sm:p-4 flex flex-col gap-3 overflow-hidden min-w-0">
 
-      <!-- Barra superior do palco -->
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <!-- Barra superior do palco (z-20 e shrink-0 para nunca ser coberta pelo palco) -->
+      <div class="relative z-20 shrink-0 flex flex-wrap items-center justify-between gap-2 bg-[#121212] border border-[#262626] rounded-xl px-3 py-2">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full bg-[#22C55E]"></span>
-          <span id="stage-header-label" class="text-xs font-semibold text-[#D4D4D4]">Palco / Saída Telão (16:9)</span>
-          <span id="stage-mode-indicator" class="text-[11px] bg-[#1C1C1C] text-[#A3A3A3] px-2.5 py-0.5 rounded-full border border-[#2E2E2E]">Lyrics Animados</span>
+          <span id="stage-header-label" class="text-xs font-semibold text-[#D4D4D4]">Palco / Saída Telão (4:3)</span>
+          <span id="stage-mode-indicator" class="text-[11px] bg-[#1C1C1C] text-[#A3A3A3] px-2.5 py-0.5 rounded-full border border-[#2E2E2E]">Culto do Dia</span>
         </div>
 
         <div class="flex items-center gap-1.5">
-          <div class="flex items-center bg-[#171717] p-0.5 rounded-lg border border-[#2E2E2E]">
-            <button type="button" id="stage-aspect-16-9" onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#0F7A4A] text-white transition cursor-pointer">16:9</button>
-            <button type="button" id="stage-aspect-4-3" onclick="setAspectRatio('4:3')" class="px-2 py-0.5 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer">4:3</button>
+          <div class="flex items-center bg-[#1B1B1B] p-0.5 rounded-lg border border-[#2E2E2E]">
+            <button type="button" id="stage-aspect-4-3" onclick="setAspectRatio('4:3')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0F7A4A] text-white transition cursor-pointer">4:3</button>
+            <button type="button" id="stage-aspect-16-9" onclick="setAspectRatio('16:9')" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white transition cursor-pointer">16:9</button>
           </div>
           <button type="button" id="btn-stage-wallpaper" onclick="toggleQuickWallpaper()" title="Projetar Wallpaper de Descanso Ativo (Tecla W)" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] hover:bg-[#2A2A2A] border border-[#2E2E2E] text-[#D4D4D4] transition cursor-pointer">
             🖼️ Descanso (W)
@@ -782,9 +774,9 @@
         </div>
       </div>
 
-      <!-- Quadro Central 16:9 ou 4:3 -->
-      <div class="flex-1 flex items-center justify-center min-h-[240px]">
-        <div id="stage-viewport" class="relative w-full max-w-4xl aspect-video bg-black rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl">
+      <!-- Quadro Central 16:9 ou 4:3 contido com altura flexível para nunca sobrepor controles -->
+      <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden py-1">
+        <div id="stage-viewport" class="relative w-full max-w-xl max-h-full aspect-[4/3] bg-black rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl">
           <canvas id="stage-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           <video id="stage-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"></video>
           <img id="stage-bg-image" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
@@ -794,7 +786,7 @@
           <div id="stage-brand-watermark" class="absolute top-3.5 left-4 z-20 pointer-events-none transition-all duration-200 flex items-center"></div>
 
           <!-- Conteúdo da Cena -->
-          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center"></div>
+          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-5 sm:p-8 text-center overflow-hidden"></div>
 
           <!-- Camada Blackout -->
           <div id="stage-blackout-overlay" class="hidden absolute inset-0 bg-black z-30 flex items-center justify-center">
@@ -803,8 +795,8 @@
         </div>
       </div>
 
-      <!-- Controles de Navegação Manual (Setas) -->
-      <div id="lyrics-player-controls" class="mt-3 bg-[#151515] border border-[#2E2E2E] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+      <!-- Controles de Navegação Manual (Setas - z-20 e shrink-0) -->
+      <div id="lyrics-player-controls" class="relative z-20 shrink-0 bg-[#151515] border border-[#2E2E2E] rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <button type="button" onclick="prevScene()" class="px-3 py-1.5 rounded-lg bg-[#222222] hover:bg-[#2F2F2F] text-white text-xs font-bold transition cursor-pointer">← Anterior</button>
           <button type="button" onclick="nextScene()" class="px-3.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-bold transition cursor-pointer">Próxima →</button>
@@ -813,8 +805,8 @@
         <span class="hidden sm:inline text-[11px] text-[#777]">Atalhos: ← / → / Espaço</span>
       </div>
 
-      <!-- Barra de Miniaturas das Cenas -->
-      <div id="scenes-timeline-wrapper" class="mt-2.5">
+      <!-- Barra de Miniaturas das Cenas (shrink-0) -->
+      <div id="scenes-timeline-wrapper" class="relative z-20 shrink-0">
         <div class="flex items-center justify-between mb-1">
           <span id="timeline-strip-title" class="text-[11px] font-semibold text-[#A3A3A3]">Cenas da música (clique para projetar)</span>
         </div>
@@ -936,7 +928,6 @@
 
       <!-- SUB-PAINEL 3: TEXTO & TIPOGRAFIA -->
       <div id="vpanel-text" class="hidden flex-col gap-3">
-        <!-- Importar Fonte -->
         <div id="font-dropzone"
              ondragover="handleFontDragOver(event)"
              ondragleave="handleFontDragLeave(event)"
@@ -957,7 +948,6 @@
           <div id="font-list-container" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
         </div>
 
-        <!-- Animação das Letras & Transição -->
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="text-[11px] text-[#A3A3A3] block mb-1">Entrada da Letra</label>
@@ -1056,8 +1046,8 @@
         <div>
           <label class="text-xs text-[#A3A3A3] block mb-1.5">Proporção do Telão</label>
           <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" id="brand-aspect-16-9" onclick="setAspectRatio('16:9')" class="py-1.5 rounded-lg text-xs font-bold bg-[#0F7A4A] text-white cursor-pointer">16:9 Widescreen</button>
-            <button type="button" id="brand-aspect-4-3" onclick="setAspectRatio('4:3')" class="py-1.5 rounded-lg text-xs font-bold bg-[#1F1F1F] text-[#A3A3A3] cursor-pointer">4:3 Clássico</button>
+            <button type="button" id="brand-aspect-4-3" onclick="setAspectRatio('4:3')" class="py-1.5 rounded-lg text-xs font-bold bg-[#0F7A4A] text-white cursor-pointer">4:3 Clássico</button>
+            <button type="button" id="brand-aspect-16-9" onclick="setAspectRatio('16:9')" class="py-1.5 rounded-lg text-xs font-bold bg-[#1F1F1F] text-[#A3A3A3] cursor-pointer">16:9 Widescreen</button>
           </div>
         </div>
 
@@ -1124,7 +1114,7 @@
     const isProjectorWindow = new URLSearchParams(window.location.search).get('mode') === 'projector';
 
     // =========================================================================
-    // 1. TEMAS PRESET (INICIANDO COM VERDE PRESBITERIANO IPB)
+    // 1. TEMAS PRESET
     // =========================================================================
     const PRESET_THEMES = [
       { id: 'ipb-green', name: 'Verde Presbiteriano', sub: 'identidade IPB', bg1: '#051A11', bg2: '#0F7A4A', accent: '#22C55E', textColor: '#FFFFFF', fontFamily: "'Montserrat', sans-serif", anim: 'waves' },
@@ -1162,7 +1152,7 @@
     ];
 
     // =========================================================================
-    // 2. INDEXEDDB PARA ARQUIVOS DE MÍDIA (VÍDEOS / FUNDOS / VINHETAS)
+    // 2. INDEXEDDB PARA ARQUIVOS DE MÍDIA
     // =========================================================================
     const DB_NAME = 'ipcvt_studio_media_db';
     const STORE_NAME = 'media_blobs';
@@ -1222,13 +1212,13 @@
     }
 
     // =========================================================================
-    // 3. ESTADO GLOBAL REATIVO
+    // 3. ESTADO GLOBAL REATIVO (INICIANDO EM CULTO DO DIA)
     // =========================================================================
     const state = {
-      mainMode: 'lyrics',
+      mainMode: 'liturgy',
       worshipScreen: 'countdown',
       activeVisualTab: 'theme',
-      aspectRatio: '16:9',
+      aspectRatio: '4:3',
       scenes: [],
       currentIndex: 0,
       highlightedWords: {},
@@ -1336,7 +1326,6 @@
     };
 
     const activeObjectUrls = new Map();
-    const bgPulseTimers = { stage: 0, live: 0 };
     let countdownInterval = null;
     let lastStageSignature = '';
     let lastLiveSignature = '';
@@ -1560,7 +1549,7 @@
 
         const snap = pkg.stateSnapshot;
         Object.assign(state, {
-          aspectRatio: snap.aspectRatio || '16:9',
+          aspectRatio: snap.aspectRatio || '4:3',
           scenes: snap.scenes || [],
           currentIndex: 0,
           highlightedWords: snap.highlightedWords || {},
@@ -2424,7 +2413,6 @@
       });
     }
 
-    // PIX QR Code Upload & EMV
     function setPixQrSource(src) {
       state.worshipData.pix.qrSource = src;
       document.getElementById('pix-src-upload').className = src === 'upload'
@@ -2631,7 +2619,7 @@
     }
 
     // =========================================================================
-    // 10. APRESENTAÇÕES (PPTX / PDF / IMAGENS / GOOGLE SLIDES)
+    // 10. APRESENTAÇÕES (PPTX FIEL À POSIÇÃO ORIGINAL / PDF / GOOGLE SLIDES)
     // =========================================================================
     function switchSlidesSourceType(type) {
       state.presentation.sourceType = type;
@@ -2678,19 +2666,19 @@
             showToast('Biblioteca de PDF ainda carregando. Tente novamente em 2 segundos.');
             return;
           }
-          showToast('Renderizando páginas do PDF...');
+          showToast('Renderizando páginas do PDF em alta definição...');
           pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
           const buf = await first.arrayBuffer();
           const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
           const rendered = [];
           for (let p = 1; p <= pdf.numPages; p++) {
             const page = await pdf.getPage(p);
-            const vp = page.getViewport({ scale: 1.5 });
+            const vp = page.getViewport({ scale: 1.8 });
             const canvas = document.createElement('canvas');
             canvas.width = vp.width;
             canvas.height = vp.height;
             await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-            rendered.push({ type: 'image', src: canvas.toDataURL('image/jpeg', 0.88), title: `Página ${p}` });
+            rendered.push({ type: 'image', src: canvas.toDataURL('image/jpeg', 0.92), title: `Página ${p}` });
           }
           state.presentation.sourceType = 'file';
           state.presentation.slides = rendered;
@@ -2703,8 +2691,23 @@
             showToast('Leitor de PowerPoint carregando. Tente novamente em 2 segundos.');
             return;
           }
-          showToast('Lendo slides do PowerPoint (.pptx)...');
+          showToast('Carregando slides originais do PowerPoint (.pptx)...');
           const zip = await JSZip.loadAsync(await first.arrayBuffer());
+          const parser = new DOMParser();
+
+          // Lê as dimensões exatas da apresentação em EMUs (ex: 12192000 x 6858000 = 16:9)
+          let slideW = 12192000;
+          let slideH = 6858000;
+          if (zip.files['ppt/presentation.xml']) {
+            const presXml = await zip.files['ppt/presentation.xml'].async('text');
+            const presDoc = parser.parseFromString(presXml, 'application/xml');
+            const sldSz = presDoc.getElementsByTagNameNS('*', 'sldSz')[0];
+            if (sldSz) {
+              slideW = Number(sldSz.getAttribute('cx')) || slideW;
+              slideH = Number(sldSz.getAttribute('cy')) || slideH;
+            }
+          }
+
           const slideKeys = Object.keys(zip.files)
             .filter(k => /^ppt\/slides\/slide\d+\.xml$/.test(k))
             .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]));
@@ -2714,7 +2717,6 @@
             return;
           }
 
-          const parser = new DOMParser();
           const extracted = [];
 
           for (let idx = 0; idx < slideKeys.length; idx++) {
@@ -2723,25 +2725,15 @@
             const xml = await zip.files[key].async('text');
             const doc = parser.parseFromString(xml, 'application/xml');
 
-            const paragraphs = [];
-            const pNodes = doc.getElementsByTagNameNS('*', 'p');
-            for (let i = 0; i < pNodes.length; i++) {
-              const tNodes = pNodes[i].getElementsByTagNameNS('*', 't');
-              let line = '';
-              for (let j = 0; j < tNodes.length; j++) {
-                line += tNodes[j].textContent || '';
-              }
-              if (line.trim()) paragraphs.push(line.trim());
-            }
-
-            // Verifica se o slide possui imagem vinculada
-            let embeddedImgSrc = null;
+            // Mapeia relacionamentos rId -> mídia embutida
+            const relMap = {};
             const relPath = `ppt/slides/_rels/slide${slideNum}.xml.rels`;
             if (zip.files[relPath]) {
               const relXml = await zip.files[relPath].async('text');
               const relDoc = parser.parseFromString(relXml, 'application/xml');
               const rels = relDoc.getElementsByTagName('Relationship');
               for (let r = 0; r < rels.length; r++) {
+                const rId = rels[r].getAttribute('Id');
                 const target = rels[r].getAttribute('Target') || '';
                 const typeAttr = rels[r].getAttribute('Type') || '';
                 if (typeAttr.includes('/image') && target) {
@@ -2751,27 +2743,120 @@
                     const ext = cleanTarget.split('.').pop().toLowerCase();
                     const mime = ext === 'png' ? 'image/png' : ext === 'gif' ? 'image/gif' : 'image/jpeg';
                     const b64 = await mediaFile.async('base64');
-                    embeddedImgSrc = `data:${mime};base64,${b64}`;
-                    break;
+                    relMap[rId] = `data:${mime};base64,${b64}`;
                   }
                 }
               }
             }
 
-            if (embeddedImgSrc && paragraphs.length === 0) {
-              extracted.push({
-                type: 'image',
-                src: embeddedImgSrc,
-                title: `Slide ${idx + 1}`
-              });
-            } else {
-              extracted.push({
-                type: 'pptx-card',
-                title: paragraphs[0] || `Slide ${idx + 1}`,
-                body: paragraphs.slice(1).join('\n'),
-                imageSrc: embeddedImgSrc
-              });
+            // Cor de fundo do slide (se houver)
+            let slideBgColor = '#111111';
+            const bgNode = doc.getElementsByTagNameNS('*', 'bg')[0];
+            if (bgNode) {
+              const srgb = bgNode.getElementsByTagNameNS('*', 'srgbClr')[0];
+              if (srgb && srgb.getAttribute('val')) {
+                slideBgColor = `#${srgb.getAttribute('val')}`;
+              }
             }
+
+            const elements = [];
+            let firstTitle = `Slide ${idx + 1}`;
+            const spTree = doc.getElementsByTagNameNS('*', 'spTree')[0];
+
+            if (spTree) {
+              for (let c = 0; c < spTree.children.length; c++) {
+                const node = spTree.children[c];
+                const localName = node.localName;
+
+                // Extrai caixa de posição/dimensão xfrm (off x,y + ext cx,cy)
+                const xfrm = node.getElementsByTagNameNS('*', 'xfrm')[0];
+                if (!xfrm) continue;
+                const off = xfrm.getElementsByTagNameNS('*', 'off')[0];
+                const ext = xfrm.getElementsByTagNameNS('*', 'ext')[0];
+                if (!off || !ext) continue;
+
+                const xPct = (Number(off.getAttribute('x') || 0) / slideW) * 100;
+                const yPct = (Number(off.getAttribute('y') || 0) / slideH) * 100;
+                const wPct = (Number(ext.getAttribute('cx') || 0) / slideW) * 100;
+                const hPct = (Number(ext.getAttribute('cy') || 0) / slideH) * 100;
+
+                if (localName === 'pic') {
+                  const blip = node.getElementsByTagNameNS('*', 'blip')[0];
+                  const embedId = blip ? (blip.getAttribute('r:embed') || blip.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'embed')) : null;
+                  if (embedId && relMap[embedId]) {
+                    elements.push({
+                      kind: 'image',
+                      x: xPct,
+                      y: yPct,
+                      w: wPct,
+                      h: hPct,
+                      src: relMap[embedId]
+                    });
+                  }
+                } else if (localName === 'sp') {
+                  // Cor de preenchimento da forma (se houver)
+                  let shapeFill = null;
+                  const spPr = node.getElementsByTagNameNS('*', 'spPr')[0];
+                  if (spPr) {
+                    const solidFill = spPr.getElementsByTagNameNS('*', 'solidFill')[0];
+                    const srgb = solidFill ? solidFill.getElementsByTagNameNS('*', 'srgbClr')[0] : null;
+                    if (srgb && srgb.getAttribute('val')) {
+                      shapeFill = `#${srgb.getAttribute('val')}`;
+                    }
+                  }
+
+                  const txBody = node.getElementsByTagNameNS('*', 'txBody')[0];
+                  const pNodes = txBody ? txBody.getElementsByTagNameNS('*', 'p') : [];
+                  const paragraphs = [];
+
+                  for (let p = 0; p < pNodes.length; p++) {
+                    const pNode = pNodes[p];
+                    const pPr = pNode.getElementsByTagNameNS('*', 'pPr')[0];
+                    const algnAttr = pPr ? pPr.getAttribute('algn') : null;
+                    const align = algnAttr === 'ctr' ? 'center' : algnAttr === 'r' ? 'right' : algnAttr === 'just' ? 'justify' : 'left';
+
+                    const runs = [];
+                    const rNodes = pNode.getElementsByTagNameNS('*', 'r');
+                    for (let r = 0; r < rNodes.length; r++) {
+                      const tNode = rNodes[r].getElementsByTagNameNS('*', 't')[0];
+                      if (!tNode || !tNode.textContent) continue;
+                      const rPr = rNodes[r].getElementsByTagNameNS('*', 'rPr')[0];
+                      const szPt = rPr && rPr.getAttribute('sz') ? Number(rPr.getAttribute('sz')) / 100 : 24;
+                      const bold = rPr && rPr.getAttribute('b') === '1';
+                      const italic = rPr && rPr.getAttribute('i') === '1';
+                      const srgb = rPr ? rPr.getElementsByTagNameNS('*', 'srgbClr')[0] : null;
+                      const color = srgb && srgb.getAttribute('val') ? `#${srgb.getAttribute('val')}` : '#FFFFFF';
+                      runs.push({ text: tNode.textContent, szPt, bold, italic, color });
+                    }
+
+                    if (runs.length) {
+                      const plainLine = runs.map(x => x.text).join('').trim();
+                      if (plainLine && firstTitle === `Slide ${idx + 1}`) firstTitle = plainLine;
+                      paragraphs.push({ align, runs });
+                    }
+                  }
+
+                  if (paragraphs.length || shapeFill) {
+                    elements.push({
+                      kind: 'shape',
+                      x: xPct,
+                      y: yPct,
+                      w: wPct,
+                      h: hPct,
+                      fill: shapeFill,
+                      paragraphs
+                    });
+                  }
+                }
+              }
+            }
+
+            extracted.push({
+              type: 'pptx-exact',
+              title: firstTitle,
+              bgColor: slideBgColor,
+              elements
+            });
           }
 
           state.presentation.sourceType = 'file';
@@ -2779,7 +2864,7 @@
           state.presentation.currentSlideIndex = 0;
           updateSlidesStatusUI(first.name, extracted.length);
           switchMainMode('slides');
-          showToast(`${extracted.length} slides carregados com sucesso!`);
+          showToast(`${extracted.length} slides do PowerPoint carregados!`);
         } else {
           const imgSlides = [];
           for (const f of files.filter(x => x.type.startsWith('image/'))) {
@@ -2801,6 +2886,31 @@
         console.error('Erro ao processar apresentação:', err);
         showToast('Erro ao abrir a apresentação. Tente exportar o arquivo em .pdf ou .pptx.');
       }
+    }
+
+    function renderExactPptxSlideHtml(slide, isLive) {
+      const scaleFactor = isLive ? 1.55 : 0.72;
+      const elementsHtml = (slide.elements || []).map((el) => {
+        const posStyle = `left:${el.x.toFixed(2)}%; top:${el.y.toFixed(2)}%; width:${el.w.toFixed(2)}%; height:${el.h.toFixed(2)}%;`;
+        if (el.kind === 'image') {
+          return `<img src="${el.src}" alt="" style="${posStyle}" class="absolute object-contain pointer-events-none" />`;
+        }
+        const bgStyle = el.fill ? `background-color:${el.fill};` : '';
+        const pHtml = (el.paragraphs || []).map((p) => {
+          const runsHtml = p.runs.map((r) => {
+            const px = Math.max(9, Math.round(r.szPt * scaleFactor));
+            return `<span style="font-size:${px}px; color:${r.color}; font-weight:${r.bold ? '800' : '500'}; font-style:${r.italic ? 'italic' : 'normal'};">${escapeHtml(r.text)}</span>`;
+          }).join('');
+          return `<div style="text-align:${p.align}; line-height:1.25;" class="mb-1">${runsHtml}</div>`;
+        }).join('');
+        return `<div style="${posStyle} ${bgStyle}" class="absolute overflow-hidden flex flex-col justify-center px-1">${pHtml}</div>`;
+      }).join('');
+
+      return `
+        <div style="background-color:${slide.bgColor || '#111111'};" class="absolute inset-0 w-full h-full overflow-hidden select-none">
+          ${elementsHtml}
+        </div>
+      `;
     }
 
     function updateSlidesStatusUI(name, count) {
@@ -3226,7 +3336,6 @@
       updateVisual({ bgDimmer: Number(val) });
     }
 
-    // Upload de Vídeo / Imagem de Fundo
     function handleBgMediaDragOver(e) { e.preventDefault(); document.getElementById('bg-media-dropzone')?.classList.add('border-[#0F7A4A]'); }
     function handleBgMediaDragLeave(e) { e.preventDefault(); document.getElementById('bg-media-dropzone')?.classList.remove('border-[#0F7A4A]'); }
     function handleBgMediaDrop(e) {
@@ -3322,7 +3431,6 @@
       });
     }
 
-    // Fontes & Texto
     function handleFontDragOver(e) { e.preventDefault(); }
     function handleFontDragLeave(e) { e.preventDefault(); }
     function handleFontDrop(e) { e.preventDefault(); if (e.dataTransfer?.files?.length) processFontFiles(e.dataTransfer.files); }
@@ -3365,31 +3473,44 @@
       const container = document.getElementById('font-list-container');
       if (!container) return;
       const vis = getActiveVisual();
-      const activeFam = vis.customFontFamily || vis.fontFamily;
+      const activeFam = (vis.customFontFamily || vis.fontFamily || '').replace(/\s+/g, ' ').trim();
 
       let html = BUILTIN_FONTS.map(f => {
-        const active = activeFam === f.family;
+        const active = !vis.customFontFamily && activeFam === f.family.replace(/\s+/g, ' ').trim();
         return `
-          <button type="button" onclick="updateVisual({ fontFamily: &quot;${f.family}&quot;, customFontFamily: null })" style="font-family:${f.family};"
-                  class="px-2.5 py-1.5 rounded-lg border text-left text-xs transition cursor-pointer ${active ? 'bg-[#0F7A4A]/20 border-[#0F7A4A] text-white font-bold' : 'bg-[#1B1B1B] border-[#2E2E2E] text-[#CCCCCC]'}">
-            ${escapeHtml(f.name)}
+          <button type="button" onclick="selectBuiltinFont('${f.id}')" style="font-family:${f.family};"
+                  class="px-2.5 py-1.5 rounded-lg border text-left text-xs flex items-center justify-between transition cursor-pointer ${active ? 'bg-[#0F7A4A]/25 border-[#22C55E] ring-1 ring-[#22C55E]/40 text-white font-bold' : 'bg-[#1B1B1B] border-[#2E2E2E] text-[#CCCCCC] hover:border-[#444]'}">
+            <span>${escapeHtml(f.name)}</span>
+            ${active ? '<span class="text-[9px] bg-[#0F7A4A] text-white px-1.5 py-0.5 rounded font-sans font-bold">Ativa</span>' : ''}
           </button>
         `;
       }).join('');
 
       state.customFonts.forEach(f => {
         const fam = `'${f.familyName}', sans-serif`;
-        const active = activeFam === fam;
+        const active = activeFam === fam.replace(/\s+/g, ' ').trim();
         html += `
-          <button type="button" onclick="updateVisual({ customFontFamily: &quot;${fam}&quot; })" style="font-family:${fam};"
-                  class="px-2.5 py-1.5 rounded-lg border text-left text-xs flex items-center justify-between transition cursor-pointer ${active ? 'bg-[#0F7A4A]/20 border-[#0F7A4A] text-white font-bold' : 'bg-[#1B1B1B] border-[#2E2E2E] text-[#CCCCCC]'}">
+          <button type="button" onclick="selectCustomFont('${f.familyName}')" style="font-family:${fam};"
+                  class="px-2.5 py-1.5 rounded-lg border text-left text-xs flex items-center justify-between transition cursor-pointer ${active ? 'bg-[#0F7A4A]/25 border-[#22C55E] ring-1 ring-[#22C55E]/40 text-white font-bold' : 'bg-[#1B1B1B] border-[#2E2E2E] text-[#CCCCCC] hover:border-[#444]'}">
             <span>${escapeHtml(f.name)}</span>
-            <span class="text-[9px] bg-[#0F7A4A] text-white px-1.5 py-0.5 rounded font-sans">Importada</span>
+            <span class="text-[9px] ${active ? 'bg-[#22C55E] text-black font-bold' : 'bg-[#0F7A4A] text-white'} px-1.5 py-0.5 rounded font-sans">${active ? 'Ativa' : 'Importada'}</span>
           </button>
         `;
       });
 
       container.innerHTML = html;
+    }
+
+    function selectBuiltinFont(fontId) {
+      const f = BUILTIN_FONTS.find(item => item.id === fontId);
+      if (!f) return;
+      updateVisual({ fontFamily: f.family, customFontFamily: null });
+      renderFontsList();
+    }
+
+    function selectCustomFont(familyName) {
+      updateVisual({ customFontFamily: `'${familyName}', sans-serif` });
+      renderFontsList();
     }
 
     function setLyricAnimation(val) { state.lyricAnimation = val; renderAll(true); }
@@ -3403,18 +3524,17 @@
       updateVisual({ textCase: c });
     }
     function updateTextColor(val) { updateVisual({ textColor: val }); }
-    function updateFontSize(val) { document.getElementById('font-size-label').textContent = `${val}%`; updateVisual({ fontScale: Number(val) }); }
-    function updateLetterSpacing(val) { document.getElementById('letter-spacing-label').textContent = `${val}px`; updateVisual({ letterSpacing: Number(val) }); }
-    function toggleTextShadow(checked) { updateVisual({ textShadow: checked }); }
-
-    // Marca & Proporção
-    function toggleBrandVisibility(checked) { state.brand.visible = checked; renderAll(true); }
-    function setBrandPosition(pos) {
-      state.brand.position = pos;
-      ['top-left', 'top-right', 'bottom-left', 'bottom-right'].forEach(p => {
-        const b = document.getElementById(`brand-pos-${p}`);
-        if (b) b.className = p === pos ? 'py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-[#0F7A4A] text-white transition cursor-pointer' : 'py-1.5 px-2 rounded-lg text-[11px] font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
-      });
+    function setStyleScope(scope) {
+      state.styleScope = scope;
+      document.getElementById('scope-all-btn').className = scope === 'all'
+        ? 'py-1.5 rounded-lg text-xs font-bold bg-[#0F7A4A] text-white transition cursor-pointer'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+      document.getElementById('scope-single-btn').className = scope === 'single'
+        ? 'py-1.5 rounded-lg text-xs font-bold bg-[#0F7A4A] text-white transition cursor-pointer'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer';
+      document.getElementById('single-scene-actions').classList.toggle('hidden', scope !== 'single');
+      document.getElementById('single-scene-actions').classList.toggle('flex', scope === 'single');
+      renderFontsList();
       renderAll(true);
     }
     function setBrandColorMode(mode) {
@@ -3449,20 +3569,21 @@
       const vp = document.getElementById('stage-viewport');
       if (vp) {
         vp.classList.toggle('aspect-[4/3]', is43);
-        vp.classList.toggle('max-w-2xl', is43);
+        vp.classList.toggle('max-w-xl', is43);
         vp.classList.toggle('aspect-video', !is43);
-        vp.classList.toggle('max-w-4xl', !is43);
+        vp.classList.toggle('max-w-3xl', !is43);
       }
       const liveFrame = document.getElementById('live-aspect-frame');
       if (liveFrame) {
         liveFrame.className = is43 ? 'relative h-full aspect-[4/3] max-w-full bg-black overflow-hidden' : 'relative w-full h-full bg-black overflow-hidden';
       }
-      document.getElementById('stage-header-label').textContent = `Palco / Saída Telão (${ratio})`;
+      const headerLbl = document.getElementById('stage-header-label');
+      if (headerLbl) headerLbl.textContent = `Palco / Saída Telão (${ratio})`;
       ['stage', 'brand'].forEach(prefix => {
         const b16 = document.getElementById(`${prefix}-aspect-16-9`);
         const b43 = document.getElementById(`${prefix}-aspect-4-3`);
-        if (b16) b16.className = !is43 ? 'px-2 py-1 rounded-md text-xs font-bold bg-[#0F7A4A] text-white cursor-pointer' : 'px-2 py-1 rounded-md text-xs font-bold text-[#A3A3A3] cursor-pointer';
-        if (b43) b43.className = is43 ? 'px-2 py-1 rounded-md text-xs font-bold bg-[#0F7A4A] text-white cursor-pointer' : 'px-2 py-1 rounded-md text-xs font-bold text-[#A3A3A3] cursor-pointer';
+        if (b16) b16.className = !is43 ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0F7A4A] text-white cursor-pointer' : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white cursor-pointer';
+        if (b43) b43.className = is43 ? 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-[#0F7A4A] text-white cursor-pointer' : 'px-2.5 py-1 rounded-md text-[11px] font-bold text-[#A3A3A3] hover:text-white cursor-pointer';
       });
       renderAll(true);
     }
@@ -3476,11 +3597,11 @@
       state.quickWallpaper = false;
 
       const tabs = {
-        lyrics: { btn: 'tab-mode-lyrics', panel: 'left-panel-lyrics', label: 'Lyrics Animados' },
         liturgy: { btn: 'tab-mode-liturgy', panel: 'left-panel-liturgy', label: 'Culto do Dia' },
         screens: { btn: 'tab-mode-screens', panel: 'left-panel-screens', label: 'Telas do Culto' },
         slides: { btn: 'tab-mode-slides', panel: 'left-panel-slides', label: 'Apresentações' },
-        wallpapers: { btn: 'tab-mode-wallpapers', panel: 'left-panel-wallpapers', label: 'Wallpapers & Descanso' }
+        wallpapers: { btn: 'tab-mode-wallpapers', panel: 'left-panel-wallpapers', label: 'Wallpapers & Descanso' },
+        lyrics: { btn: 'tab-mode-lyrics', panel: 'left-panel-lyrics', label: 'Lyrics Animados' }
       };
 
       Object.entries(tabs).forEach(([key, cfg]) => {
@@ -3683,7 +3804,7 @@
         `;
       }
 
-      // 2. Modo Apresentações
+      // 2. Modo Apresentações (Fiel ao arquivo original)
       if (state.mainMode === 'slides') {
         const pres = state.presentation;
         if (pres.sourceType === 'google') {
@@ -3700,18 +3821,8 @@
         if (slide.type === 'image') {
           return `<div class="${slideTransClass} absolute inset-0 w-full h-full bg-black flex items-center justify-center"><img src="${slide.src}" class="w-full h-full object-contain" /></div>`;
         }
-        if (slide.imageSrc) {
-          return `
-            <div class="${slideTransClass} w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between gap-6 px-6">
-              <div class="flex-1 text-left">
-                <h2 style="color:${textColor}; font-family:${fontFam}; ${shadowCss}" class="${isLive ? 'text-4xl' : 'text-lg'} font-extrabold mb-3">${escapeHtml(slide.title)}</h2>
-                <p style="color:${textColor}; ${shadowCss}" class="${isLive ? 'text-xl' : 'text-xs'} opacity-90 leading-relaxed whitespace-pre-line">${escapeHtml(slide.body)}</p>
-              </div>
-              <div class="shrink-0">
-                <img src="${slide.imageSrc}" alt="" class="${isLive ? 'max-h-[55vh]' : 'max-h-36'} w-auto rounded-xl object-contain shadow-lg" />
-              </div>
-            </div>
-          `;
+        if (slide.type === 'pptx-exact') {
+          return `<div class="${slideTransClass} absolute inset-0 w-full h-full">${renderExactPptxSlideHtml(slide, isLive)}</div>`;
         }
         return `
           <div class="${slideTransClass} max-w-3xl px-6">
@@ -3726,7 +3837,7 @@
         const item = getActiveLiturgyItem();
         if (!item) return `<p style="color:${textColor};" class="text-sm">Adicione itens ao Culto do Dia</p>`;
         const lineText = (item.lines && item.lines[state.liturgy.sceneIndex]) || (item.lines && item.lines[0]) || item.subtitle || item.title;
-        const basePx = (isLive ? 48 : 24) * (vis.fontScale / 100) * ratioScale;
+        const basePx = (isLive ? 48 : 22) * (vis.fontScale / 100) * ratioScale;
 
         if (item.type === 'moment') {
           return `
@@ -3753,13 +3864,13 @@
           const cd = state.worshipData.countdown;
           const formatted = formatMMSS(cd.remainingSeconds);
           const pct = cd.totalSeconds > 0 ? (cd.remainingSeconds / cd.totalSeconds) : 0;
-          const r = isLive ? 110 : 54;
+          const r = isLive ? 110 : 50;
           const c = 2 * Math.PI * r;
 
           if (cd.style === 'ring') {
             return `
               <div class="${slideTransClass} flex flex-col items-center justify-center">
-                <span style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs'} font-semibold opacity-90 mb-3">${escapeHtml(cd.title)}</span>
+                <span style="color:${textColor};" class="${isLive ? 'text-2xl' : 'text-xs'} font-semibold opacity-90 mb-2">${escapeHtml(cd.title)}</span>
                 <div class="relative flex items-center justify-center">
                   <svg width="${(r + 14) * 2}" height="${(r + 14) * 2}" class="-rotate-90">
                     <circle cx="${r + 14}" cy="${r + 14}" r="${r}" stroke="${hexToRgba(textColor, 0.16)}" stroke-width="${isLive ? 8 : 4}" fill="none" />
@@ -3798,7 +3909,7 @@
 
         if (scr === 'pix') {
           const p = state.worshipData.pix;
-          const qrPx = Math.round((isLive ? 250 : 112) * (p.qrSizeScale / 100) * ratioScale);
+          const qrPx = Math.round((isLive ? 250 : 104) * (p.qrSizeScale / 100) * ratioScale);
           const qrBoxClass = p.qrBgMode === 'white'
             ? 'bg-white p-3 rounded-2xl shadow-xl'
             : p.qrBgMode === 'glass'
@@ -3840,10 +3951,10 @@
         }
       }
 
-      // 5. Modo Lyrics Animados (Padrão)
+      // 5. Modo Lyrics Animados
       const currentLine = state.scenes[state.currentIndex] || 'IPCVT';
       const hlIdx = state.highlightedWords[state.currentIndex];
-      const baseFontPx = Math.round((isLive ? 54 : 26) * (vis.fontScale / 100) * ratioScale);
+      const baseFontPx = Math.round((isLive ? 54 : 24) * (vis.fontScale / 100) * ratioScale);
       const words = currentLine.split(/\s+/).filter(Boolean);
 
       if (hlIdx !== undefined && hlIdx !== null && words[hlIdx]) {
@@ -3854,7 +3965,7 @@
           return `
             <div class="${slideTransClass} ${lyricAnimClass} w-full max-w-4xl flex flex-col items-center" style="font-family:${fontFam}; text-transform:${vis.textCase}; letter-spacing:${vis.letterSpacing}px;">
               ${before ? `<span style="color:${textColor}; font-size:${Math.round(baseFontPx * 0.52)}px; ${shadowCss}" class="font-semibold opacity-85 mb-1">${escapeHtml(before)}</span>` : ''}
-              <span style="color:${textColor}; font-size:${Math.round(baseFontPx * 1.48)}px; text-shadow: 0 6px 30px ${hexToRgba(accent, 0.55)};" class="font-black leading-none my-1">${escapeHtml(targetWord)}</span>
+              <span style="color:${textColor}; font-size:${Math.round(baseFontPx * 1.42)}px; text-shadow: 0 6px 30px ${hexToRgba(accent, 0.55)};" class="font-black leading-none my-1">${escapeHtml(targetWord)}</span>
               ${after ? `<span style="color:${textColor}; font-size:${Math.round(baseFontPx * 0.52)}px; ${shadowCss}" class="font-semibold opacity-85 mt-1">${escapeHtml(after)}</span>` : ''}
             </div>
           `;
@@ -3932,14 +4043,12 @@
     function renderAll(force = false) {
       const vis = getActiveVisual();
 
-      // Dimmers
       const dimOpacity = (vis.bgDimmer || 0) / 100;
       const sDim = document.getElementById('stage-bg-dimmer');
       const lDim = document.getElementById('live-bg-dimmer');
       if (sDim) sDim.style.opacity = String(dimOpacity);
       if (lDim) lDim.style.opacity = String(dimOpacity);
 
-      // Marca IPCVT
       let logoColor = '#FFFFFF';
       if (state.brand.colorMode === 'black') logoColor = '#0D0D0D';
       else if (state.brand.colorMode === 'auto' && isColorLight(vis.bg1)) logoColor = '#0D0D0D';
@@ -3963,7 +4072,6 @@
         lWm.innerHTML = getIpcvtLogoMarkup(logoColor, liveLogoPx);
       }
 
-      // Blackout & Botões rápidos
       document.getElementById('stage-blackout-overlay')?.classList.toggle('hidden', !state.blackout);
       document.getElementById('live-blackout-overlay')?.classList.toggle('hidden', !state.blackout);
 
@@ -3976,18 +4084,18 @@
       if (bVin) bVin.className = state.quickVinheta ? activeBtnClass : inactiveBtnClass;
       if (bWp) bWp.className = state.quickWallpaper ? activeBtnClass : inactiveBtnClass;
 
-      // Escopo badge
       const scopeBtn = document.getElementById('scope-single-btn');
       if (scopeBtn) scopeBtn.textContent = `Só a cena ${String(state.currentIndex + 1).padStart(2, '0')}`;
+      renderFontsList();
+      renderThemesGrid();
 
-      // Conteúdo do Palco e 2ª Tela (Idempotente para evitar flicker)
       const sig = getRenderSignature();
       if (force || sig !== lastStageSignature) {
         lastStageSignature = sig;
         const sContent = document.getElementById('stage-content');
         if (sContent) sContent.innerHTML = buildStageInnerHtml(false);
         if (state.mainMode === 'screens' && state.worshipScreen === 'pix' && state.worshipData.pix.qrSource === 'emv') {
-          const qrSize = Math.round(112 * (state.worshipData.pix.qrSizeScale / 100));
+          const qrSize = Math.round(104 * (state.worshipData.pix.qrSizeScale / 100));
           renderQRCodeInto('stage-pix-qr-box', qrSize);
         }
       }
@@ -4036,7 +4144,7 @@
         const isCurrent = idx === activeIdx;
         return `
           <button type="button" onclick="goToScene(${idx})"
-                  class="shrink-0 w-32 h-16 rounded-xl p-2 border text-left flex flex-col justify-between transition cursor-pointer ${isCurrent ? 'bg-[#0F7A4A]/25 border-[#22C55E] ring-1 ring-[#22C55E]/40' : 'bg-[#171717] border-[#2E2E2E] hover:border-[#555]'}">
+                  class="shrink-0 w-32 h-14 rounded-xl p-2 border text-left flex flex-col justify-between transition cursor-pointer ${isCurrent ? 'bg-[#0F7A4A]/25 border-[#22C55E] ring-1 ring-[#22C55E]/40' : 'bg-[#171717] border-[#2E2E2E] hover:border-[#555]'}">
             <span class="text-[9px] font-bold ${isCurrent ? 'text-[#22C55E]' : 'text-[#777]'}">Cena ${String(idx + 1).padStart(2, '0')}</span>
             <span class="text-[10px] text-white font-medium line-clamp-2 leading-tight">${escapeHtml(txt)}</span>
           </button>
@@ -4134,7 +4242,7 @@
     function applySyncedState(payload) {
       if (!payload) return;
       Object.assign(state, payload);
-      setAspectRatio(state.aspectRatio || '16:9');
+      setAspectRatio(state.aspectRatio || '4:3');
       renderAll(true);
     }
 
@@ -4181,7 +4289,9 @@
       renderFontsList();
       renderLiturgyList();
       renderWallpapersUI();
+      setAspectRatio(state.aspectRatio || '4:3');
       generateScenesFromLyrics(false);
+      switchMainMode('liturgy');
 
       startBackgroundRenderer('stage-bg-canvas');
       startBackgroundRenderer('live-bg-canvas');
