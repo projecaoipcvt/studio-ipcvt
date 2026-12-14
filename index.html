@@ -560,15 +560,30 @@
       </div>
 
       <!-- Área Central do Preview (Redimensionada para máxima visibilidade sem sobrepor botões) -->
-      <div class="flex-1 min-h-0 w-full p-3 sm:p-4 flex items-center justify-center overflow-hidden">
-        <div id="stage-viewport" class="relative h-full max-h-full w-auto max-w-full aspect-[4/3] bg-black rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl">
+      <div id="stage-outer-container" class="flex-1 min-h-0 w-full p-3 sm:p-4 flex flex-col items-center justify-center overflow-hidden relative">
+        <div id="stage-viewport" style="width: 480px; height: 360px;" class="relative bg-black rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl shrink-0">
           <canvas id="stage-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           <video id="stage-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"></video>
           <img id="stage-bg-image" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
           <div id="stage-bg-dimmer" class="absolute inset-0 bg-black pointer-events-none" style="opacity: 0.12;"></div>
 
+          <!-- Selo discreto de antecipação no estúdio -->
+          <div class="absolute top-2.5 right-3 z-20 pointer-events-none px-2 py-0.5 rounded bg-black/60 border border-white/15 text-[9px] font-bold uppercase tracking-wider text-[#22C55E]">
+            Prévia do Telão
+          </div>
+
           <!-- Marca d'água IPCVT -->
           <div id="stage-brand-watermark" class="absolute top-3.5 left-4 z-20 pointer-events-none transition-all duration-200 flex items-center"></div>
+
+          <!-- Conteúdo Projetado no Palco -->
+          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center overflow-hidden"></div>
+
+          <!-- Blackout no Palco -->
+          <div id="stage-blackout-overlay" class="hidden absolute inset-0 bg-black z-30 flex items-center justify-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-white/30">Blackout Ativo</span>
+          </div>
+        </div>
+      </div>
 
       <!-- Barra de Navegação Manual & Visão do Apresentador (Tela Principal) -->
       <div class="h-14 bg-[#141414] border-t border-[#262626] px-4 flex items-center justify-between gap-3 shrink-0 z-20">
@@ -858,6 +873,20 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL: SALVAR TEMA PERSONALIZADO                                      -->
+  <!-- ===================================================================== -->
+  <div id="save-theme-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="bg-[#171717] border border-[#2E2E2E] rounded-2xl p-5 w-full max-w-sm flex flex-col gap-3 shadow-2xl">
+      <h3 class="text-sm font-extrabold text-white">Salvar Tema Personalizado</h3>
+      <input type="text" id="new-theme-name-input" placeholder="Ex: Culto Solene Verde" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeSaveThemeModal()" class="px-3 py-1.5 rounded-lg bg-[#252525] text-xs font-semibold text-[#A3A3A3] cursor-pointer">Cancelar</button>
+        <button type="button" onclick="confirmSaveCustomTheme()" class="px-4 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">Salvar Tema</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- MODAL: NOVO EVENTO DE WALLPAPER                                       -->
   <!-- ===================================================================== -->
   <div id="new-wp-event-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
@@ -869,31 +898,6 @@
         <button type="button" onclick="createCustomWallpaperEvent()" class="px-4 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">Criar</button>
       </div>
     </div>
-  </div>
-
-  <!-- ===================================================================== -->
-  <!-- TELA DE PROJEÇÃO AO VIVO / 2ª TELA (TELA ESTENDIDA)                   -->
-  <!-- ===================================================================== -->
-  <div id="live-presentation-overlay" class="hidden fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden">
-    <div id="live-aspect-frame" class="relative h-full aspect-[4/3] max-w-full bg-black overflow-hidden">
-      <canvas id="live-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-      <video id="live-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"></video>
-      <img id="live-bg-image" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
-      <div id="live-bg-dimmer" class="absolute inset-0 bg-black pointer-events-none" style="opacity: 0;"></div>
-
-      <!-- Marca d'água IPCVT na projeção -->
-      <div id="live-brand-watermark" class="absolute top-6 left-8 z-20 pointer-events-none transition-all duration-200 flex items-center"></div>
-
-      <!-- Conteúdo projetado -->
-      <div id="live-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-10 sm:p-16 text-center overflow-hidden"></div>
-
-      <!-- Blackout na projeção -->
-      <div id="live-blackout-overlay" class="hidden absolute inset-0 bg-black z-30"></div>
-    </div>
-
-    <button type="button" id="btn-exit-live-hud" onclick="exitLiveMode()" class="fixed top-4 right-4 z-50 px-3.5 py-1.5 rounded-lg bg-black/75 hover:bg-black border border-white/20 text-white text-xs font-bold backdrop-blur-md transition cursor-pointer">
-      ✕ Sair da Tela Cheia (ESC)
-    </button>
   </div>
 
   <!-- Toast de Feedback -->
@@ -1264,6 +1268,11 @@
     // =========================================================================
     function switchMainMode(mode) {
       state.mainMode = mode;
+      // Ao trocar de aba, desativa sobreposições rápidas para mostrar a prévia real da aba
+      state.quickWallpaper = false;
+      state.quickVinheta = false;
+      state.blackout = false;
+
       const modes = ['liturgy', 'worship', 'slides', 'wallpapers', 'lyrics'];
       const labels = {
         liturgy: 'Culto do Dia',
@@ -1291,6 +1300,7 @@
       const modeBadge = document.getElementById('stage-mode-indicator');
       if (modeBadge) modeBadge.textContent = labels[mode] || mode;
 
+      fitStageViewport();
       renderAll(true);
     }
 
@@ -4056,17 +4066,34 @@
     // =========================================================================
     // 14. NAVEGAÇÃO ENTRE CENAS / SLIDES E PROPORÇÃO 4:3 / 16:9
     // =========================================================================
+    function fitStageViewport() {
+      const outer = document.getElementById('stage-outer-container');
+      const vp = document.getElementById('stage-viewport');
+      if (!outer || !vp) return;
+
+      const rect = outer.getBoundingClientRect();
+      const pad = 24;
+      const availW = Math.max(240, rect.width - pad);
+      const availH = Math.max(180, rect.height - pad);
+      const ratio = state.aspectRatio === '4:3' ? (4 / 3) : (16 / 9);
+
+      let targetW = availW;
+      let targetH = targetW / ratio;
+      if (targetH > availH) {
+        targetH = availH;
+        targetW = targetH * ratio;
+      }
+
+      vp.style.width = `${Math.floor(targetW)}px`;
+      vp.style.height = `${Math.floor(targetH)}px`;
+    }
+
+    window.addEventListener('resize', fitStageViewport);
+
     function setAspectRatio(ratio) {
       state.aspectRatio = ratio;
       const is43 = ratio === '4:3';
-      const vp = document.getElementById('stage-viewport');
-      if (vp) {
-        if (is43) {
-          vp.className = 'relative h-full max-h-full w-auto max-w-full aspect-[4/3] bg-black rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl';
-        } else {
-          vp.className = 'relative w-full max-w-4xl max-h-full aspect-video bg-black rounded-2xl overflow-hidden border border-[#2E2E2E] shadow-2xl';
-        }
-      }
+      fitStageViewport();
       const liveFrame = document.getElementById('live-aspect-frame');
       if (liveFrame) {
         liveFrame.className = is43 ? 'relative h-full aspect-[4/3] max-w-full bg-black overflow-hidden' : 'relative w-full h-full bg-black overflow-hidden';
@@ -4406,6 +4433,7 @@
       setAspectRatio(state.aspectRatio || '4:3');
       generateScenesFromLyrics(false);
       switchMainMode('liturgy');
+      requestAnimationFrame(fitStageViewport);
 
       startBackgroundRenderer('stage-bg-canvas');
       startBackgroundRenderer('live-bg-canvas');
