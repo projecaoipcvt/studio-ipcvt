@@ -83,11 +83,25 @@
     <!-- Marca IPCVT -->
     <div class="flex items-center gap-2.5 shrink-0">
       <div class="flex items-center">
-        <svg class="h-7 w-auto" viewBox="0 0 230 74" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M27 6H43V26H63V42H43V68H27V42H7V26H27V6Z" fill="#FFFFFF"/>
-          <polygon points="7,26 17,26 7,36" fill="#0F7A4A"/>
-          <text x="72" y="54" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="44" letter-spacing="-2">ipcvt</text>
-          <circle cx="187" cy="49" r="5" fill="#22C55E"/>
+        <svg class="h-8 w-auto" viewBox="0 0 380 165" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="IPCVT">
+          <!-- Cantoneira arredondada esquerda -->
+          <path d="M12 64 H45 A6 6 0 0 1 51 70 V103 A6 6 0 0 1 45 109 H39 A6 6 0 0 1 33 103 V82 H12 A6 6 0 0 1 6 76 V70 A6 6 0 0 1 12 64 Z" fill="#FFFFFF"/>
+          <!-- Cruz superior arredondada -->
+          <rect x="74" y="10" width="18" height="90" rx="6" fill="#FFFFFF"/>
+          <rect x="52" y="33" width="62" height="18" rx="6" fill="#FFFFFF"/>
+          <!-- Letra i -->
+          <rect x="115" y="54" width="18" height="18" rx="6" fill="#FFFFFF"/>
+          <rect x="115" y="79" width="18" height="58" rx="6" fill="#FFFFFF"/>
+          <!-- Letra p -->
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M148 85 A6 6 0 0 1 154 79 H160 A6 6 0 0 1 166 85 V88 C170 82 177 78 186 78 C201 78 212 91 212 108 C212 125 201 138 186 138 C177 138 170 134 166 128 V152 A6 6 0 0 1 160 158 H154 A6 6 0 0 1 148 152 V85 Z M180 94 C171 94 166 100 166 108 C166 116 171 122 180 122 C189 122 194 116 194 108 C194 100 189 94 180 94 Z" fill="#FFFFFF"/>
+          <!-- Letra c -->
+          <path d="M273 91 A6 6 0 0 1 264 94 C260 91 256 90 250 90 C240 90 233 98 233 108 C233 118 240 126 250 126 C256 126 260 125 264 122 A6 6 0 0 1 273 125 L276 130 A6 6 0 0 1 274 138 C268 142 260 144 250 144 C229 144 215 129 215 108 C215 87 229 72 250 72 C260 72 268 74 274 78 A6 6 0 0 1 276 86 L273 91 Z" fill="#FFFFFF"/>
+          <!-- Letra v -->
+          <path d="M277 85 A6 6 0 0 1 283 79 H290 A6 6 0 0 1 296 83 L308 119 L320 83 A6 6 0 0 1 326 79 H333 A6 6 0 0 1 339 85 L319 133 A6 6 0 0 1 313 137 H303 A6 6 0 0 1 297 133 L277 85 Z" fill="#FFFFFF"/>
+          <!-- Letra t -->
+          <path d="M346 66 A6 6 0 0 1 352 60 H358 A6 6 0 0 1 364 66 V79 H371 A5 5 0 0 1 376 84 V89 A5 5 0 0 1 371 94 H364 V117 C364 122 366 124 371 124 H373 A5 5 0 0 1 378 129 V134 A5 5 0 0 1 373 139 H367 C353 139 346 132 346 118 V94 H342 A5 5 0 0 1 337 89 V84 A5 5 0 0 1 342 79 H346 V66 Z" fill="#FFFFFF"/>
+          <!-- Ponto quadrado arredondado final -->
+          <rect x="383" y="79" width="18" height="18" rx="6" fill="#FFFFFF"/>
         </svg>
       </div>
       <div class="hidden xl:flex flex-col border-l border-[#2B2B2B] pl-2.5">
@@ -128,7 +142,7 @@
         <input type="file" accept=".ipcvt,.json" onchange="handleImportWorshipPackage(event)" class="hidden" />
       </label>
 
-      <button type="button" id="btn-project-extended" onclick="projectToExtendedScreen()" title="Abrir projeção automaticamente na tela estendida / projetor" class="px-3.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-[#0F7A4A]/25 transition cursor-pointer">
+      <button type="button" id="btn-project-extended" onclick="toggleProjectorOutput()" title="Enviar projeção limpa em tela cheia para a tela estendida (ESC para encerrar)" class="px-3.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-[#0F7A4A]/25 transition cursor-pointer">
         <span>🖥️</span>
         <span id="project-btn-label">Projetar</span>
       </button>
@@ -556,24 +570,24 @@
           <!-- Marca d'água IPCVT -->
           <div id="stage-brand-watermark" class="absolute top-3.5 left-4 z-20 pointer-events-none transition-all duration-200 flex items-center"></div>
 
-          <!-- Conteúdo Ativo -->
-          <div id="stage-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-6 sm:p-10 text-center overflow-hidden"></div>
-
-          <!-- Blackout -->
-          <div id="stage-blackout-overlay" class="hidden absolute inset-0 bg-black z-30"></div>
-        </div>
-      </div>
-
-      <!-- Barra de Navegação Manual (Anterior / Próxima) -->
-      <div class="h-12 bg-[#141414] border-t border-[#262626] px-4 flex items-center justify-between gap-3 shrink-0 z-20">
-        <button type="button" onclick="prevScene()" class="px-4 py-1.5 rounded-xl bg-[#222222] hover:bg-[#2F2F2F] border border-[#333333] text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer">
+      <!-- Barra de Navegação Manual & Visão do Apresentador (Tela Principal) -->
+      <div class="h-14 bg-[#141414] border-t border-[#262626] px-4 flex items-center justify-between gap-3 shrink-0 z-20">
+        <button type="button" onclick="prevScene()" title="Atalho: Seta Esquerda (←)" class="px-4 py-2 rounded-xl bg-[#222222] hover:bg-[#2F2F2F] border border-[#333333] text-xs font-bold text-white flex items-center gap-1.5 transition cursor-pointer shrink-0">
           <span>←</span>
           <span>Anterior</span>
         </button>
 
-        <span id="scene-counter-label" class="text-xs font-bold text-[#A3A3A3]">Cena 1 de 1</span>
+        <div class="flex flex-col items-center justify-center min-w-0 flex-1 text-center">
+          <div class="flex items-center gap-2">
+            <span id="scene-counter-label" class="text-xs font-extrabold text-white">Cena 1 de 1</span>
+            <span id="projector-live-pill" class="hidden items-center gap-1 px-2 py-0.5 rounded-full bg-red-600/20 border border-red-500/40 text-[10px] font-bold text-red-400">
+              ● NO AR (ESC encerra)
+            </span>
+          </div>
+          <span id="presenter-next-preview" class="text-[11px] text-[#8E8E8E] truncate max-w-full">Próximo: —</span>
+        </div>
 
-        <button type="button" onclick="nextScene()" class="px-4 py-1.5 rounded-xl bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white flex items-center gap-1.5 shadow transition cursor-pointer">
+        <button type="button" onclick="nextScene()" title="Atalho: Seta Direita (→) ou Espaço" class="px-4 py-2 rounded-xl bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white flex items-center gap-1.5 shadow transition cursor-pointer shrink-0">
           <span>Próxima</span>
           <span>→</span>
         </button>
@@ -823,16 +837,23 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: SALVAR NOVO TEMA                                               -->
+  <!-- TELA DE PROJEÇÃO AO VIVO / 2ª TELA (SOMENTE ÁREA PROJETADA LIMPA)     -->
   <!-- ===================================================================== -->
-  <div id="save-theme-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="bg-[#171717] border border-[#2E2E2E] rounded-2xl p-5 w-full max-w-sm flex flex-col gap-3 shadow-2xl">
-      <h3 class="text-sm font-extrabold text-white">Salvar Tema Personalizado</h3>
-      <input type="text" id="new-theme-name-input" placeholder="Ex: Culto de Domingo à Noite" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
-      <div class="flex justify-end gap-2">
-        <button type="button" onclick="closeSaveThemeModal()" class="px-3 py-1.5 rounded-lg bg-[#252525] text-xs font-semibold text-[#A3A3A3] cursor-pointer">Cancelar</button>
-        <button type="button" onclick="confirmSaveCustomTheme()" class="px-4 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">Salvar Tema</button>
-      </div>
+  <div id="live-presentation-overlay" class="hidden fixed inset-0 z-[100] bg-black flex items-center justify-center overflow-hidden cursor-none">
+    <div id="live-aspect-frame" class="relative h-full aspect-[4/3] max-w-full bg-black overflow-hidden">
+      <canvas id="live-bg-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+      <video id="live-bg-video" autoplay loop muted playsinline class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"></video>
+      <img id="live-bg-image" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
+      <div id="live-bg-dimmer" class="absolute inset-0 bg-black pointer-events-none" style="opacity: 0;"></div>
+
+      <!-- Marca d'água IPCVT na projeção -->
+      <div id="live-brand-watermark" class="absolute top-6 left-8 z-20 pointer-events-none transition-all duration-200 flex items-center"></div>
+
+      <!-- Conteúdo projetado (sem botões, setas ou HUD) -->
+      <div id="live-content" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-10 sm:p-16 text-center overflow-hidden"></div>
+
+      <!-- Blackout na projeção -->
+      <div id="live-blackout-overlay" class="hidden absolute inset-0 bg-black z-30"></div>
     </div>
   </div>
 
@@ -1757,11 +1778,25 @@
 
     function getBrandSvgMarkup(color = '#FFFFFF', heightPx = 30) {
       return `
-        <svg style="height:${heightPx}px; width:auto;" viewBox="0 0 230 74" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M27 6H43V26H63V42H43V68H27V42H7V26H27V6Z" fill="${color}"/>
-          <polygon points="7,26 17,26 7,36" fill="#0F7A4A"/>
-          <text x="72" y="54" fill="${color}" font-family="Inter, sans-serif" font-weight="800" font-size="44" letter-spacing="-2">ipcvt</text>
-          <circle cx="187" cy="49" r="5" fill="#22C55E"/>
+        <svg style="height:${heightPx}px; width:auto;" viewBox="0 0 408 165" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="IPCVT">
+          <!-- Cantoneira arredondada esquerda -->
+          <path d="M12 64 H45 A6 6 0 0 1 51 70 V103 A6 6 0 0 1 45 109 H39 A6 6 0 0 1 33 103 V82 H12 A6 6 0 0 1 6 76 V70 A6 6 0 0 1 12 64 Z" fill="${color}"/>
+          <!-- Cruz superior arredondada -->
+          <rect x="74" y="10" width="18" height="90" rx="6" fill="${color}"/>
+          <rect x="52" y="33" width="62" height="18" rx="6" fill="${color}"/>
+          <!-- Letra i -->
+          <rect x="115" y="54" width="18" height="18" rx="6" fill="${color}"/>
+          <rect x="115" y="79" width="18" height="58" rx="6" fill="${color}"/>
+          <!-- Letra p -->
+          <path fill-rule="evenodd" clip-rule="evenodd" d="M148 85 A6 6 0 0 1 154 79 H160 A6 6 0 0 1 166 85 V88 C170 82 177 78 186 78 C201 78 212 91 212 108 C212 125 201 138 186 138 C177 138 170 134 166 128 V152 A6 6 0 0 1 160 158 H154 A6 6 0 0 1 148 152 V85 Z M180 94 C171 94 166 100 166 108 C166 116 171 122 180 122 C189 122 194 116 194 108 C194 100 189 94 180 94 Z" fill="${color}"/>
+          <!-- Letra c -->
+          <path d="M273 91 A6 6 0 0 1 264 94 C260 91 256 90 250 90 C240 90 233 98 233 108 C233 118 240 126 250 126 C256 126 260 125 264 122 A6 6 0 0 1 273 125 L276 130 A6 6 0 0 1 274 138 C268 142 260 144 250 144 C229 144 215 129 215 108 C215 87 229 72 250 72 C260 72 268 74 274 78 A6 6 0 0 1 276 86 L273 91 Z" fill="${color}"/>
+          <!-- Letra v -->
+          <path d="M277 85 A6 6 0 0 1 283 79 H290 A6 6 0 0 1 296 83 L308 119 L320 83 A6 6 0 0 1 326 79 H333 A6 6 0 0 1 339 85 L319 133 A6 6 0 0 1 313 137 H303 A6 6 0 0 1 297 133 L277 85 Z" fill="${color}"/>
+          <!-- Letra t -->
+          <path d="M346 66 A6 6 0 0 1 352 60 H358 A6 6 0 0 1 364 66 V79 H371 A5 5 0 0 1 376 84 V89 A5 5 0 0 1 371 94 H364 V117 C364 122 366 124 371 124 H373 A5 5 0 0 1 378 129 V134 A5 5 0 0 1 373 139 H367 C353 139 346 132 346 118 V94 H342 A5 5 0 0 1 337 89 V84 A5 5 0 0 1 342 79 H346 V66 Z" fill="${color}"/>
+          <!-- Ponto quadrado arredondado final -->
+          <rect x="383" y="79" width="18" height="18" rx="6" fill="${color}"/>
         </svg>
       `;
     }
@@ -3807,7 +3842,36 @@
 
       renderGeneratedPixQrCodes();
       renderTimelineStrip();
+      updatePresenterNextPreview();
       if (!isProjectorWindow) broadcastStateToProjector();
+    }
+
+    function updatePresenterNextPreview() {
+      const nextEl = document.getElementById('presenter-next-preview');
+      if (!nextEl) return;
+      let nextText = 'Fim da sequência';
+
+      if (state.mainMode === 'liturgy') {
+        const item = getActiveLiturgyItem();
+        if (item && item.lines && state.liturgy.sceneIndex < item.lines.length - 1) {
+          nextText = item.lines[state.liturgy.sceneIndex + 1];
+        } else {
+          const curIdx = state.liturgy.items.findIndex(i => i.id === state.liturgy.activeItemId);
+          if (curIdx >= 0 && curIdx < state.liturgy.items.length - 1) {
+            nextText = `Próximo item: ${state.liturgy.items[curIdx + 1].title}`;
+          }
+        }
+      } else if (state.mainMode === 'slides') {
+        if (state.slidesDeck.sourceType === 'file' && state.slidesDeck.currentSlide < state.slidesDeck.slides.length - 1) {
+          nextText = `Slide ${state.slidesDeck.currentSlide + 2} de ${state.slidesDeck.slides.length}`;
+        } else if (state.slidesDeck.sourceType === 'google') {
+          nextText = `Google Slides — Slide ${state.slidesDeck.googleSlideNum + 1}`;
+        }
+      } else if (state.currentIndex < state.scenes.length - 1) {
+        nextText = state.scenes[state.currentIndex + 1];
+      }
+
+      nextEl.textContent = `Próximo: ${String(nextText).replace(/\s+/g, ' ').trim()}`;
     }
 
     function renderTimelineStrip() {
@@ -4111,6 +4175,34 @@
     // 15. PROJETAR AUTOMATICAMENTE NA TELA ESTENDIDA & ATALHOS DE TECLADO
     // =========================================================================
     let projectorPopupRef = null;
+    let projectorWatchTimer = null;
+
+    function updateProjectorStatusUI(isActive) {
+      const btn = document.getElementById('btn-project-extended');
+      const lbl = document.getElementById('project-btn-label');
+      const pill = document.getElementById('projector-live-pill');
+      if (btn) {
+        btn.className = isActive
+          ? 'px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-red-600/25 transition cursor-pointer'
+          : 'px-3.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-lg shadow-[#0F7A4A]/25 transition cursor-pointer';
+      }
+      if (lbl) lbl.textContent = isActive ? 'Encerrar (ESC)' : 'Projetar';
+      if (pill) {
+        pill.classList.toggle('hidden', !isActive);
+        pill.classList.toggle('flex', isActive);
+      }
+    }
+
+    function toggleProjectorOutput() {
+      const isOpen = projectorPopupRef && !projectorPopupRef.closed;
+      const localOverlay = document.getElementById('live-presentation-overlay');
+      const isLocalOpen = localOverlay && !localOverlay.classList.contains('hidden');
+      if (isOpen || isLocalOpen) {
+        exitLiveMode();
+      } else {
+        projectToExtendedScreen();
+      }
+    }
 
     function toggleBlackout() {
       state.blackout = !state.blackout;
@@ -4166,7 +4258,7 @@
         foundExtended = true;
       }
 
-      const features = `popup=yes,left=${left},top=${top},width=${width},height=${height},menubar=no,toolbar=no,location=no,status=no`;
+      const features = `popup=yes,left=${left},top=${top},width=${width},height=${height},menubar=no,toolbar=no,location=no,status=no,scrollbars=no`;
       const win = window.open(url.toString(), 'IPCVT_Projector_Window', features);
 
       if (win) {
@@ -4177,20 +4269,27 @@
           win.focus();
         } catch (e) {}
 
-        const lbl = document.getElementById('project-btn-label');
-        if (lbl) lbl.textContent = 'Projetando';
+        updateProjectorStatusUI(true);
+        clearInterval(projectorWatchTimer);
+        projectorWatchTimer = setInterval(() => {
+          if (!projectorPopupRef || projectorPopupRef.closed) {
+            clearInterval(projectorWatchTimer);
+            projectorPopupRef = null;
+            updateProjectorStatusUI(false);
+          }
+        }, 800);
 
-        setTimeout(() => broadcastStateToProjector(), 350);
-        setTimeout(() => broadcastStateToProjector(), 900);
+        setTimeout(() => broadcastStateToProjector(), 250);
+        setTimeout(() => broadcastStateToProjector(), 750);
 
         if (foundExtended) {
-          showToast('Projeção enviada automaticamente para a tela estendida!');
+          showToast('Projeção limpa enviada em tela cheia para a tela estendida!');
         } else {
-          showToast('Janela de projeção aberta! Se necessário, arraste para o telão e aperte F11.');
+          showToast('Tela de projeção aberta! Arraste para o projetor se necessário.');
         }
       } else {
         enterLiveMode();
-        showToast('Pop-up bloqueado pelo navegador. Abrindo projeção em tela cheia local.');
+        showToast('Pop-up bloqueado. Abrindo projeção limpa em tela cheia (ESC para sair).');
       }
     }
 
@@ -4199,6 +4298,7 @@
       if (!overlay) return;
       overlay.classList.remove('hidden');
       lastLiveSignature = '';
+      updateProjectorStatusUI(true);
       renderAll(true);
       if (overlay.requestFullscreen) {
         overlay.requestFullscreen().catch(() => {});
@@ -4207,15 +4307,28 @@
 
     function exitLiveMode() {
       if (isProjectorWindow) return;
+      clearInterval(projectorWatchTimer);
+      if (projectorPopupRef && !projectorPopupRef.closed) {
+        try { projectorPopupRef.close(); } catch (e) {}
+      }
+      projectorPopupRef = null;
+
       const overlay = document.getElementById('live-presentation-overlay');
       if (overlay) overlay.classList.add('hidden');
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       }
+      updateProjectorStatusUI(false);
+      showToast('Projeção encerrada.');
     }
 
     document.addEventListener('keydown', (ev) => {
-      if (isProjectorWindow) return;
+      if (isProjectorWindow) {
+        if (ev.key === 'Escape') {
+          try { window.close(); } catch (e) {}
+        }
+        return;
+      }
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -4235,6 +4348,7 @@
         ev.preventDefault();
         toggleQuickWallpaper();
       } else if (ev.key === 'Escape') {
+        ev.preventDefault();
         exitLiveMode();
       }
     });
@@ -4246,17 +4360,22 @@
       if (isProjectorWindow) {
         document.getElementById('studio-topbar')?.classList.add('hidden');
         document.getElementById('studio-workspace')?.classList.add('hidden');
-        document.getElementById('live-presentation-overlay')?.classList.remove('hidden');
-        document.getElementById('btn-exit-live-hud')?.classList.add('hidden');
-
-        const tryAutoFullscreen = () => {
-          const overlay = document.getElementById('live-presentation-overlay');
-          if (overlay && !document.fullscreenElement && overlay.requestFullscreen) {
-            overlay.requestFullscreen().catch(() => {});
+        document.getElementById('studio-toast')?.remove();
+        const liveOverlay = document.getElementById('live-presentation-overlay');
+        if (liveOverlay) {
+          liveOverlay.classList.remove('hidden');
+          try {
+            if (!document.fullscreenElement && liveOverlay.requestFullscreen) {
+              await liveOverlay.requestFullscreen({ navigationUI: 'hide' });
+            }
+          } catch (e) {
+            document.addEventListener('click', () => {
+              if (!document.fullscreenElement && liveOverlay.requestFullscreen) {
+                liveOverlay.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+              }
+            }, { once: true });
           }
-        };
-        tryAutoFullscreen();
-        document.addEventListener('click', tryAutoFullscreen, { once: true });
+        }
 
         startBackgroundRenderer('live-bg-canvas');
         if (syncChannel) syncChannel.postMessage({ type: 'REQUEST_STATE' });
