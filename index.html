@@ -1069,6 +1069,7 @@
         activeTab: 'song',
         selectedDate: new Date().toISOString().slice(0, 10),
         byDate: {},
+        byEvent: {},
         items: [],
         activeItemId: null,
         sceneIndex: 0,
@@ -1218,6 +1219,12 @@
         ...full,
         visual: { ...full.visual, customBgDataUrl: null },
         brand: { ...full.brand, customLogoUrl: null },
+        liturgy: {
+          ...full.liturgy,
+          items: (full.liturgy.items || []).map(it =>
+            it && it.visual ? { ...it, visual: { ...it.visual, customBgDataUrl: null } } : it
+          )
+        },
         worship: { ...full.worship, pixQrPhotoDataUrl: null },
         slidesDeck: { ...full.slidesDeck, slides: [] },
         wallpapers: { ...full.wallpapers, events: [] }
@@ -1542,10 +1549,26 @@
     // =========================================================================
     // 5. TEMAS, FUNDOS ANIMADOS, FONTES E MARCA IPCVT
     // =========================================================================
-    function loadSavedCustomThemes() {
+    async function persistCustomThemes() {
+      try { await kvSet('custom_themes', state.customThemes); } catch (e) {}
       try {
+        const light = state.customThemes.map(t => ({ ...t, customBgDataUrl: null }));
+        localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(light));
+      } catch (e) {}
+    }
+
+    async function loadSavedCustomThemes() {
+      try {
+        const fromDb = await kvGet('custom_themes');
+        if (Array.isArray(fromDb) && fromDb.length) {
+          state.customThemes = fromDb;
+          return;
+        }
         const raw = localStorage.getItem('ipcvt_custom_themes_v1');
-        if (raw) state.customThemes = JSON.parse(raw) || [];
+        if (raw) {
+          state.customThemes = JSON.parse(raw) || [];
+          await persistCustomThemes();
+        }
       } catch (e) {}
     }
 
@@ -1580,7 +1603,7 @@
         slideTransition: state.slideTransition
       };
       state.customThemes.push(newTheme);
-      try { localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(state.customThemes)); } catch (e) {}
+      persistCustomThemes();
       closeSaveThemeModal();
       applyPresetTheme(newTheme.id);
       renderThemesGrid();
@@ -1590,7 +1613,7 @@
     function deleteCustomTheme(themeId, ev) {
       if (ev) ev.stopPropagation();
       state.customThemes = state.customThemes.filter(t => t.id !== themeId);
-      try { localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(state.customThemes)); } catch (e) {}
+      persistCustomThemes();
       renderThemesGrid();
       showToast('Tema personalizado removido.');
     }
@@ -2082,6 +2105,10 @@
       renderThemesGrid();
       renderFontsList();
       renderSavedSongsLibraryUI();
+      const searchBox = document.getElementById('search-results-box');
+      if (searchBox) searchBox.classList.add('hidden');
+      const searchInp = document.getElementById('song-search-input');
+      if (searchInp) searchInp.value = '';
       renderAll(true);
       if (notify) showToast(`"${song.title}" carregada com tema e fundo!`);
     }
@@ -2267,9 +2294,21 @@
         showToast('Selecione arquivos no formato .txt');
         return;
       }
+      const normalize = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
       for (const f of files) {
-        const text = await f.text();
-        const title = f.name.replace(/\.txt$/i, '');
+        const rawText = await f.text();
+        const title = f.name.replace(/\.txt$/i, '').trim();
+        const rawLines = rawText.replace(/\r\n/g, '\n').split('\n');
+        const firstIdx = rawLines.findIndex(l => l.trim().length > 0);
+        if (
+          firstIdx >= 0 &&
+          rawLines.length > firstIdx + 1 &&
+          rawLines[firstIdx + 1].trim() === '' &&
+          normalize(rawLines[firstIdx]) === normalize(title)
+        ) {
+          rawLines.splice(firstIdx, 2);
+        }
+        const text = rawLines.join('\n').trim();
         state.importedTxtSongs.push({ id: `txt_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, title, text });
       }
       const last = state.importedTxtSongs[state.importedTxtSongs.length - 1];
@@ -2439,19 +2478,22 @@
       if (!date) { showToast('Selecione a data do evento.'); document.getElementById('event-date-input')?.focus(); return; }
       if (!time) { showToast('Informe o horário do evento.'); document.getElementById('event-time-input')?.focus(); return; }
 
-      const prevActiveId = state.activeEventId;
+      if (state.activeEventId) {
+        if (!state.liturgy.byEvent) state.liturgy.byEvent = {};
+        state.liturgy.byEvent[state.activeEventId] = {
+          items: JSON.parse(JSON.stringify(state.liturgy.items)),
+          activeItemId: state.liturgy.activeItemId
+        };
+      }
+
       const ev = { id: `evt_${Date.now()}`, name, date, time, items: null };
       state.events.push(ev);
       state.activeEventId = ev.id;
       state.liturgy.selectedDate = date;
-
-      // Se havia outro evento salvo selecionado anteriormente, limpa a lista para o novo evento começar vazio
-      if (prevActiveId && prevActiveId !== ev.id) {
-        state.liturgy.items = [];
-        state.liturgy.activeItemId = null;
-        state.liturgy.sceneIndex = 0;
-        closeLiturgyEditBox();
-      }
+      state.liturgy.items = [];
+      state.liturgy.activeItemId = null;
+      state.liturgy.sceneIndex = 0;
+      closeLiturgyEditBox();
 
       document.getElementById('event-name-input').value = '';
       persistEvents();
@@ -2464,12 +2506,21 @@
 
     function deleteEvent(id) {
       state.events = state.events.filter(e => e.id !== id);
+      if (state.liturgy.byEvent) delete state.liturgy.byEvent[id];
       if (state.activeEventId === id) state.activeEventId = null;
       persistEvents();
       persistLiturgyItems();
     }
 
     function selectEvent(id) {
+      if (state.activeEventId && state.activeEventId !== id) {
+        if (!state.liturgy.byEvent) state.liturgy.byEvent = {};
+        state.liturgy.byEvent[state.activeEventId] = {
+          items: JSON.parse(JSON.stringify(state.liturgy.items)),
+          activeItemId: state.liturgy.activeItemId
+        };
+      }
+
       state.activeEventId = id || null;
       if (!id) {
         persistLiturgyItems();
@@ -2480,9 +2531,13 @@
       if (!ev) return;
 
       state.liturgy.selectedDate = ev.date;
+      const draftEntry = state.liturgy.byEvent?.[ev.id];
       if (Array.isArray(ev.items)) {
         state.liturgy.items = JSON.parse(JSON.stringify(ev.items));
         state.liturgy.activeItemId = state.liturgy.items[0]?.id || null;
+      } else if (draftEntry && Array.isArray(draftEntry.items)) {
+        state.liturgy.items = JSON.parse(JSON.stringify(draftEntry.items));
+        state.liturgy.activeItemId = draftEntry.activeItemId || state.liturgy.items[0]?.id || null;
       } else {
         state.liturgy.items = [];
         state.liturgy.activeItemId = null;
@@ -2521,16 +2576,25 @@
     function persistLiturgyItems() {
       if (!state.liturgy.selectedDate) state.liturgy.selectedDate = getTodayDateISO();
       if (!state.liturgy.byDate || typeof state.liturgy.byDate !== 'object') state.liturgy.byDate = {};
-      state.liturgy.byDate[state.liturgy.selectedDate] = {
-        items: state.liturgy.items,
-        activeItemId: state.liturgy.activeItemId
-      };
+      if (!state.liturgy.byEvent || typeof state.liturgy.byEvent !== 'object') state.liturgy.byEvent = {};
+
+      if (state.activeEventId) {
+        state.liturgy.byEvent[state.activeEventId] = {
+          items: state.liturgy.items,
+          activeItemId: state.liturgy.activeItemId
+        };
+      } else {
+        state.liturgy.byDate[state.liturgy.selectedDate] = {
+          items: state.liturgy.items,
+          activeItemId: state.liturgy.activeItemId
+        };
+      }
+
       const toStore = {
         ...state.liturgy,
         activeEventId: state.activeEventId || null
       };
       try { localStorage.setItem('ipcvt_liturgy_items_v1', JSON.stringify(toStore)); } catch (e) {}
-      renderLiturgyDateControls();
     }
 
     function loadSavedLiturgyItems() {
@@ -2541,8 +2605,8 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             const byDate = (parsed.byDate && typeof parsed.byDate === 'object') ? parsed.byDate : {};
+            const byEvent = (parsed.byEvent && typeof parsed.byEvent === 'object') ? parsed.byEvent : {};
             const selDate = parsed.selectedDate || today;
-            // Migração compatível: se havia itens antigos sem mapa por data, preserva no dia selecionado
             if (!Object.keys(byDate).length && Array.isArray(parsed.items)) {
               byDate[selDate] = {
                 items: parsed.items,
@@ -2552,18 +2616,20 @@
             const savedEv = parsed.activeEventId ? state.events.find(e => e.id === parsed.activeEventId) : null;
             if (savedEv) {
               state.activeEventId = savedEv.id;
-              const evItems = Array.isArray(savedEv.items) ? JSON.parse(JSON.stringify(savedEv.items)) : (byDate[savedEv.date]?.items || []);
+              const evItems = Array.isArray(savedEv.items)
+                ? JSON.parse(JSON.stringify(savedEv.items))
+                : (byEvent[savedEv.id]?.items || []);
               state.liturgy = {
                 ...state.liturgy,
                 ...parsed,
                 selectedDate: savedEv.date,
                 byDate,
+                byEvent,
                 items: evItems,
                 activeItemId: evItems[0]?.id || null,
                 sceneIndex: 0,
                 editingItemId: null
               };
-              renderLiturgyDateControls();
               return;
             }
             const dayEntry = byDate[selDate] || { items: [], activeItemId: null };
@@ -2572,12 +2638,12 @@
               ...parsed,
               selectedDate: selDate,
               byDate,
+              byEvent,
               items: Array.isArray(dayEntry.items) ? dayEntry.items : [],
               activeItemId: dayEntry.activeItemId || dayEntry.items?.[0]?.id || null,
               sceneIndex: 0,
               editingItemId: null
             };
-            renderLiturgyDateControls();
             return;
           }
         }
@@ -2587,63 +2653,9 @@
       ];
       state.liturgy.selectedDate = today;
       state.liturgy.byDate = { [today]: { items: defaultItems, activeItemId: 'lit_default_1' } };
+      state.liturgy.byEvent = {};
       state.liturgy.items = defaultItems;
       state.liturgy.activeItemId = 'lit_default_1';
-      renderLiturgyDateControls();
-    }
-
-    function selectLiturgyDate(dateStr) {
-      if (!dateStr) return;
-      // Salva o estado atual do dia anterior antes de trocar
-      if (state.liturgy.selectedDate) {
-        if (!state.liturgy.byDate) state.liturgy.byDate = {};
-        state.liturgy.byDate[state.liturgy.selectedDate] = {
-          items: state.liturgy.items,
-          activeItemId: state.liturgy.activeItemId
-        };
-      }
-
-      state.liturgy.selectedDate = dateStr;
-      const dayData = state.liturgy.byDate[dateStr];
-      if (dayData && Array.isArray(dayData.items)) {
-        state.liturgy.items = dayData.items;
-        state.liturgy.activeItemId = dayData.activeItemId || dayData.items[0]?.id || null;
-      } else {
-        state.liturgy.items = [];
-        state.liturgy.activeItemId = null;
-      }
-      state.liturgy.sceneIndex = 0;
-      closeLiturgyEditBox();
-
-      const activeItem = getActiveLiturgyItem();
-      if (activeItem) applyLiturgyItemVisualIfPresent(activeItem);
-
-      persistLiturgyItems();
-      renderLiturgyList();
-      renderAll(true);
-      showToast(`Ordem do culto carregada para ${formatDateBR(dateStr)}.`);
-    }
-
-    function renderLiturgyDateControls() {
-      const dateInp = document.getElementById('liturgy-date-input');
-      if (dateInp && state.liturgy.selectedDate) {
-        dateInp.value = state.liturgy.selectedDate;
-      }
-      const savedDates = Object.keys(state.liturgy.byDate || {})
-        .filter(d => Array.isArray(state.liturgy.byDate[d]?.items) && state.liturgy.byDate[d].items.length > 0)
-        .sort()
-        .reverse();
-
-      const badge = document.getElementById('liturgy-saved-days-badge');
-      if (badge) {
-        badge.textContent = `${savedDates.length} ${savedDates.length === 1 ? 'dia salvo' : 'dias salvos'}`;
-      }
-
-      const sel = document.getElementById('liturgy-saved-dates-select');
-      if (sel) {
-        sel.innerHTML = `<option value="">Dias salvos (${savedDates.length})</option>` +
-          savedDates.map(d => `<option value="${d}" ${d === state.liturgy.selectedDate ? 'selected' : ''}>${formatDateBR(d)} (${state.liturgy.byDate[d].items.length})</option>`).join('');
-      }
     }
 
     function setLiturgyAddTab(tab) {
@@ -3864,7 +3876,7 @@
       persistWallpapersState();
       persistLiturgyItems();
       persistSavedSongsLibrary();
-      try { localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(state.customThemes)); } catch (e) {}
+      await persistCustomThemes();
       kvSet('fonts', state.customFonts).catch(() => {});
       if (Array.isArray(snap.events)) {
         state.events = snap.events;
@@ -4022,8 +4034,12 @@
       if (state.mainMode === 'liturgy') {
         const item = getActiveLiturgyItem();
         if (!item) return `<p style="color:${textColor};" class="text-sm">Adicione itens ao Culto do Dia</p>`;
-        const lineText = (item.lines && item.lines[state.liturgy.sceneIndex]) || (item.lines && item.lines[0]) || item.subtitle || item.title;
+        const fallbackText = item.type === 'song' ? '' : (item.subtitle || item.title);
+        const lineText = (item.lines && item.lines[state.liturgy.sceneIndex]) || (item.lines && item.lines[0]) || fallbackText;
         const basePx = (isLive ? 48 : 24) * (vis.fontScale / 100) * ratioScale;
+        const itemHeaderHtml = item.type === 'bible'
+          ? `<span style="color:${accent};" class="${isLive ? 'text-sm' : 'text-[10px]'} font-bold uppercase tracking-widest mb-2">${escapeHtml(item.title)}</span>`
+          : '';
 
         if (item.type === 'moment') {
           return `
@@ -4046,7 +4062,7 @@
             const after = words.slice(hlIdx + 1).join(' ');
             return `
               <div class="${slideTransClass} ${lyricAnimClass} w-full max-w-4xl flex flex-col items-center" style="font-family:${fontFam}; text-transform:${vis.textCase}; letter-spacing:${vis.letterSpacing}px;">
-                <span style="color:${accent};" class="${isLive ? 'text-sm' : 'text-[10px]'} font-bold uppercase tracking-widest mb-2">${escapeHtml(item.title)}</span>
+                ${itemHeaderHtml}
                 ${before ? `<span style="color:${textColor}; font-size:${Math.round(basePx * 0.52)}px; ${shadowCss}" class="font-semibold opacity-85 mb-1">${escapeHtml(before)}</span>` : ''}
                 <span style="color:${textColor}; font-size:${Math.round(basePx * 1.4)}px; text-shadow: 0 6px 30px ${hexToRgba(accent, 0.55)};" class="font-black leading-none my-1">${escapeHtml(targetWord)}</span>
                 ${after ? `<span style="color:${textColor}; font-size:${Math.round(basePx * 0.52)}px; ${shadowCss}" class="font-semibold opacity-85 mt-1">${escapeHtml(after)}</span>` : ''}
@@ -4064,7 +4080,7 @@
 
         return `
           <div class="${slideTransClass} flex flex-col items-center max-w-4xl">
-            <span style="color:${accent};" class="${isLive ? 'text-sm' : 'text-[10px]'} font-bold uppercase tracking-widest mb-2">${escapeHtml(item.title)}</span>
+            ${itemHeaderHtml}
             <p style="color:${textColor}; font-family:${fontFam}; font-size:${Math.round(basePx)}px; letter-spacing:${vis.letterSpacing}px; text-transform:${vis.textCase}; text-align:${vis.textAlign}; ${shadowCss}"
                class="${lyricAnimClass} font-bold leading-snug whitespace-pre-line">${renderedBody}</p>
           </div>
@@ -4828,7 +4844,7 @@
 
       const lyricsEl = document.getElementById('lyrics-textarea');
       if (lyricsEl) lyricsEl.value = PRESET_SONGS[0].lyrics;
-      loadSavedCustomThemes();
+      await loadSavedCustomThemes();
       loadSavedSongsLibrary();
       await loadSavedPixQrPhoto();
       loadEvents();
