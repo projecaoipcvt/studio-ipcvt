@@ -235,6 +235,7 @@
 
         <!-- Formulário: Adicionar Momento da Liturgia -->
         <div id="liturgy-form-moment" class="hidden flex-col gap-2 bg-[#1A1A1A] border border-[#2B2B2B] p-2.5 rounded-xl">
+          <div class="flex flex-wrap gap-1"><button type="button" onclick="setMomentTag('Acolhida')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Acolhida</button><button type="button" onclick="setMomentTag('Leitura Bíblica')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Leitura Bíblica</button><button type="button" onclick="setMomentTag('Louvor')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Louvor</button><button type="button" onclick="setMomentTag('Hinário')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Hinário</button><button type="button" onclick="setMomentTag('Oração')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Oração</button><button type="button" onclick="setMomentTag('Palavra')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Palavra</button></div>
           <input type="text" id="lit-moment-title" placeholder="Nome na lista (ex: Acolhida, Oração, Santa Ceia)" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
           <textarea id="lit-moment-sub" rows="3" placeholder="Texto para projetar no telão (1 slide por linha)..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white resize-none focus:outline-none focus:border-[#0F7A4A]"></textarea>
           <button type="button" onclick="addLiturgyMomentItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-[11px] font-bold text-white cursor-pointer">
@@ -258,6 +259,18 @@
 
         <!-- Lista da Ordem do Culto -->
         <div id="liturgy-items-list" class="flex-1 min-h-[180px] flex flex-col gap-1.5 overflow-y-auto pr-0.5"></div>
+
+        <!-- Eventos / Agenda de cultos -->
+        <div class="bg-[#1A1A1A] border border-[#2B2B2B] p-2 rounded-xl flex flex-col gap-1.5 shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-[#22C55E]">📅 Eventos</span>
+            <button type="button" onclick="openEventsModal()" class="px-2 py-1 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-[10px] font-bold text-white cursor-pointer">+ Agenda de Eventos</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="events-select" onchange="selectEvent(this.value)" title="Escolha o evento para carregar seus momentos" class="flex-1 min-w-0 bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]"></select>
+            <button type="button" onclick="saveMomentsToEvent()" title="Salvar os momentos do culto atual no evento selecionado" class="px-2.5 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-[11px] font-bold text-white shrink-0 cursor-pointer">💾 Salvar</button>
+          </div>
+        </div>
       </div>
 
       <!-- 2. PAINEL TELAS DO CULTO -->
@@ -917,6 +930,23 @@
         <button type="button" onclick="closeNewWallpaperEventModal()" class="px-3 py-1.5 rounded-lg bg-[#252525] text-xs font-semibold text-[#A3A3A3] cursor-pointer">Cancelar</button>
         <button type="button" onclick="createCustomWallpaperEvent()" class="px-4 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">Criar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AGENDA DE EVENTOS -->
+  <div id="events-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="bg-[#171717] border border-[#2E2E2E] rounded-2xl p-5 w-full max-w-md flex flex-col gap-3 shadow-2xl max-h-[90vh]">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white">Agenda de Cultos e Eventos</h3>
+        <button type="button" onclick="closeEventsModal()" class="text-xs text-[#A3A3A3] hover:text-white cursor-pointer">✕</button>
+      </div>
+      <input type="text" id="event-name-input" placeholder="Ex: Culto Solene, Santa Ceia, EBD..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
+      <div class="grid grid-cols-2 gap-2">
+        <input type="date" id="event-date-input" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
+        <input type="time" id="event-time-input" value="18:30" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
+      </div>
+      <button type="button" onclick="addEvent()" class="w-full py-2 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">Incluir na Agenda</button>
+      <div id="events-modal-list" class="flex flex-col gap-1.5 overflow-y-auto min-h-[60px]"></div>
     </div>
   </div>
 
@@ -2315,6 +2345,108 @@
       return `${d}/${m}/${y}`;
     }
 
+    state.events = [];
+    state.activeEventId = null;
+
+    function setMomentTag(tag) {
+      const t = document.getElementById('lit-moment-title');
+      if (t) t.value = tag;
+      document.getElementById('lit-moment-sub')?.focus();
+    }
+
+    function persistEvents() {
+      try { localStorage.setItem('ipcvt_events_v1', JSON.stringify(state.events)); } catch (e) { showToast('Não foi possível salvar a agenda.'); }
+      renderEventsUI();
+    }
+
+    function loadEvents() {
+      try { const r = JSON.parse(localStorage.getItem('ipcvt_events_v1') || '[]'); state.events = Array.isArray(r) ? r : []; } catch (e) { state.events = []; }
+    }
+
+    function getSortedEvents() {
+      return [...state.events].sort((a, b) => ((a.date || '') + (a.time || '')).localeCompare((b.date || '') + (b.time || '')));
+    }
+
+    function renderEventsUI() {
+      const sorted = getSortedEvents();
+      const sel = document.getElementById('events-select');
+      if (sel) {
+        sel.innerHTML = `<option value="">— Selecione um evento (${sorted.length}) —</option>` + sorted.map(e =>
+          `<option value="${e.id}" ${e.id === state.activeEventId ? 'selected' : ''}>${formatDateBR(e.date)} ${escapeHtml(e.time || '')} — ${escapeHtml(e.name)}${e.items && e.items.length ? ' ✓' : ''}</option>`).join('');
+      }
+      const box = document.getElementById('events-modal-list');
+      if (box) {
+        box.innerHTML = sorted.length ? sorted.map(e => `
+          <div class="flex items-center justify-between gap-2 bg-[#1A1A1A] border border-[#2B2B2B] rounded-lg px-2.5 py-1.5">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(e.name)}</div>
+              <div class="text-[10px] text-[#8E8E8E]">${formatDateBR(e.date)} às ${escapeHtml(e.time || '--:--')} • ${e.items ? e.items.length : 0} momentos salvos</div>
+            </div>
+            <button type="button" onclick="deleteEvent('${e.id}')" class="px-1.5 py-0.5 rounded bg-red-600/15 hover:bg-red-600 text-red-400 hover:text-white text-[10px] cursor-pointer">✕</button>
+          </div>`).join('') : '<div class="text-[11px] text-[#777] text-center py-3">Nenhum evento na agenda ainda.</div>';
+      }
+    }
+
+    function openEventsModal() {
+      const m = document.getElementById('events-modal');
+      if (!m) return;
+      m.classList.remove('hidden'); m.classList.add('flex');
+      const d = document.getElementById('event-date-input');
+      if (d && !d.value) d.value = state.liturgy.selectedDate || getTodayDateISO();
+      renderEventsUI();
+      document.getElementById('event-name-input')?.focus();
+    }
+
+    function closeEventsModal() {
+      const m = document.getElementById('events-modal');
+      if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+    }
+
+    function addEvent() {
+      const name = document.getElementById('event-name-input')?.value.trim();
+      const date = document.getElementById('event-date-input')?.value;
+      const time = document.getElementById('event-time-input')?.value || '';
+      if (!name || !date) { showToast('Informe o nome e a data do evento.'); return; }
+      const ev = { id: `evt_${Date.now()}`, name, date, time, items: null };
+      state.events.push(ev);
+      document.getElementById('event-name-input').value = '';
+      persistEvents();
+      showToast(`"${name}" incluído na agenda!`);
+    }
+
+    function deleteEvent(id) {
+      state.events = state.events.filter(e => e.id !== id);
+      if (state.activeEventId === id) state.activeEventId = null;
+      persistEvents();
+    }
+
+    function selectEvent(id) {
+      state.activeEventId = id || null;
+      if (!id) return;
+      const ev = state.events.find(e => e.id === id);
+      if (!ev) return;
+      selectLiturgyDate(ev.date);
+      if (ev.items && ev.items.length) {
+        state.liturgy.items = JSON.parse(JSON.stringify(ev.items));
+        state.liturgy.activeItemId = state.liturgy.items[0].id;
+        state.liturgy.sceneIndex = 0;
+        applyLiturgyItemVisualIfPresent(state.liturgy.items[0]);
+        persistLiturgyItems();
+        renderLiturgyList();
+        renderAll(true);
+      }
+      showToast(`Evento "${ev.name}" carregado.`);
+    }
+
+    function saveMomentsToEvent() {
+      const ev = state.events.find(e => e.id === state.activeEventId);
+      if (!ev) { showToast('Selecione um evento na lista antes de salvar.'); return; }
+      if (!state.liturgy.items.length) { showToast('A ordem do culto está vazia.'); return; }
+      ev.items = JSON.parse(JSON.stringify(state.liturgy.items));
+      persistEvents();
+      showToast(`${ev.items.length} momentos salvos em "${ev.name}"!`);
+    }
+
     function persistLiturgyItems() {
       if (!state.liturgy.selectedDate) state.liturgy.selectedDate = getTodayDateISO();
       if (!state.liturgy.byDate || typeof state.liturgy.byDate !== 'object') state.liturgy.byDate = {};
@@ -3594,6 +3726,7 @@
             savedSongsLibrary: state.savedSongsLibrary,
             importedTxtSongs: state.importedTxtSongs,
             liturgy: state.liturgy,
+            events: state.events,
             worship: { ...state.worship, countdownRunning: false, vinhetaMediaUrl: null },
             wallpapers: state.wallpapers
           },
@@ -3640,6 +3773,7 @@
       persistSavedSongsLibrary();
       try { localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(state.customThemes)); } catch (e) {}
       kvSet('fonts', state.customFonts).catch(() => {});
+      if (Array.isArray(snap.events)) { state.events = snap.events; persistEvents(); }
       await loadSavedCustomFonts();
       await loadSavedBgMediaList();
       await loadSavedVinhetaMedia();
@@ -4616,6 +4750,8 @@
       generateScenesFromLyrics(false);
       switchMainMode('liturgy');
       requestAnimationFrame(fitStageViewport);
+      loadEvents();
+      renderEventsUI();
       setPixQrBoxStyle(state.worship.pixQrBoxStyle);
       const missing = [['Tailwind', typeof tailwind], ['QRCode', typeof QRCode], ['JSZip', typeof JSZip], ['PDF.js', typeof pdfjsLib]].filter(x => x[1] === 'undefined').map(x => x[0]);
       if (missing.length) showToast('Sem internet? Não carregaram: ' + missing.join(', '));
