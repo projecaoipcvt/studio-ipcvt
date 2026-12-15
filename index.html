@@ -257,7 +257,7 @@
         </div>
 
         <!-- Lista da Ordem do Culto -->
-        <div id="liturgy-items-list" class="flex-1 flex flex-col gap-1.5 overflow-y-auto pr-0.5"></div>
+        <div id="liturgy-items-list" class="flex-1 min-h-[180px] flex flex-col gap-1.5 overflow-y-auto pr-0.5"></div>
       </div>
 
       <!-- 2. PAINEL TELAS DO CULTO -->
@@ -278,7 +278,7 @@
           <label class="text-[10px] font-bold uppercase text-[#A3A3A3]">Subtítulo</label>
           <input type="text" id="cd-subtitle-input" value="Prepare o seu coração para adorar ao Senhor" oninput="updateWorshipData()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
           <div class="flex items-center gap-2 mt-1">
-            <input type="number" id="cd-minutes-input" value="5" min="1" max="120" class="w-20 bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white text-center font-bold" />
+            <input type="number" id="cd-minutes-input" value="5" min="1" max="120" onchange="if(!state.worship.countdownRunning) resetCountdown()" class="w-20 bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white text-center font-bold" />
             <span class="text-xs text-[#A3A3A3]">minutos</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 mt-1">
@@ -329,6 +329,10 @@
             <input type="text" id="pix-bank-input" value="Banco do Brasil" placeholder="Banco" oninput="updateWorshipData()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
           </div>
 
+          <div class="grid grid-cols-2 gap-1.5">
+            <input type="text" id="pix-city-input" value="SAO PAULO" placeholder="Cidade do recebedor" oninput="updateWorshipData()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input type="text" id="pix-amount-input" placeholder="Valor (opcional) ex: 50,00" oninput="updateWorshipData()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
           <div class="flex flex-col gap-1 pt-1 border-t border-[#2A2A2A]">
             <span class="text-[10px] font-bold uppercase text-[#A3A3A3]">Layout & Moldura do QR</span>
             <div class="grid grid-cols-3 gap-1">
@@ -405,6 +409,7 @@
         <!-- Painel Google Apresentações -->
         <div id="slides-google-panel" class="hidden flex-col gap-2 bg-[#1A1A1A] border border-[#2B2B2B] p-2.5 rounded-xl">
           <label class="text-[10px] font-bold uppercase text-[#A3A3A3]">Link do Google Apresentações</label>
+          <p class="text-[10px] text-[#8E8E8E] leading-snug">Dica: o Google limita o controle externo do modo incorporado. Se a navegação por número não responder, baixe como PDF (Arquivo → Baixar) e use a aba "Arquivo PPTX / PDF", que é totalmente controlável.</p>
           <input type="url" id="google-slides-url-input" placeholder="https://docs.google.com/presentation/d/..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
           <div class="flex gap-1.5">
             <button type="button" onclick="loadGoogleSlidesUrl()" class="flex-1 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">
@@ -672,6 +677,7 @@
           <button type="button" id="bg-type-particles" onclick="setBgType('particles')" class="p-2 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] border border-[#2E2E2E] text-[#D4D4D4] text-left cursor-pointer">Partículas</button>
           <button type="button" id="bg-type-grid" onclick="setBgType('grid')" class="p-2 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] border border-[#2E2E2E] text-[#D4D4D4] text-left cursor-pointer">Grade LED</button>
           <button type="button" id="bg-type-waves" onclick="setBgType('waves')" class="p-2 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] border border-[#2E2E2E] text-[#D4D4D4] text-left cursor-pointer">Ondas Suaves</button>
+          <button type="button" id="bg-type-custom-media" onclick="setBgType('custom-media')" class="p-2 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] border border-[#2E2E2E] text-[#D4D4D4] text-left cursor-pointer">Vídeo / Imagem</button>
           <button type="button" id="bg-type-solid" onclick="setBgType('solid')" class="p-2 rounded-lg text-[11px] font-semibold bg-[#1B1B1B] border border-[#2E2E2E] text-[#D4D4D4] text-left cursor-pointer">Cor Sólida</button>
         </div>
 
@@ -1035,10 +1041,11 @@
         pixReceiver: 'Igreja Presbiteriana',
         pixBank: 'Banco do Brasil',
         pixAmount: '',
+        pixCity: 'SAO PAULO',
         pixQrMode: 'photo',
         pixQrPhotoDataUrl: null,
         pixQrRemoveWhiteBg: true,
-        pixQrBoxStyle: 'none',
+        pixQrBoxStyle: 'white',
         pixQrSize: 220,
         pixLayout: 'split-right',
         vinhetaTitle: 'IPCVT',
@@ -1107,6 +1114,13 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
+    function isDarkHex(hex) {
+      const m = String(hex || '').replace('#', '');
+      if (m.length !== 6) return false;
+      const n = parseInt(m, 16);
+      return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 140;
+    }
+
     function getActiveVisual() {
       if (state.styleScope === 'scene' && state.mainMode === 'lyrics' && state.sceneOverrides[state.currentIndex]) {
         return { ...state.globalVisual, ...state.sceneOverrides[state.currentIndex] };
@@ -1142,15 +1156,58 @@
       };
     }
 
-    function broadcastStateToProjector() {
+    let lastAssetKey = '';
+    function getAssetKey() {
+      const w = state.wallpapers, d = state.slidesDeck;
+      return [d.fileName, d.slides.length, w.events.map(e => e.items.map(i => i.id).join(',')).join('|'),
+        (state.worship.pixQrPhotoDataUrl || '').length, (state.brand.customLogoUrl || '').length,
+        (getActiveVisual().customBgDataUrl || '').length].join('~');
+    }
+
+    function broadcastStateToProjector(forceAssets = false) {
       if (isProjectorWindow) return;
-      const payload = buildSyncPayload();
-      if (syncChannel) {
-        try { syncChannel.postMessage({ type: 'SYNC_STATE', payload }); } catch (e) {}
+      const full = buildSyncPayload();
+      const payload = {
+        ...full,
+        visual: { ...full.visual, customBgDataUrl: null },
+        brand: { ...full.brand, customLogoUrl: null },
+        worship: { ...full.worship, pixQrPhotoDataUrl: null },
+        slidesDeck: { ...full.slidesDeck, slides: [] },
+        wallpapers: { ...full.wallpapers, events: [] }
+      };
+      const key = getAssetKey();
+      if (forceAssets || key !== lastAssetKey) {
+        lastAssetKey = key;
+        payload.assets = { slides: full.slidesDeck.slides, events: full.wallpapers.events, pix: full.worship.pixQrPhotoDataUrl, logo: full.brand.customLogoUrl, bg: full.visual.customBgDataUrl };
+        try { localStorage.setItem('ipcvt_studio_live_assets', JSON.stringify(payload.assets)); } catch (e) {}
       }
-      try {
-        localStorage.setItem('ipcvt_studio_live_sync_payload', JSON.stringify(payload));
-      } catch (e) {}
+      if (syncChannel) { try { syncChannel.postMessage({ type: 'SYNC_STATE', payload }); } catch (e) {} }
+      try { const { assets, ...light } = payload; localStorage.setItem('ipcvt_studio_live_sync_payload', JSON.stringify(light)); } catch (e) {}
+    }
+
+    let projectorAssets = null, projVinhetaKey = null, projVinhetaUrl = null;
+    function applyProjectorAssets() {
+      const a = projectorAssets;
+      if (a) {
+        state.slidesDeck.slides = a.slides || [];
+        state.wallpapers.events = a.events || [];
+        state.worship.pixQrPhotoDataUrl = a.pix || null;
+        state.brand.customLogoUrl = a.logo || null;
+        if (a.bg && state.globalVisual.bgType === 'custom-media') state.globalVisual.customBgDataUrl = a.bg;
+      }
+      const w = state.worship;
+      const key = w.vinhetaMediaId ? w.vinhetaMediaId + '|' + w.vinhetaMediaVer : null;
+      if (!key) { w.vinhetaMediaUrl = null; return; }
+      if (key === projVinhetaKey) { w.vinhetaMediaUrl = projVinhetaUrl; return; }
+      w.vinhetaMediaUrl = null;
+      getMediaRecordFromDB(w.vinhetaMediaId).then(rec => {
+        if (!rec || !rec.blob) return;
+        if (projVinhetaUrl) { try { URL.revokeObjectURL(projVinhetaUrl); } catch (e) {} }
+        projVinhetaUrl = URL.createObjectURL(rec.blob);
+        projVinhetaKey = key;
+        state.worship.vinhetaMediaUrl = projVinhetaUrl;
+        renderAll(true);
+      }).catch(() => {});
     }
 
     function applySyncedState(payload) {
@@ -1178,6 +1235,8 @@
       if (payload.worship) state.worship = { ...state.worship, ...payload.worship };
       if (payload.slidesDeck) state.slidesDeck = { ...state.slidesDeck, ...payload.slidesDeck };
       if (payload.wallpapers) state.wallpapers = { ...state.wallpapers, ...payload.wallpapers };
+      if (payload.assets) projectorAssets = payload.assets;
+      if (isProjectorWindow) applyProjectorAssets();
 
       const liveFrame = document.getElementById('live-aspect-frame');
       if (liveFrame) {
@@ -1194,7 +1253,7 @@
         if (ev.data.type === 'SYNC_STATE' && isProjectorWindow) {
           applySyncedState(ev.data.payload);
         } else if (ev.data.type === 'REQUEST_STATE' && !isProjectorWindow) {
-          broadcastStateToProjector();
+          broadcastStateToProjector(true);
         }
       };
     }
@@ -1269,6 +1328,9 @@
         tx.onerror = () => reject(tx.error);
       });
     }
+
+    async function kvSet(key, value) { return saveMediaRecordToDB({ id: 'kv_' + key, kind: 'kv', value }); }
+    async function kvGet(key) { const r = await getMediaRecordFromDB('kv_' + key); return r ? r.value : null; }
 
     function blobToDataUrl(blob) {
       return new Promise((resolve, reject) => {
@@ -1536,6 +1598,12 @@
     }
 
     function setBgType(bgType) {
+      if (bgType === 'custom-media' && !getActiveVisual().customBgMediaId) {
+        const first = state.savedBgMediaList[0];
+        if (!first) { showToast('Envie um vídeo ou imagem na seção abaixo primeiro.'); return; }
+        selectSavedBgMedia(first.id);
+        return;
+      }
       updateVisual({ bgType });
     }
 
@@ -1638,21 +1706,15 @@
 
     // Fontes Nativas & Importadas
     async function loadSavedCustomFonts() {
-      try {
-        const raw = localStorage.getItem('ipcvt_custom_fonts_v1');
-        if (raw) {
-          state.customFonts = JSON.parse(raw) || [];
-          for (const f of state.customFonts) {
-            if (f.dataUrl) {
-              try {
-                const face = new FontFace(f.cssName, `url(${f.dataUrl})`);
-                await face.load();
-                document.fonts.add(face);
-              } catch (e) {}
-            }
-          }
+      let list = null;
+      try { list = await kvGet('fonts'); } catch (e) {}
+      if (!list) { try { list = JSON.parse(localStorage.getItem('ipcvt_custom_fonts_v1') || 'null'); } catch (e) {} }
+      if (Array.isArray(list)) state.customFonts = list;
+      for (const f of state.customFonts) {
+        if (f.dataUrl) {
+          try { const face = new FontFace(f.cssName, `url(${f.dataUrl})`); await face.load(); document.fonts.add(face); } catch (e) {}
         }
-      } catch (e) {}
+      }
     }
 
     async function handleFontFileUpload(ev) {
@@ -1676,7 +1738,7 @@
           dataUrl
         };
         state.customFonts.push(fontObj);
-        try { localStorage.setItem('ipcvt_custom_fonts_v1', JSON.stringify(state.customFonts)); } catch (e) {}
+        kvSet('fonts', state.customFonts).catch(() => showToast('Não foi possível salvar a fonte.'));
         selectFontById(fontObj.id);
         renderFontsList();
         showToast(`Fonte "${cleanName}" importada com sucesso!`);
@@ -1859,7 +1921,7 @@
         const vis = getActiveVisual();
         let color = '#FFFFFF';
         if (state.brand.colorMode === 'black') color = '#0F172A';
-        else if (state.brand.colorMode === 'auto') color = vis.textColor === '#0F172A' ? '#0F172A' : '#FFFFFF';
+        else if (state.brand.colorMode === 'auto') color = isDarkHex(vis.textColor) ? '#0F172A' : '#FFFFFF';
         el.innerHTML = getBrandSvgMarkup(color, Math.round(baseH));
       }
     }
@@ -2697,6 +2759,7 @@
       state.worship.pixReceiver = getV('pix-receiver-input', state.worship.pixReceiver);
       state.worship.pixBank = getV('pix-bank-input', state.worship.pixBank);
       state.worship.pixAmount = getV('pix-amount-input', state.worship.pixAmount);
+      state.worship.pixCity = getV('pix-city-input', state.worship.pixCity);
       state.worship.vinhetaTitle = getV('vinheta-title-input', state.worship.vinhetaTitle);
       state.worship.vinhetaSubtitle = getV('vinheta-subtitle-input', state.worship.vinhetaSubtitle);
       const ovChk = document.getElementById('vinheta-show-overlay-check');
@@ -2717,6 +2780,7 @@
       setV('pix-receiver-input', state.worship.pixReceiver);
       setV('pix-bank-input', state.worship.pixBank);
       setV('pix-amount-input', state.worship.pixAmount);
+      setV('pix-city-input', state.worship.pixCity);
       setV('vinheta-title-input', state.worship.vinhetaTitle);
       setV('vinheta-subtitle-input', state.worship.vinhetaSubtitle);
       const ovChk = document.getElementById('vinheta-show-overlay-check');
@@ -2740,21 +2804,16 @@
 
     function startCountdown() {
       const mins = parseInt(document.getElementById('cd-minutes-input')?.value || '5', 10);
-      if (!state.worship.countdownRunning && state.worship.countdownRemainingSec <= 0) {
-        state.worship.countdownRemainingSec = Math.max(1, mins) * 60;
-      }
+      if (state.worship.countdownRemainingSec <= 0) state.worship.countdownRemainingSec = Math.max(1, mins) * 60;
       state.worship.countdownRunning = true;
+      const endAt = Date.now() + state.worship.countdownRemainingSec * 1000;
       clearInterval(countdownInterval);
       countdownInterval = setInterval(() => {
         if (!state.worship.countdownRunning) return;
-        if (state.worship.countdownRemainingSec > 0) {
-          state.worship.countdownRemainingSec -= 1;
-          updateCountdownDigitsInPlace();
-        } else {
-          state.worship.countdownRunning = false;
-          clearInterval(countdownInterval);
-        }
-      }, 1000);
+        const left = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+        if (left !== state.worship.countdownRemainingSec) { state.worship.countdownRemainingSec = left; updateCountdownDigitsInPlace(); }
+        if (left <= 0) { state.worship.countdownRunning = false; clearInterval(countdownInterval); }
+      }, 250);
       renderAll(true);
     }
 
@@ -2774,11 +2833,8 @@
     }
 
     // PIX & QR Code
-    function loadSavedPixQrPhoto() {
-      try {
-        const saved = localStorage.getItem('ipcvt_pix_qr_photo_v1');
-        if (saved) state.worship.pixQrPhotoDataUrl = saved;
-      } catch (e) {}
+    async function loadSavedPixQrPhoto() {
+      try { state.worship.pixQrPhotoDataUrl = (await kvGet('pixqr')) || localStorage.getItem('ipcvt_pix_qr_photo_v1') || null; } catch (e) {}
       updatePixQrThumbUI();
     }
 
@@ -2810,6 +2866,7 @@
 
     function setPixQrBoxStyle(boxStyle) {
       state.worship.pixQrBoxStyle = boxStyle;
+      if (boxStyle === 'none' && state.worship.pixQrMode === 'photo') showToast('Sem fundo: QR escuro em fundo escuro pode não ser lido. Prefira Branco ou Vidro.');
       ['none', 'glass', 'white'].forEach(bs => {
         const btn = document.getElementById(`pix-box-${bs}`);
         if (btn) {
@@ -2868,7 +2925,7 @@
 
           const outDataUrl = canvas.toDataURL('image/png');
           state.worship.pixQrPhotoDataUrl = outDataUrl;
-          try { localStorage.setItem('ipcvt_pix_qr_photo_v1', outDataUrl); } catch (e) {}
+          kvSet('pixqr', outDataUrl).catch(() => showToast('Não foi possível salvar o QR.'));
           updatePixQrThumbUI();
           renderAll(true);
           showToast('Foto do QR Code PIX carregada!');
@@ -2894,14 +2951,36 @@
 
     function clearPixQrPhoto() {
       state.worship.pixQrPhotoDataUrl = null;
-      try { localStorage.removeItem('ipcvt_pix_qr_photo_v1'); } catch (e) {}
+      kvSet('pixqr', null).catch(() => {}); try { localStorage.removeItem('ipcvt_pix_qr_photo_v1'); } catch (e) {}
       updatePixQrThumbUI();
       renderAll(true);
     }
 
+    function pixClean(str, max) {
+      return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .\-]/g, '').toUpperCase().trim().slice(0, max);
+    }
+    function emv(id, val) { return id + String(val.length).padStart(2, '0') + val; }
+    function crc16(str) {
+      let c = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        c ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) : (c << 1);
+        c &= 0xFFFF;
+      }
+      return c.toString(16).toUpperCase().padStart(4, '0');
+    }
+    function buildPixPayload() {
+      const w = state.worship;
+      const amt = parseFloat(String(w.pixAmount || '').replace(',', '.'));
+      let p = emv('00', '01') + emv('26', emv('00', 'br.gov.bcb.pix') + emv('01', String(w.pixKey || '').trim())) + emv('52', '0000') + emv('53', '986');
+      if (amt > 0) p += emv('54', amt.toFixed(2));
+      p += emv('58', 'BR') + emv('59', pixClean(w.pixReceiver, 25) || 'IPCVT') + emv('60', pixClean(w.pixCity, 15) || 'SAO PAULO') + emv('62', emv('05', '***')) + '6304';
+      return p + crc16(p);
+    }
+
     function renderGeneratedPixQrCodes() {
       if (state.worship.pixQrMode !== 'generated' || typeof QRCode === 'undefined') return;
-      const payload = `00020126360014BR.GOV.BCB.PIX0114${state.worship.pixKey || 'ipcvt'}5204000053039865802BR5915${(state.worship.pixReceiver || 'IPCVT').slice(0, 25)}6009SAO PAULO62070503***6304`;
+      const payload = buildPixPayload();
       ['stage-pix-qrcode-gen', 'live-pix-qrcode-gen'].forEach(containerId => {
         const el = document.getElementById(containerId);
         if (!el) return;
@@ -2973,6 +3052,7 @@
         }
         vinhetaObjectUrl = URL.createObjectURL(rec.blob);
         state.worship.vinhetaMediaId = rec.id;
+        state.worship.vinhetaMediaVer = rec.name + ':' + rec.blob.size;
         state.worship.vinhetaMediaUrl = vinhetaObjectUrl;
         state.worship.vinhetaMediaIsVideo = !!rec.isVideo;
         if (badge) {
@@ -3287,19 +3367,14 @@
     // 10. WALLPAPERS DE DESCANSO POR DOMINGO / EVENTO
     // =========================================================================
     function persistWallpapersState() {
-      try { localStorage.setItem('ipcvt_wallpapers_state_v1', JSON.stringify(state.wallpapers)); } catch (e) {}
+      kvSet('wallpapers', state.wallpapers).catch(() => showToast('Não foi possível salvar os wallpapers neste navegador.'));
     }
 
-    function loadSavedWallpapersState() {
-      try {
-        const raw = localStorage.getItem('ipcvt_wallpapers_state_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.events)) {
-            state.wallpapers = { ...state.wallpapers, ...parsed };
-          }
-        }
-      } catch (e) {}
+    async function loadSavedWallpapersState() {
+      let saved = null;
+      try { saved = await kvGet('wallpapers'); } catch (e) {}
+      if (!saved) { try { const raw = localStorage.getItem('ipcvt_wallpapers_state_v1'); if (raw) saved = JSON.parse(raw); } catch (e) {} }
+      if (saved && Array.isArray(saved.events)) { state.wallpapers = { ...state.wallpapers, ...saved }; persistWallpapersState(); }
     }
 
     function getSelectedWallpaperEvent() {
@@ -3376,6 +3451,7 @@
     }
 
     function compressImageToDataUrl(file, maxW = 1600, quality = 0.84) {
+      if (file.type === 'image/gif') return blobToDataUrl(file);
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -3489,26 +3565,19 @@
     // =========================================================================
     async function exportWorshipPackage() {
       try {
+        if (typeof JSZip === 'undefined') throw new Error('JSZip ausente');
         showToast('Preparando pacote do culto para exportação...');
-        const mediaRecords = await getAllMediaRecordsFromDB();
-        const serializedMedia = [];
-        for (const rec of mediaRecords) {
-          if (rec.blob) {
-            const dataUrl = await blobToDataUrl(rec.blob);
-            serializedMedia.push({
-              id: rec.id,
-              kind: rec.kind,
-              name: rec.name,
-              mime: rec.mime,
-              isVideo: rec.isVideo,
-              dataUrl
-            });
-          }
+        const zip = new JSZip();
+        const records = await getAllMediaRecordsFromDB();
+        const mediaIndex = [];
+        for (const rec of records) {
+          if (!rec.blob) continue;
+          zip.file('media/' + rec.id, rec.blob, { compression: 'STORE' });
+          mediaIndex.push({ id: rec.id, kind: rec.kind, name: rec.name, mime: rec.mime, isVideo: rec.isVideo });
         }
-
         const pkg = {
           app: 'IPCVT Studio',
-          version: 2,
+          version: 3,
           exportedAt: new Date().toISOString(),
           snapshot: {
             aspectRatio: state.aspectRatio,
@@ -3525,22 +3594,21 @@
             savedSongsLibrary: state.savedSongsLibrary,
             importedTxtSongs: state.importedTxtSongs,
             liturgy: state.liturgy,
-            worship: { ...state.worship, countdownRunning: false },
+            worship: { ...state.worship, countdownRunning: false, vinhetaMediaUrl: null },
             wallpapers: state.wallpapers
           },
-          media: serializedMedia
+          media: mediaIndex
         };
-
-        const blob = new Blob([JSON.stringify(pkg)], { type: 'application/json' });
+        zip.file('package.json', JSON.stringify(pkg), { compression: 'DEFLATE' });
+        const blob = await zip.generateAsync({ type: 'blob' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        const dateStr = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = `culto-ipcvt-${dateStr}.ipcvt`;
+        a.download = `culto-ipcvt-${new Date().toISOString().slice(0, 10)}.ipcvt`;
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
         showToast('Pacote .ipcvt exportado com sucesso!');
       } catch (err) {
         console.error(err);
@@ -3548,73 +3616,69 @@
       }
     }
 
+    async function applyPackageSnapshot(snap) {
+      Object.assign(state, {
+        aspectRatio: snap.aspectRatio || '4:3',
+        lyricAnimation: snap.lyricAnimation || 'reveal',
+        slideTransition: snap.slideTransition || 'fade',
+        bgPulse: snap.bgPulse || 'none',
+        globalVisual: snap.globalVisual ? { ...state.globalVisual, ...snap.globalVisual } : state.globalVisual,
+        brand: snap.brand ? { ...state.brand, ...snap.brand } : state.brand,
+        scenes: snap.scenes || state.scenes,
+        highlightedWords: snap.highlightedWords || {},
+        highlightStyle: snap.highlightStyle || 'stage',
+        customThemes: snap.customThemes || [],
+        customFonts: snap.customFonts || [],
+        savedSongsLibrary: snap.savedSongsLibrary || [],
+        importedTxtSongs: snap.importedTxtSongs || [],
+        liturgy: snap.liturgy ? { ...state.liturgy, ...snap.liturgy } : state.liturgy,
+        worship: snap.worship ? { ...state.worship, ...snap.worship, countdownRunning: false } : state.worship,
+        wallpapers: snap.wallpapers ? { ...state.wallpapers, ...snap.wallpapers } : state.wallpapers
+      });
+      persistWallpapersState();
+      persistLiturgyItems();
+      persistSavedSongsLibrary();
+      try { localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(state.customThemes)); } catch (e) {}
+      kvSet('fonts', state.customFonts).catch(() => {});
+      await loadSavedCustomFonts();
+      await loadSavedBgMediaList();
+      await loadSavedVinhetaMedia();
+      syncInputsFromWorshipData();
+      renderThemesGrid();
+      renderFontsList();
+      renderSavedSongsLibraryUI();
+      renderImportedTxtPills();
+      renderLiturgyList();
+      renderWallpapersUI();
+      setAspectRatio(state.aspectRatio);
+      renderAll(true);
+    }
+
     async function handleImportWorshipPackage(ev) {
       const file = ev.target?.files?.[0];
       if (!file) return;
       ev.target.value = '';
       try {
-        const raw = await file.text();
-        const pkg = JSON.parse(raw);
-        if (!pkg || !pkg.snapshot) {
-          showToast('Arquivo .ipcvt inválido.');
-          return;
+        const buf = await file.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        let pkg, zip = null;
+        if (u8[0] === 0x50 && u8[1] === 0x4B) {
+          zip = await JSZip.loadAsync(buf);
+          pkg = JSON.parse(await zip.file('package.json').async('string'));
+        } else {
+          pkg = JSON.parse(new TextDecoder().decode(u8));
         }
-
-        if (Array.isArray(pkg.media)) {
-          for (const m of pkg.media) {
-            if (m.dataUrl) {
-              const resp = await fetch(m.dataUrl);
-              const blob = await resp.blob();
-              await saveMediaRecordToDB({
-                id: m.id,
-                kind: m.kind,
-                name: m.name,
-                mime: m.mime,
-                isVideo: m.isVideo,
-                blob
-              });
-            }
+        if (!pkg || !pkg.snapshot) { showToast('Arquivo .ipcvt inválido.'); return; }
+        for (const m of (pkg.media || [])) {
+          let blob = null;
+          if (zip && zip.file('media/' + m.id)) {
+            blob = new Blob([await zip.file('media/' + m.id).async('arraybuffer')], { type: m.mime || '' });
+          } else if (m.dataUrl) {
+            blob = await (await fetch(m.dataUrl)).blob();
           }
+          if (blob) await saveMediaRecordToDB({ id: m.id, kind: m.kind, name: m.name, mime: m.mime, isVideo: m.isVideo, blob });
         }
-
-        const snap = pkg.snapshot;
-        Object.assign(state, {
-          aspectRatio: snap.aspectRatio || '4:3',
-          lyricAnimation: snap.lyricAnimation || 'reveal',
-          slideTransition: snap.slideTransition || 'fade',
-          bgPulse: snap.bgPulse || 'none',
-          globalVisual: snap.globalVisual ? { ...state.globalVisual, ...snap.globalVisual } : state.globalVisual,
-          brand: snap.brand ? { ...state.brand, ...snap.brand } : state.brand,
-          scenes: snap.scenes || state.scenes,
-          highlightedWords: snap.highlightedWords || {},
-          highlightStyle: snap.highlightStyle || 'stage',
-          customThemes: snap.customThemes || [],
-          customFonts: snap.customFonts || [],
-          savedSongsLibrary: snap.savedSongsLibrary || [],
-          importedTxtSongs: snap.importedTxtSongs || [],
-          liturgy: snap.liturgy ? { ...state.liturgy, ...snap.liturgy } : state.liturgy,
-          worship: snap.worship ? { ...state.worship, ...snap.worship, countdownRunning: false } : state.worship,
-          wallpapers: snap.wallpapers ? { ...state.wallpapers, ...snap.wallpapers } : state.wallpapers
-        });
-
-        persistWallpapersState();
-        persistLiturgyItems();
-        persistSavedSongsLibrary();
-        try { localStorage.setItem('ipcvt_custom_themes_v1', JSON.stringify(state.customThemes)); } catch (e) {}
-        try { localStorage.setItem('ipcvt_custom_fonts_v1', JSON.stringify(state.customFonts)); } catch (e) {}
-
-        await loadSavedCustomFonts();
-        await loadSavedBgMediaList();
-        await loadSavedVinhetaMedia();
-        syncInputsFromWorshipData();
-        renderThemesGrid();
-        renderFontsList();
-        renderSavedSongsLibraryUI();
-        renderImportedTxtPills();
-        renderLiturgyList();
-        renderWallpapersUI();
-        setAspectRatio(state.aspectRatio);
-        renderAll(true);
+        await applyPackageSnapshot(pkg.snapshot);
         showToast('Pacote do culto importado e aplicado!');
       } catch (err) {
         console.error(err);
@@ -4071,6 +4135,7 @@
 
       let t = 0;
       function loop() {
+        if (canvasId === 'live-bg-canvas' && document.getElementById('live-presentation-overlay')?.classList.contains('hidden')) { requestAnimationFrame(loop); return; }
         const rect = canvas.getBoundingClientRect();
         const w = Math.max(10, Math.round(rect.width));
         const h = Math.max(10, Math.round(rect.height));
@@ -4422,8 +4487,8 @@
           }
         }, 800);
 
-        setTimeout(() => broadcastStateToProjector(), 250);
-        setTimeout(() => broadcastStateToProjector(), 750);
+        setTimeout(() => broadcastStateToProjector(true), 250);
+        setTimeout(() => broadcastStateToProjector(true), 750);
 
         if (foundExtended) {
           showToast('Projeção limpa enviada em tela cheia para a tela estendida!');
@@ -4523,6 +4588,7 @@
         startBackgroundRenderer('live-bg-canvas');
         if (syncChannel) syncChannel.postMessage({ type: 'REQUEST_STATE' });
         try {
+          try { const as = localStorage.getItem('ipcvt_studio_live_assets'); if (as) projectorAssets = JSON.parse(as); } catch (e) {}
           const saved = localStorage.getItem('ipcvt_studio_live_sync_payload');
           if (saved) applySyncedState(JSON.parse(saved));
         } catch (e) {}
@@ -4533,9 +4599,9 @@
       if (lyricsEl) lyricsEl.value = PRESET_SONGS[0].lyrics;
       loadSavedCustomThemes();
       loadSavedSongsLibrary();
-      loadSavedPixQrPhoto();
+      await loadSavedPixQrPhoto();
       loadSavedLiturgyItems();
-      loadSavedWallpapersState();
+      await loadSavedWallpapersState();
       await loadSavedCustomFonts();
       await loadSavedBgMediaList();
       await loadSavedVinhetaMedia();
@@ -4550,6 +4616,10 @@
       generateScenesFromLyrics(false);
       switchMainMode('liturgy');
       requestAnimationFrame(fitStageViewport);
+      setPixQrBoxStyle(state.worship.pixQrBoxStyle);
+      const missing = [['Tailwind', typeof tailwind], ['QRCode', typeof QRCode], ['JSZip', typeof JSZip], ['PDF.js', typeof pdfjsLib]].filter(x => x[1] === 'undefined').map(x => x[0]);
+      if (missing.length) showToast('Sem internet? Não carregaram: ' + missing.join(', '));
+      else if (location.protocol === 'file:') showToast('Aberto via arquivo local: a tela de projeção pode não sincronizar. Use http://localhost ou hospedagem.');
 
       startBackgroundRenderer('stage-bg-canvas');
       startBackgroundRenderer('live-bg-canvas');
