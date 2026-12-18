@@ -30,6 +30,37 @@
       overflow: hidden;
     }
 
+
+    /* Redimensionamento livre de painéis e caixas */
+    .resize-divider-v {
+      width: 6px;
+      cursor: col-resize;
+      background: transparent;
+      position: relative;
+      flex-shrink: 0;
+      z-index: 35;
+      transition: background 0.15s ease;
+    }
+    .resize-divider-v:hover, .resize-divider-v.active {
+      background: rgba(15, 122, 74, 0.55);
+    }
+    .resize-divider-h {
+      height: 6px;
+      cursor: row-resize;
+      background: transparent;
+      position: relative;
+      flex-shrink: 0;
+      z-index: 35;
+      transition: background 0.15s ease;
+    }
+    .resize-divider-h:hover, .resize-divider-h.active {
+      background: rgba(15, 122, 74, 0.55);
+    }
+    textarea.resizable-box {
+      resize: vertical;
+      min-height: 64px;
+    }
+
     /* Scrollbar discreta */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #141414; }
@@ -121,6 +152,9 @@
       <button type="button" id="nav-mode-slides" onclick="switchMainMode('slides')" class="px-3 py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer shrink-0">
         Apresentações
       </button>
+      <button type="button" id="nav-mode-bible" onclick="switchMainMode('bible')" class="px-3 py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer shrink-0">
+        Bíblia
+      </button>
       <button type="button" id="nav-mode-wallpapers" onclick="switchMainMode('wallpapers')" class="px-3 py-1 rounded-lg text-xs font-semibold text-[#A3A3A3] hover:text-white transition cursor-pointer shrink-0">
         Wallpapers
       </button>
@@ -152,12 +186,12 @@
   <!-- ===================================================================== -->
   <!-- ÁREA DE TRABALHO PRINCIPAL (3 COLUNAS)                                -->
   <!-- ===================================================================== -->
-  <main id="studio-workspace" class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+  <main id="studio-workspace" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
 
     <!-- =================================================================== -->
     <!-- COLUNA ESQUERDA: PAINÉIS DE CONTEÚDO (3 COLUNAS EM LG)              -->
     <!-- =================================================================== -->
-    <section class="lg:col-span-3 bg-[#141414] border-r border-[#262626] flex flex-col min-h-0 overflow-hidden">
+    <section id="left-col-panel" style="width: 320px;" class="w-full lg:shrink-0 bg-[#141414] flex flex-col min-h-0 overflow-hidden">
 
       <!-- 1. PAINEL CULTO DO DIA (LITURGIA) -->
       <div id="left-panel-liturgy" class="flex-1 min-h-0 flex flex-col p-3 gap-2.5 overflow-y-auto">
@@ -216,7 +250,7 @@
             <input type="text" id="lit-song-artist" placeholder="Artista / Hinário" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
           </div>
 
-          <textarea id="lit-song-lyrics" rows="3" placeholder="Cole a letra aqui (ou puxe acima)..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white resize-none focus:outline-none focus:border-[#0F7A4A]"></textarea>
+          <textarea id="lit-song-lyrics" rows="3" placeholder="Cole a letra aqui (ou puxe acima)..." class="resizable-box w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]"></textarea>
 
           <div class="flex gap-1.5">
             <button type="button" onclick="fillLiturgySongFromEditor()" class="flex-1 py-1.5 rounded-lg bg-[#242424] hover:bg-[#303030] text-[11px] font-semibold text-[#D4D4D4] cursor-pointer">
@@ -239,7 +273,7 @@
               <option value="NVT">NVT</option>
             </select>
           </div>
-          <textarea id="lit-bible-text" rows="3" placeholder="Cole o texto bíblico (cada linha vira um slide)..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white resize-none focus:outline-none focus:border-[#0F7A4A]"></textarea>
+          <textarea id="lit-bible-text" rows="3" placeholder="Cole o texto bíblico (cada linha vira um slide)..." class="resizable-box w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]"></textarea>
           <button type="button" onclick="addLiturgyBibleItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-[11px] font-bold text-white cursor-pointer">
             Adicionar Leitura Bíblica
           </button>
@@ -249,7 +283,7 @@
         <div id="liturgy-form-moment" class="hidden flex-col gap-2 bg-[#1A1A1A] border border-[#2B2B2B] p-2.5 rounded-xl">
           <div class="flex flex-wrap gap-1"><button type="button" onclick="setMomentTag('Acolhida')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Acolhida</button><button type="button" onclick="setMomentTag('Leitura Bíblica')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Leitura Bíblica</button><button type="button" onclick="setMomentTag('Louvor')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Louvor</button><button type="button" onclick="setMomentTag('Hinário')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Hinário</button><button type="button" onclick="setMomentTag('Oração')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Oração</button><button type="button" onclick="setMomentTag('Palavra')" class="px-2 py-0.5 rounded-full bg-[#0D0D0D] border border-[#2E2E2E] hover:border-[#22C55E] hover:text-white text-[10px] font-semibold text-[#D4D4D4] cursor-pointer">Palavra</button></div>
           <input type="text" id="lit-moment-title" placeholder="Nome na lista (ex: Acolhida, Oração, Santa Ceia)" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]" />
-          <textarea id="lit-moment-sub" rows="3" placeholder="Texto para projetar no telão (1 slide por linha)..." class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white resize-none focus:outline-none focus:border-[#0F7A4A]"></textarea>
+          <textarea id="lit-moment-sub" rows="3" placeholder="Texto para projetar no telão (1 slide por linha)..." class="resizable-box w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#0F7A4A]"></textarea>
           <button type="button" onclick="addLiturgyMomentItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-[11px] font-bold text-white cursor-pointer">
             Adicionar Momento
           </button>
@@ -263,7 +297,7 @@
           </div>
           <input type="text" id="lit-edit-title" placeholder="Nome / Título" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
           <input type="text" id="lit-edit-version" placeholder="Versão (ex: NVI)" class="hidden w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
-          <textarea id="lit-edit-lines" rows="4" placeholder="Slides / Versos (1 por linha)" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white resize-none"></textarea>
+          <textarea id="lit-edit-lines" rows="4" placeholder="Slides / Versos (1 por linha)" class="resizable-box w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white"></textarea>
           <button type="button" onclick="saveEditedLiturgyItem()" class="w-full py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-xs font-bold text-white cursor-pointer">
             Salvar Alterações
           </button>
@@ -306,7 +340,7 @@
           <label class="text-[10px] font-bold uppercase text-[#A3A3A3]">Título dos Avisos</label>
           <input type="text" id="notice-title-input" value="Avisos da Semana" oninput="updateWorshipData()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
           <label class="text-[10px] font-bold uppercase text-[#A3A3A3]">Lista de Avisos</label>
-          <textarea id="notice-body-input" rows="6" oninput="updateWorshipData()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white resize-none">• Escola Bíblica Dominical — Domingo às 09h00
+          <textarea id="notice-body-input" rows="6" oninput="updateWorshipData()" class="resizable-box w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white">• Escola Bíblica Dominical — Domingo às 09h00
 • Reunião de Oração — Quarta-feira às 19h30
 • Culto Solene — Domingo às 18h30</textarea>
         </div>
@@ -483,6 +517,41 @@
         <div id="wp-images-grid" class="grid grid-cols-2 gap-2 overflow-y-auto"></div>
       </div>
 
+      <!-- 6. PAINEL BÍBLIA (66 LIVROS, BUSCA E PROJEÇÃO) -->
+      <div id="left-panel-bible" class="hidden flex-1 min-h-0 flex-col p-3 gap-2.5 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-white">Bíblia Sagrada</h2>
+            <span class="text-[10px] text-[#22C55E] font-semibold">66 Livros • Projeção Rápida</span>
+          </div>
+          <select id="bible-version-select" onchange="updateBibleSelection()" class="bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2 py-1 text-[11px] font-bold text-white">
+            <option value="NVI">NVI</option>
+            <option value="ARA">ARA</option>
+            <option value="ACF">ACF</option>
+            <option value="NVT">NVT</option>
+          </select>
+        </div>
+        <div class="bg-[#1A1A1A] border border-[#2B2B2B] p-2.5 rounded-xl flex flex-col gap-2">
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="bible-book-select" onchange="onBibleBookChange()" class="col-span-3 bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2 py-1.5 text-xs font-semibold text-white"></select>
+            <input type="number" id="bible-chapter-input" min="1" max="150" value="23" placeholder="Cap." oninput="updateBibleSelection()" class="bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2 py-1.5 text-xs text-white text-center font-bold" />
+            <input type="text" id="bible-verses-range-input" value="1-6" placeholder="Versos (ex: 1-6)" oninput="updateBibleSelection()" class="col-span-2 bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2 py-1.5 text-xs text-white font-semibold" />
+          </div>
+          <input type="text" id="bible-quick-ref-input" placeholder="Busca rápida (ex: João 3:16, Romanos 8:28)" onkeydown="if(event.key==='Enter') applyBibleQuickSearch()" class="w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <div class="flex gap-1.5">
+            <button type="button" onclick="applyBibleQuickSearch()" class="flex-1 py-1.5 rounded-lg bg-[#242424] hover:bg-[#333] text-[11px] font-bold text-white cursor-pointer">Buscar Ref.</button>
+            <button type="button" onclick="addBiblePassageToLiturgy()" class="flex-1 py-1.5 rounded-lg bg-[#0F7A4A] hover:bg-[#0A5C36] text-[11px] font-bold text-white cursor-pointer">+ Ao Culto</button>
+          </div>
+        </div>
+        <div class="bg-[#1A1A1A] border border-[#2B2B2B] p-2.5 rounded-xl flex flex-col gap-1.5 flex-1 min-h-[160px]">
+          <div class="flex items-center justify-between">
+            <span id="bible-active-ref-label" class="text-[11px] font-extrabold text-[#22C55E]">Salmos 23:1-6 (NVI)</span>
+            <span class="text-[10px] text-[#8E8E8E]">1 verso/linha</span>
+          </div>
+          <textarea id="bible-passage-textarea" oninput="handleBiblePassageInput()" placeholder="Cole ou edite os versículos (1 verso por linha para virar slide)..." class="resizable-box flex-1 w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-xl p-2 text-xs text-white leading-relaxed"></textarea>
+        </div>
+      </div>
+
       <!-- 5. PAINEL LYRICS ANIMADOS & BIBLIOTECA DE CANÇÕES -->
       <div id="left-panel-lyrics" class="hidden flex-1 min-h-0 flex-col p-3 gap-2 overflow-y-auto">
         <!-- Biblioteca de Canções Salvas (Ordem Alfabética) -->
@@ -540,7 +609,7 @@
               <span id="lyrics-line-counter" class="font-bold text-[#22C55E]">0 cenas</span>
             </div>
           </div>
-          <textarea id="lyrics-textarea" oninput="handleLyricsInput()" placeholder="Digite ou cole a letra aqui..." class="flex-1 w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-xl p-2 text-xs text-white resize-none focus:outline-none focus:border-[#0F7A4A] leading-relaxed"></textarea>
+          <textarea id="lyrics-textarea" oninput="handleLyricsInput()" placeholder="Digite ou cole a letra aqui..." class="resizable-box flex-1 w-full bg-[#0D0D0D] border border-[#2E2E2E] rounded-xl p-2 text-xs text-white focus:outline-none focus:border-[#0F7A4A] leading-relaxed"></textarea>
         </div>
 
         <!-- Destaque por Palavra na Cena -->
@@ -561,11 +630,12 @@
         </div>
       </div>
     </section>
+    <div id="divider-left-stage" class="resize-divider-v hidden lg:block" title="Arraste para redimensionar a coluna esquerda"></div>
 
     <!-- =================================================================== -->
-    <!-- COLUNA CENTRAL: PALCO / SAÍDA TELÃO (6 COLUNAS EM LG)               -->
+    <!-- COLUNA CENTRAL: PALCO / SAÍDA TELÃO                               -->
     <!-- =================================================================== -->
-    <section class="lg:col-span-6 bg-[#0D0D0D] flex flex-col min-h-0 overflow-hidden">
+    <section id="stage-col-panel" class="flex-1 min-w-0 bg-[#0D0D0D] flex flex-col min-h-0 overflow-hidden">
       <!-- Barra Superior do Palco -->
       <div class="h-11 bg-[#141414] border-b border-[#262626] px-3 flex items-center justify-between gap-2 shrink-0 z-20">
         <div class="flex items-center gap-2 min-w-0">
@@ -640,17 +710,19 @@
         </button>
       </div>
 
+      <div id="divider-stage-timeline" class="resize-divider-h" title="Arraste para ajustar a altura da faixa de slides"></div>
       <!-- Faixa Inferior de Miniaturas / Slides -->
-      <div class="h-20 bg-[#111111] border-t border-[#262626] px-3 py-1.5 flex flex-col justify-between shrink-0 z-20">
+      <div id="timeline-strip-container" style="height: 80px;" class="bg-[#111111] border-t border-[#262626] px-3 py-1.5 flex flex-col justify-between shrink-0 z-20">
         <span id="timeline-strip-title" class="text-[10px] font-bold uppercase tracking-wider text-[#8E8E8E]">Slides da liturgia</span>
         <div id="scenes-thumbnail-strip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
       </div>
     </section>
+    <div id="divider-stage-right" class="resize-divider-v hidden lg:block" title="Arraste para redimensionar a coluna direita"></div>
 
     <!-- =================================================================== -->
-    <!-- COLUNA DIREITA: ESTILO VISUAL (3 COLUNAS EM LG)                     -->
+    <!-- COLUNA DIREITA: ESTILO VISUAL                                      -->
     <!-- =================================================================== -->
-    <section class="lg:col-span-3 bg-[#141414] border-l border-[#262626] flex flex-col min-h-0 overflow-hidden">
+    <section id="right-col-panel" style="width: 320px;" class="w-full lg:shrink-0 bg-[#141414] flex flex-col min-h-0 overflow-hidden">
       <!-- Abas do Painel Visual -->
       <div class="p-2.5 border-b border-[#262626] flex flex-col gap-2 shrink-0">
         <div class="grid grid-cols-4 gap-1 bg-[#0D0D0D] p-1 rounded-xl border border-[#262626]">
@@ -1065,6 +1137,21 @@
       importedTxtSongs: [],
       activeImportedTxtId: null,
       txtImportMode: 'replace',
+      bible: {
+        book: 'Salmos',
+        chapter: 23,
+        versesRange: '1-6',
+        version: 'NVI',
+        lines: [
+          '1. O Senhor é o meu pastor; de nada terei falta.',
+          '2. Em verdes pastagens me faz repousar e me conduz a águas tranquilas;',
+          '3. restaura-me o vigor. Guia-me nas veredas da justiça por amor do seu nome.',
+          '4. Mesmo quando eu andar por um vale de trevas e morte, não temerei perigo algum, pois tu estás comigo; a tua vara e o teu cajado me protegem.',
+          '5. Preparas uma mesa perante mim na presença dos meus inimigos, unges a minha cabeça com óleo; o meu cálice transborda.',
+          '6. Certamente a bondade e a fidelidade me acompanharão todos os dias da minha vida, e habitarei na casa do Senhor para todo o sempre.'
+        ],
+        slideIndex: 0
+      },
       liturgy: {
         activeTab: 'song',
         selectedDate: new Date().toISOString().slice(0, 10),
@@ -1405,11 +1492,12 @@
       state.quickVinheta = false;
       state.blackout = false;
 
-      const modes = ['liturgy', 'worship', 'slides', 'wallpapers', 'lyrics'];
+      const modes = ['liturgy', 'worship', 'slides', 'bible', 'wallpapers', 'lyrics'];
       const labels = {
         liturgy: 'Culto do Dia',
         worship: 'Telas do Culto',
         slides: 'Apresentações',
+        bible: 'Bíblia',
         wallpapers: 'Wallpapers',
         lyrics: 'Lyrics'
       };
@@ -4146,6 +4234,20 @@
         }
       }
 
+      // 4B. Bíblia Sagrada
+      if (state.mainMode === 'bible') {
+        const lines = state.bible.lines || [];
+        const lineText = lines[state.bible.slideIndex] || lines[0] || getBibleRefString();
+        const basePx = (isLive ? 46 : 23) * (vis.fontScale / 100) * ratioScale;
+        return `
+          <div class="${slideTransClass} flex flex-col items-center max-w-4xl">
+            <span style="color:${accent};" class="${isLive ? 'text-base' : 'text-[10px]'} font-extrabold uppercase tracking-widest mb-2">${escapeHtml(getBibleRefString())}</span>
+            <p style="color:${textColor}; font-family:${fontFam}; font-size:${Math.round(basePx)}px; letter-spacing:${vis.letterSpacing}px; text-transform:${vis.textCase}; text-align:${vis.textAlign}; ${shadowCss}"
+               class="${lyricAnimClass} font-bold leading-snug whitespace-pre-line">${escapeHtml(lineText)}</p>
+          </div>
+        `;
+      }
+
       // 5. Apresentações (PPTX, PDF, Imagens, Google Slides)
       if (state.mainMode === 'slides') {
         const deck = state.slidesDeck;
@@ -4232,6 +4334,7 @@
         lit: state.mainMode === 'liturgy' ? { id: state.liturgy.activeItemId, si: state.liturgy.sceneIndex, len: state.liturgy.items.length } : null,
         wor: state.mainMode === 'worship' ? { ...state.worship, countdownRemainingSec: 0 } : null,
         sld: state.mainMode === 'slides' ? { src: state.slidesDeck.sourceType, cs: state.slidesDeck.currentSlide, len: state.slidesDeck.slides.length, gs: state.slidesDeck.googleSlideNum, gb: state.slidesDeck.googleEmbedBase } : null,
+        bib: state.mainMode === 'bible' ? { ref: getBibleRefString(), si: state.bible.slideIndex, len: (state.bible.lines || []).length } : null,
         wp: (state.quickWallpaper || state.mainMode === 'wallpapers') ? state.wallpapers : null
       });
     }
@@ -4298,6 +4401,9 @@
             nextText = `Próximo item: ${state.liturgy.items[curIdx + 1].title}`;
           }
         }
+      } else if (state.mainMode === 'bible') {
+        const lines = state.bible.lines || [];
+        if (state.bible.slideIndex < lines.length - 1) nextText = lines[state.bible.slideIndex + 1];
       } else if (state.mainMode === 'slides') {
         if (state.slidesDeck.sourceType === 'file' && state.slidesDeck.currentSlide < state.slidesDeck.slides.length - 1) {
           nextText = `Slide ${state.slidesDeck.currentSlide + 2} de ${state.slidesDeck.slides.length}`;
@@ -4324,6 +4430,23 @@
         if (titleEl) titleEl.textContent = item ? `Slides de: ${item.title}` : 'Slides da liturgia';
         strip.innerHTML = lines.map((ln, idx) => {
           const active = idx === state.liturgy.sceneIndex;
+          return `
+            <button type="button" onclick="jumpToScene(${idx})"
+                    class="px-3 py-1.5 rounded-lg border text-left shrink-0 max-w-[180px] transition cursor-pointer ${active ? 'bg-[#0F7A4A]/25 border-[#22C55E] text-white' : 'bg-[#171717] border-[#2A2A2A] text-[#A3A3A3] hover:text-white'}">
+              <span class="text-[9px] font-bold text-[#22C55E] block">Slide ${idx + 1}</span>
+              <span class="text-[11px] font-semibold block truncate">${escapeHtml(ln)}</span>
+            </button>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (state.mainMode === 'bible') {
+        const lines = state.bible.lines || [];
+        if (counter) counter.textContent = lines.length ? `Verso ${state.bible.slideIndex + 1} de ${lines.length}` : '0 versos';
+        if (titleEl) titleEl.textContent = `Bíblia: ${getBibleRefString()}`;
+        strip.innerHTML = lines.map((ln, idx) => {
+          const active = idx === state.bible.slideIndex;
           return `
             <button type="button" onclick="jumpToScene(${idx})"
                     class="px-3 py-1.5 rounded-lg border text-left shrink-0 max-w-[180px] transition cursor-pointer ${active ? 'bg-[#0F7A4A]/25 border-[#22C55E] text-white' : 'bg-[#171717] border-[#2A2A2A] text-[#A3A3A3] hover:text-white'}">
@@ -4544,6 +4667,11 @@
         renderAll(true);
         return;
       }
+      if (state.mainMode === 'bible') {
+        state.bible.slideIndex = idx;
+        renderAll(true);
+        return;
+      }
       if (state.mainMode === 'slides' && state.slidesDeck.sourceType === 'file') {
         state.slidesDeck.currentSlide = idx;
         renderAll(true);
@@ -4572,6 +4700,13 @@
           }
         }
         renderAll(true);
+        return;
+      }
+      if (state.mainMode === 'bible') {
+        if (state.bible.slideIndex < (state.bible.lines || []).length - 1) {
+          state.bible.slideIndex += 1;
+          renderAll(true);
+        }
         return;
       }
       if (state.mainMode === 'slides') {
@@ -4609,6 +4744,13 @@
         renderAll(true);
         return;
       }
+      if (state.mainMode === 'bible') {
+        if (state.bible.slideIndex > 0) {
+          state.bible.slideIndex -= 1;
+          renderAll(true);
+        }
+        return;
+      }
       if (state.mainMode === 'slides') {
         if (state.slidesDeck.sourceType === 'google') {
           stepGoogleSlide(-1);
@@ -4623,6 +4765,213 @@
         renderWordHighlightChips();
         syncVisualControlsFromState();
         renderAll(true);
+      }
+    }
+
+
+    // =========================================================================
+    // 7B. BÍBLIA SAGRADA (66 LIVROS, BUSCA RÁPIDA, PROJEÇÃO E LITURGIA)
+    // =========================================================================
+    const BIBLE_BOOKS_66 = [
+      'Gênesis','Êxodo','Levítico','Números','Deuteronômio','Josué','Juízes','Rute',
+      '1 Samuel','2 Samuel','1 Reis','2 Reis','1 Crônicas','2 Crônicas','Esdras','Neemias',
+      'Ester','Jó','Salmos','Provérbios','Eclesiastes','Cânticos','Isaías','Jeremias',
+      'Lamentações','Ezequiel','Daniel','Oséias','Joel','Amós','Obadias','Jonas',
+      'Miquéias','Naum','Habacuque','Sofonias','Ageu','Zacarias','Malaquias',
+      'Mateus','Marcos','Lucas','João','Atos','Romanos','1 Coríntios','2 Coríntios',
+      'Gálatas','Efésios','Filipenses','Colossenses','1 Tessalonicenses','2 Tessalonicenses',
+      '1 Timóteo','2 Timóteo','Tito','Filemom','Hebreus','Tiago','1 Pedro','2 Pedro',
+      '1 João','2 João','3 João','Judas','Apocalipse'
+    ];
+
+    function initBiblePanelUI() {
+      const sel = document.getElementById('bible-book-select');
+      if (sel && !sel.options.length) {
+        sel.innerHTML = BIBLE_BOOKS_66.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      }
+      if (sel) sel.value = state.bible.book || 'Salmos';
+      const ch = document.getElementById('bible-chapter-input');
+      if (ch) ch.value = state.bible.chapter || 23;
+      const vr = document.getElementById('bible-verses-range-input');
+      if (vr) vr.value = state.bible.versesRange || '1-6';
+      const ver = document.getElementById('bible-version-select');
+      if (ver) ver.value = state.bible.version || 'NVI';
+      const ta = document.getElementById('bible-passage-textarea');
+      if (ta) ta.value = (state.bible.lines || []).join('\n');
+      updateBibleRefLabel();
+    }
+
+    function getBibleRefString() {
+      const b = state.bible;
+      const rangePart = b.versesRange ? `:${b.versesRange}` : '';
+      return `${b.book} ${b.chapter}${rangePart} (${b.version})`;
+    }
+
+    function updateBibleRefLabel() {
+      const lbl = document.getElementById('bible-active-ref-label');
+      if (lbl) lbl.textContent = getBibleRefString();
+    }
+
+    function onBibleBookChange() {
+      const sel = document.getElementById('bible-book-select');
+      if (sel) state.bible.book = sel.value;
+      updateBibleRefLabel();
+      renderAll(true);
+    }
+
+    function updateBibleSelection() {
+      state.bible.book = document.getElementById('bible-book-select')?.value || state.bible.book;
+      state.bible.chapter = Math.max(1, parseInt(document.getElementById('bible-chapter-input')?.value || '1', 10));
+      state.bible.versesRange = (document.getElementById('bible-verses-range-input')?.value || '').trim();
+      state.bible.version = document.getElementById('bible-version-select')?.value || state.bible.version;
+      updateBibleRefLabel();
+      renderAll(true);
+    }
+
+    function applyBibleQuickSearch() {
+      const raw = (document.getElementById('bible-quick-ref-input')?.value || '').trim();
+      if (!raw) return;
+      const m = raw.match(/^(.+?)\s+(\d+)(?:[:.](\d+(?:[-–]\d+)?))?$/i);
+      if (m) {
+        const queryBook = m[1].trim().toLowerCase();
+        const found = BIBLE_BOOKS_66.find(b => b.toLowerCase() === queryBook || b.toLowerCase().startsWith(queryBook));
+        if (found) state.bible.book = found;
+        state.bible.chapter = parseInt(m[2], 10) || 1;
+        state.bible.versesRange = (m[3] || '').replace('–', '-');
+        state.bible.slideIndex = 0;
+        initBiblePanelUI();
+        renderAll(true);
+        showToast(`Referência definida: ${getBibleRefString()}`);
+      } else {
+        showToast('Use o formato ex: João 3:16 ou Salmos 23:1-6');
+      }
+    }
+
+    function handleBiblePassageInput() {
+      const raw = document.getElementById('bible-passage-textarea')?.value || '';
+      const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
+      state.bible.lines = lines.length ? lines : [getBibleRefString()];
+      if (state.bible.slideIndex >= state.bible.lines.length) state.bible.slideIndex = 0;
+      renderAll(true);
+    }
+
+    function addBiblePassageToLiturgy() {
+      const lines = (state.bible.lines || []).filter(Boolean);
+      if (!lines.length) { showToast('Adicione o texto dos versículos antes de enviar ao culto.'); return; }
+      const item = {
+        id: `lit_${Date.now()}`,
+        type: 'bible',
+        title: getBibleRefString(),
+        version: state.bible.version,
+        lines: [...lines]
+      };
+      state.liturgy.items.push(item);
+      state.liturgy.activeItemId = item.id;
+      state.liturgy.sceneIndex = 0;
+      persistLiturgyItems();
+      renderLiturgyList();
+      switchMainMode('liturgy');
+      showToast(`"${item.title}" adicionado à Ordem do Culto!`);
+    }
+
+    // =========================================================================
+    // 14B. REDIMENSIONAMENTO LIVRE DE COLUNAS E FAIXA INFERIOR
+    // =========================================================================
+    function initResizableLayout() {
+      if (isProjectorWindow) return;
+      const leftCol = document.getElementById('left-col-panel');
+      const rightCol = document.getElementById('right-col-panel');
+      const timelineBox = document.getElementById('timeline-strip-container');
+      const divLeft = document.getElementById('divider-left-stage');
+      const divRight = document.getElementById('divider-stage-right');
+      const divTime = document.getElementById('divider-stage-timeline');
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('ipcvt_studio_layout_v1') || 'null');
+        if (saved) {
+          if (leftCol && saved.leftW) leftCol.style.width = `${saved.leftW}px`;
+          if (rightCol && saved.rightW) rightCol.style.width = `${saved.rightW}px`;
+          if (timelineBox && saved.timeH) timelineBox.style.height = `${saved.timeH}px`;
+        }
+      } catch (e) {}
+
+      function persistLayout() {
+        try {
+          localStorage.setItem('ipcvt_studio_layout_v1', JSON.stringify({
+            leftW: leftCol ? Math.round(leftCol.getBoundingClientRect().width) : 320,
+            rightW: rightCol ? Math.round(rightCol.getBoundingClientRect().width) : 320,
+            timeH: timelineBox ? Math.round(timelineBox.getBoundingClientRect().height) : 80
+          }));
+        } catch (e) {}
+      }
+
+      if (divLeft && leftCol) {
+        divLeft.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          divLeft.classList.add('active');
+          const startX = e.clientX;
+          const startW = leftCol.getBoundingClientRect().width;
+          const onMove = (ev) => {
+            const nextW = Math.max(220, Math.min(560, startW + (ev.clientX - startX)));
+            leftCol.style.width = `${nextW}px`;
+            fitStageViewport();
+          };
+          const onUp = () => {
+            divLeft.classList.remove('active');
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            persistLayout();
+            fitStageViewport();
+          };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        });
+      }
+
+      if (divRight && rightCol) {
+        divRight.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          divRight.classList.add('active');
+          const startX = e.clientX;
+          const startW = rightCol.getBoundingClientRect().width;
+          const onMove = (ev) => {
+            const nextW = Math.max(220, Math.min(540, startW - (ev.clientX - startX)));
+            rightCol.style.width = `${nextW}px`;
+            fitStageViewport();
+          };
+          const onUp = () => {
+            divRight.classList.remove('active');
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            persistLayout();
+            fitStageViewport();
+          };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        });
+      }
+
+      if (divTime && timelineBox) {
+        divTime.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          divTime.classList.add('active');
+          const startY = e.clientY;
+          const startH = timelineBox.getBoundingClientRect().height;
+          const onMove = (ev) => {
+            const nextH = Math.max(54, Math.min(220, startH - (ev.clientY - startY)));
+            timelineBox.style.height = `${nextH}px`;
+            fitStageViewport();
+          };
+          const onUp = () => {
+            divTime.classList.remove('active');
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            persistLayout();
+            fitStageViewport();
+          };
+          document.addEventListener('mousemove', onMove);
+          document.addEventListener('mouseup', onUp);
+        });
       }
     }
 
@@ -4859,6 +5208,8 @@
       renderSavedSongsLibraryUI();
       renderEventsUI();
       renderLiturgyList();
+      initBiblePanelUI();
+      initResizableLayout();
       renderWallpapersUI();
       syncVisualControlsFromState();
       setAspectRatio(state.aspectRatio || '4:3');
